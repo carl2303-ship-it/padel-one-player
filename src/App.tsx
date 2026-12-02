@@ -56,7 +56,7 @@ import {
 import { fetchPlayerAccountByPhone,
   resolvePlayerAccountForUser } from './lib/resolvePlayerAccount'
 import { resolveLoginEmailFromPhone } from './lib/resolveLoginEmail'
-import { preparePhoneRecovery } from './lib/preparePhoneRecovery'
+import { prepareEmailRecovery } from './lib/prepareEmailRecovery'
 import { 
   Home,
   Trophy,
@@ -80,7 +80,6 @@ import {
   ArrowLeft,
   Phone,
   Mail,
-  MessageSquare,
   Globe,
   GraduationCap,
   Users,
@@ -1583,148 +1582,64 @@ function ForgotPasswordScreen({
   onBack: () => void
 }) {
   const { t } = useI18n()
-  const [step, setStep] = useState<'phone' | 'otp' | 'password' | 'done'>('phone')
-  const [e164Phone, setE164Phone] = useState('')
-  const [otp, setOtp] = useState('')
-  const [newPassword, setNewPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
-  const [busy, setBusy] = useState(false)
+  const [email, setEmail] = useState('')
+  const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [sent, setSent] = useState(false)
 
-  const handleSendOtp = async () => {
+  const handleSend = async () => {
     setError('')
-    setBusy(true)
+    setSending(true)
     try {
-      const prepared = await preparePhoneRecovery(phone)
+      const prepared = await prepareEmailRecovery(phone, email)
       if (!prepared.ok) {
         if (prepared.reason === 'not_found') setError(t.common.phoneNotFound)
-        else if (prepared.reason === 'invalid') setError(t.auth.invalidPhone)
+        else if (prepared.reason === 'invalid_phone') setError(t.auth.invalidPhone)
+        else if (prepared.reason === 'invalid_email') setError(t.login.invalidRecoveryEmail)
+        else if (prepared.reason === 'email_in_use') setError(t.login.recoveryEmailInUse)
         else setError(prepared.message || t.login.sendResetError)
         return
       }
 
-      const { error: otpError } = await supabase.auth.signInWithOtp({
-        phone: prepared.phone,
-        options: { shouldCreateUser: false },
+      const redirectTo = `${window.location.origin}/reset-password`
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(prepared.email, {
+        redirectTo,
       })
-      if (otpError) {
-        setError(otpError.message || t.login.sendResetError)
+      if (resetError) {
+        setError(resetError.message || t.login.sendResetError)
         return
       }
-
-      setE164Phone(prepared.phone)
-      setOtp('')
-      setStep('otp')
+      setSent(true)
     } catch (err: any) {
-      console.error('Forgot password SMS error:', err)
+      console.error('Forgot password email recovery error:', err)
       setError(err?.message || t.login.sendResetError)
     } finally {
-      setBusy(false)
+      setSending(false)
     }
   }
-
-  const handleVerifyOtp = async () => {
-    setError('')
-    const token = otp.trim()
-    if (token.length < 6) {
-      setError(t.login.invalidOtp)
-      return
-    }
-    setBusy(true)
-    try {
-      const { error: verifyError } = await supabase.auth.verifyOtp({
-        phone: e164Phone,
-        token,
-        type: 'sms',
-      })
-      if (verifyError) {
-        setError(verifyError.message || t.login.invalidOtp)
-        return
-      }
-      setNewPassword('')
-      setConfirmPassword('')
-      setStep('password')
-    } catch (err: any) {
-      console.error('Verify OTP error:', err)
-      setError(err?.message || t.login.invalidOtp)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleSavePassword = async () => {
-    setError('')
-    if (newPassword.length < 6) {
-      setError(t.register.passwordMin)
-      return
-    }
-    if (newPassword !== confirmPassword) {
-      setError(t.register.passwordsMismatch)
-      return
-    }
-    setBusy(true)
-    try {
-      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword })
-      if (updateError) throw updateError
-      await supabase.auth.signOut()
-      setStep('done')
-    } catch (err: any) {
-      setError(err?.message || t.login.resetError)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const subtitle =
-    step === 'otp'
-      ? t.login.otpSubtitle
-      : step === 'password'
-        ? t.login.resetSubtitle
-        : step === 'done'
-          ? t.login.passwordUpdated
-          : t.login.forgotSubtitle
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
       <div className="px-4 pt-4">
         <button
           type="button"
-          onClick={() => {
-            if (step === 'otp') {
-              setStep('phone')
-              setError('')
-              return
-            }
-            if (step === 'password') {
-              setStep('otp')
-              setError('')
-              return
-            }
-            void onBack()
-          }}
+          onClick={onBack}
           className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900"
         >
           <ArrowLeft className="w-4 h-4" />
-          {step === 'phone' || step === 'done' ? t.login.backToLogin : t.login.forgotTitle}
+          {t.login.backToLogin}
         </button>
       </div>
 
       <div className="flex-1 flex flex-col items-center justify-center px-6 py-8">
         <div className="mb-6">
           <div className="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto">
-            {step === 'password' || step === 'done' ? (
-              <Lock className="w-8 h-8 text-red-600" />
-            ) : (
-              <KeyRound className="w-8 h-8 text-red-600" />
-            )}
+            <KeyRound className="w-8 h-8 text-red-600" />
           </div>
         </div>
         <div className="text-center mb-8 max-w-sm">
-          <h1 className="text-2xl font-black text-gray-900 mb-2">
-            {step === 'password' ? t.login.resetTitle : t.login.forgotTitle}
-          </h1>
-          <p className="text-gray-500 text-sm">{subtitle}</p>
+          <h1 className="text-2xl font-black text-gray-900 mb-2">{t.login.forgotTitle}</h1>
+          <p className="text-gray-500 text-sm">{t.login.forgotSubtitle}</p>
         </div>
 
         <div className="w-full max-w-sm space-y-4">
@@ -1734,10 +1649,10 @@ function ForgotPasswordScreen({
             </div>
           )}
 
-          {step === 'done' ? (
+          {sent ? (
             <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center space-y-3">
               <CheckCircle className="w-8 h-8 text-green-600 mx-auto" />
-              <p className="text-green-800 text-sm">{t.login.passwordUpdated}</p>
+              <p className="text-green-800 text-sm">{t.login.resetEmailSent}</p>
               <button
                 type="button"
                 onClick={onBack}
@@ -1746,9 +1661,7 @@ function ForgotPasswordScreen({
                 {t.login.backToLogin}
               </button>
             </div>
-          ) : null}
-
-          {step === 'phone' ? (
+          ) : (
             <>
               <div>
                 <div className="relative">
@@ -1760,116 +1673,46 @@ function ForgotPasswordScreen({
                     placeholder={t.login.phonePlaceholder}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && phone && handleSendOtp()}
                     className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
                   />
                 </div>
                 <p className="mt-1.5 text-xs text-gray-500">{t.register?.phoneHint || 'Número com indicativo (ex.: +351…)'}</p>
               </div>
 
+              <div>
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <input
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder={t.register?.emailPlaceholder || 'email@exemplo.com'}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && phone && email && handleSend()}
+                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                  />
+                </div>
+                <p className="mt-1.5 text-xs text-gray-500">{t.login.recoveryEmailHint}</p>
+              </div>
+
               <button
                 type="button"
-                onClick={handleSendOtp}
-                disabled={busy || !phone}
+                onClick={handleSend}
+                disabled={sending || !phone || !email}
                 className="w-full py-4 btn-primary disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
               >
-                {busy ? (
+                {sending ? (
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 ) : (
                   <>
-                    <MessageSquare className="w-5 h-5" />
-                    {t.login.sendSmsCode}
+                    <Mail className="w-5 h-5" />
+                    {t.login.sendResetLink}
                   </>
                 )}
               </button>
             </>
-          ) : null}
-
-          {step === 'otp' ? (
-            <>
-              <p className="text-xs text-center text-gray-500">{e164Phone}</p>
-              <div className="relative">
-                <MessageSquare className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder={t.login.otpPlaceholder}
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 8))}
-                  onKeyDown={(e) => e.key === 'Enter' && otp && handleVerifyOtp()}
-                  className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 tracking-widest text-center text-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={handleVerifyOtp}
-                disabled={busy || otp.trim().length < 6}
-                className="w-full py-4 btn-primary disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
-              >
-                {busy ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  t.login.verifyOtp
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={handleSendOtp}
-                disabled={busy}
-                className="w-full text-sm font-semibold text-red-600 hover:underline disabled:opacity-50"
-              >
-                {t.login.resendSmsCode}
-              </button>
-            </>
-          ) : null}
-
-          {step === 'password' ? (
-            <>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder={t.login.newPasswordPlaceholder}
-                  autoComplete="new-password"
-                  className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                >
-                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                </button>
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSavePassword()}
-                  placeholder={t.common.repeatPassword}
-                  autoComplete="new-password"
-                  className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={handleSavePassword}
-                disabled={busy || !newPassword || !confirmPassword}
-                className="w-full py-4 btn-primary disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
-              >
-                {busy ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  t.login.savePassword
-                )}
-              </button>
-            </>
-          ) : null}
+          )}
         </div>
       </div>
     </div>
