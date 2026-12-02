@@ -55,6 +55,7 @@ import {
   } from './lib/playerDashboardData'
 import { fetchPlayerAccountByPhone,
   resolvePlayerAccountForUser } from './lib/resolvePlayerAccount'
+import { resolveLoginEmailFromPhone } from './lib/resolveLoginEmail'
 import { 
   Home,
   Trophy,
@@ -196,11 +197,14 @@ function App() {
   const [pushLoading, setPushLoading] = useState(false)
   const [showInfoModal, setShowInfoModal] = useState<'help' | 'howItWorks' | 'privacy' | null>(null)
   const [showRegister, setShowRegister] = useState(false)
-  const [publicPage, setPublicPage] = useState<'landing' | 'clubs' | 'login' | 'register'>(() => {
+  const [passwordRecovery, setPasswordRecovery] = useState(false)
+  const [publicPage, setPublicPage] = useState<'landing' | 'clubs' | 'login' | 'register' | 'forgot-password' | 'reset-password'>(() => {
     const p = window.location.pathname
     if (p === '/clubs') return 'clubs'
     if (p === '/login') return 'login'
     if (p === '/register') return 'register'
+    if (p === '/forgot-password') return 'forgot-password'
+    if (p === '/reset-password') return 'reset-password'
     return 'landing'
   })
   const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false)
@@ -284,6 +288,8 @@ function App() {
       const p = window.location.pathname
       if (p === '/clubs') setPublicPage('clubs')
       else if (p === '/login') setPublicPage('login')
+      else if (p === '/forgot-password') setPublicPage('forgot-password')
+      else if (p === '/reset-password') setPublicPage('reset-password')
       else if (p === '/register') { setPublicPage('register'); setShowRegister(true) }
       else { setPublicPage('landing'); setShowRegister(false) }
     }
@@ -293,6 +299,35 @@ function App() {
 
   useEffect(() => {
     checkAuth()
+  }, [])
+
+  // Link de recuperação Supabase → sessão com evento PASSWORD_RECOVERY
+  useEffect(() => {
+    const enterRecovery = () => {
+      setPasswordRecovery(true)
+      if (window.location.pathname !== '/reset-password') {
+        window.history.replaceState({}, '', '/reset-password')
+      }
+      setPublicPage('reset-password')
+    }
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') enterRecovery()
+    })
+
+    // Fallback se o hash/query já indicar recovery (antes do evento)
+    try {
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''))
+      const queryParams = new URLSearchParams(window.location.search)
+      if (
+        hashParams.get('type') === 'recovery' ||
+        queryParams.get('type') === 'recovery'
+      ) {
+        enterRecovery()
+      }
+    } catch {}
+
+    return () => subscription.unsubscribe()
   }, [])
 
   // Auto-refresh when app returns to foreground (e.g., user switches back to the app on iPhone/Android)
@@ -516,44 +551,21 @@ function App() {
     try {
       let playerAccount: any = null
 
-      // Login via telefone - usa Edge Function como o Tour
-      // Campo único: número com indicativo (+351…). Aceita ainda móvel PT/UK sem + (legado).
-      const composedPhone = parsePhoneWithDialCode(phone)
-      const normalizedPhone = normalizePhone(composedPhone) || normalizePhone(phone)
-      const loginCandidates = phoneLookupCandidates(composedPhone || phone)
-
-      // Chamar Edge Function para obter o email (usa Service Role Key, ignora RLS)
-      // Tenta vários formatos (+33/+34/dígitos) porque contas antigas têm indicativos misturados
-      let emailData: any = null
-      let response: Response | null = null
-      for (const candidate of (loginCandidates.length ? loginCandidates : [normalizedPhone]).filter(Boolean)) {
-        response = await fetch(
-          'https://rqiwnxcexsccguruiteq.supabase.co/functions/v1/get-player-login-email',
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJxaXdueGNleHNjY2d1cnVpdGVxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk3Njc5MzcsImV4cCI6MjA3NTM0MzkzN30.Dl05zPQDtPVpmvn_Y-JokT3wDq0Oh9uF3op5xcHZpkY',
-            },
-            body: JSON.stringify({ phone_number: candidate }),
-          }
-        )
-        emailData = await response.json()
-        if (response.ok && emailData?.success && emailData?.email) break
-      }
-      if (!response || !emailData?.success || !emailData?.email) {
-        if (emailData?.error === 'Player account not found') {
+      // Login via telefone - mesma resolução de email Auth que a recuperação de password
+      const emailLookup = await resolveLoginEmailFromPhone(phone)
+      if (!emailLookup.ok) {
+        if (emailLookup.reason === 'not_found') {
           setAuthError(t.common.phoneNotFound)
-        } else if (emailData?.error === 'Player account has no email') {
+        } else if (emailLookup.reason === 'no_email') {
           setAuthError(t.common.accountNoEmail)
         } else {
-          setAuthError(emailData?.error || t.common.verifyPhoneError)
+          setAuthError(emailLookup.message || t.common.verifyPhoneError)
         }
         setIsAuthLoading(false)
         return
       }
 
-      const emailToUse = emailData.email
+      const { email: emailToUse, composedPhone, normalizedPhone } = emailLookup
       // Fazer login com Supabase Auth
       const { error: authError, data: authData } = await supabase.auth.signInWithPassword({
         email: emailToUse,
@@ -651,7 +663,7 @@ function App() {
     }
   }, [dashboardData, edgeEnrichedData])
 
-  if (isLoading) {
+  if (isLoading && !passwordRecovery) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center animate-fade-in">
@@ -659,6 +671,33 @@ function App() {
           <p className="text-gray-500">{t.common.loading}</p>
         </div>
       </div>
+    )
+  }
+
+  // Após clicar no link do email de recuperação — forçar UI de nova password
+  if (passwordRecovery || publicPage === 'reset-password') {
+    return (
+      <ResetPasswordScreen
+        onDone={async () => {
+          setPasswordRecovery(false)
+          setAuthError('')
+          setPassword('')
+          window.history.replaceState({}, '', '/login')
+          setPublicPage('login')
+          // Sessão de recovery já autenticou; recarregar perfil se possível
+          await checkAuth()
+        }}
+        onBackToLogin={async () => {
+          setPasswordRecovery(false)
+          await supabase.auth.signOut()
+          clearDashboardSession()
+          setPlayer(null)
+          setAuthUserId(null)
+          setIsAuthenticated(false)
+          window.history.pushState({}, '', '/login')
+          setPublicPage('login')
+        }}
+      />
     )
   }
 
@@ -700,6 +739,16 @@ function App() {
       }} />
     }
 
+    if (publicPage === 'forgot-password') {
+      return (
+        <ForgotPasswordScreen
+          phone={phone}
+          setPhone={setPhone}
+          onBack={() => navigateTo('login', '/login')}
+        />
+      )
+    }
+
     if (publicPage === 'login') {
       const loginIntent = new URLSearchParams(window.location.search).get('intent')?.toLowerCase()
       const registerPath = (loginIntent === 'full' || loginIntent === 'padel' || loginIntent === 'player')
@@ -715,6 +764,7 @@ function App() {
         error={authError}
         isLoading={isAuthLoading}
         onLogin={handleLogin}
+        onForgotPassword={() => navigateTo('forgot-password', '/forgot-password')}
         onRegister={() => navigateTo('register', registerPath)}
       />
     }
@@ -1355,7 +1405,7 @@ function NavItem({ icon: Icon, label, active, onClick }: {
   )
 }
 
-function LoginScreen({ phone, setPhone, password, setPassword, showPassword, setShowPassword, error, isLoading, onLogin, onRegister }: {
+function LoginScreen({ phone, setPhone, password, setPassword, showPassword, setShowPassword, error, isLoading, onLogin, onForgotPassword, onRegister }: {
   phone: string
   setPhone: (v: string) => void
   password: string
@@ -1365,6 +1415,7 @@ function LoginScreen({ phone, setPhone, password, setPassword, showPassword, set
   error: string
   isLoading: boolean
   onLogin: () => void
+  onForgotPassword?: () => void
   onRegister?: () => void
 }) {
   const { t, language, setLanguage, languageNames, languageFlags } = useI18n()
@@ -1466,6 +1517,18 @@ function LoginScreen({ phone, setPhone, password, setPassword, showPassword, set
             </button>
           </div>
 
+          {onForgotPassword && (
+            <div className="flex justify-end -mt-1">
+              <button
+                type="button"
+                onClick={onForgotPassword}
+                className="text-sm font-medium text-red-600 hover:underline"
+              >
+                {t.login.forgotPassword}
+              </button>
+            </div>
+          )}
+
           <button
             onClick={onLogin}
             disabled={isLoading || !phone || !password}
@@ -1502,6 +1565,260 @@ function LoginScreen({ phone, setPhone, password, setPassword, showPassword, set
           <FeatureCard icon={Trophy} label={t.login.tournaments} />
           <FeatureCard icon={Calendar} label={t.login.bookings} />
           <FeatureCard icon={TrendingUp} label={t.login.rankings} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ForgotPasswordScreen({
+  phone,
+  setPhone,
+  onBack,
+}: {
+  phone: string
+  setPhone: (v: string) => void
+  onBack: () => void
+}) {
+  const { t } = useI18n()
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
+  const [sent, setSent] = useState(false)
+
+  const handleSend = async () => {
+    setError('')
+    setSending(true)
+    try {
+      const lookup = await resolveLoginEmailFromPhone(phone)
+      if (!lookup.ok) {
+        if (lookup.reason === 'not_found') setError(t.common.phoneNotFound)
+        else if (lookup.reason === 'no_email') setError(t.common.accountNoEmail)
+        else setError(lookup.message || t.login.sendResetError)
+        return
+      }
+
+      const redirectTo = `${window.location.origin}/reset-password`
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(lookup.email, {
+        redirectTo,
+      })
+      if (resetError) {
+        setError(resetError.message || t.login.sendResetError)
+        return
+      }
+      setSent(true)
+    } catch (err: any) {
+      console.error('Forgot password error:', err)
+      setError(err?.message || t.login.sendResetError)
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <div className="px-4 pt-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          {t.login.backToLogin}
+        </button>
+      </div>
+
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-8">
+        <div className="mb-6">
+          <div className="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto">
+            <KeyRound className="w-8 h-8 text-red-600" />
+          </div>
+        </div>
+        <div className="text-center mb-8 max-w-sm">
+          <h1 className="text-2xl font-black text-gray-900 mb-2">{t.login.forgotTitle}</h1>
+          <p className="text-gray-500 text-sm">{t.login.forgotSubtitle}</p>
+        </div>
+
+        <div className="w-full max-w-sm space-y-4">
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
+              <p className="text-red-600 text-sm">{error}</p>
+            </div>
+          )}
+
+          {sent ? (
+            <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center space-y-3">
+              <CheckCircle className="w-8 h-8 text-green-600 mx-auto" />
+              <p className="text-green-800 text-sm">{t.login.resetEmailSent}</p>
+              <button
+                type="button"
+                onClick={onBack}
+                className="text-sm font-semibold text-red-600 hover:underline"
+              >
+                {t.login.backToLogin}
+              </button>
+            </div>
+          ) : (
+            <>
+              <div>
+                <div className="relative">
+                  <Smartphone className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <input
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder={t.login.phonePlaceholder}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && phone && handleSend()}
+                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+                  />
+                </div>
+                <p className="mt-1.5 text-xs text-gray-500">{t.register?.phoneHint || 'Número com indicativo (ex.: +351…)'}</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSend}
+                disabled={sending || !phone}
+                className="w-full py-4 btn-primary disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
+              >
+                {sending ? (
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                ) : (
+                  <>
+                    <Mail className="w-5 h-5" />
+                    {t.login.sendResetLink}
+                  </>
+                )}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ResetPasswordScreen({
+  onDone,
+  onBackToLogin,
+}: {
+  onDone: () => void | Promise<void>
+  onBackToLogin: () => void | Promise<void>
+}) {
+  const { t } = useI18n()
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState(false)
+
+  const handleSave = async () => {
+    setError('')
+    if (newPassword.length < 6) {
+      setError(t.register.passwordMin)
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setError(t.register.passwordsMismatch)
+      return
+    }
+    setSaving(true)
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword })
+      if (updateError) throw updateError
+      setSuccess(true)
+      setTimeout(() => {
+        void onDone()
+      }, 1200)
+    } catch (err: any) {
+      setError(err?.message || t.login.resetError)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-white flex flex-col">
+      <div className="px-4 pt-4">
+        <button
+          type="button"
+          onClick={() => void onBackToLogin()}
+          className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          {t.login.backToLogin}
+        </button>
+      </div>
+
+      <div className="flex-1 flex flex-col items-center justify-center px-6 py-8">
+        <div className="mb-6">
+          <div className="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto">
+            <Lock className="w-8 h-8 text-red-600" />
+          </div>
+        </div>
+        <div className="text-center mb-8 max-w-sm">
+          <h1 className="text-2xl font-black text-gray-900 mb-2">{t.login.resetTitle}</h1>
+          <p className="text-gray-500 text-sm">{t.login.resetSubtitle}</p>
+        </div>
+
+        <div className="w-full max-w-sm space-y-4">
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
+              <p className="text-red-600 text-sm">{error}</p>
+            </div>
+          )}
+          {success && (
+            <div className="bg-green-50 border border-green-200 rounded-xl p-3 text-center">
+              <p className="text-green-800 text-sm">{t.login.passwordUpdated}</p>
+            </div>
+          )}
+
+          <div className="relative">
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type={showPassword ? 'text' : 'password'}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder={t.login.newPasswordPlaceholder}
+              autoComplete="new-password"
+              className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+            </button>
+          </div>
+
+          <div className="relative">
+            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+            <input
+              type={showPassword ? 'text' : 'password'}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSave()}
+              placeholder={t.common.repeatPassword}
+              autoComplete="new-password"
+              className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saving || success || !newPassword || !confirmPassword}
+            className="w-full py-4 btn-primary disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
+          >
+            {saving ? (
+              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+            ) : (
+              t.login.savePassword
+            )}
+          </button>
         </div>
       </div>
     </div>
