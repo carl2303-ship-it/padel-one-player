@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, Fragment } from 'react'
-import { ArrowLeft, Calendar, Check, ChevronDown, ChevronRight, Clock, ExternalLink, MapPin, RefreshCw, Trophy, Users, X } from 'lucide-react'
+import { ArrowLeft, Calendar, Check, ChevronDown, ChevronRight, ExternalLink, MapPin, RefreshCw, Trophy, Users, X } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
 import { supabase, type PlayerAccount } from '../../lib/supabase'
 import type { PlayerDashboardData } from '../../lib/playerDashboardData'
@@ -913,52 +913,46 @@ export default function CompeteScreen({
               )}
             </div>
 
-            {/* Info cards */}
+            {/* Inscritos em destaque — linha própria */}
+            <button
+              type="button"
+              onClick={() => viewEnrolled(td.id, td.name)}
+              className="card w-full p-4 flex items-center gap-3 text-left border-2 border-amber-300 bg-amber-50/70 hover:bg-amber-100/80 transition-colors active:scale-[0.99] shadow-sm"
+            >
+              <div className="w-12 h-12 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
+                <Users className="w-6 h-6 text-amber-700" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">Inscritos</p>
+                <p className="text-lg font-bold text-gray-900">
+                  {td.total_enrolled}{' '}
+                  <span className="text-sm font-medium text-gray-600">
+                    {td.total_enrolled === 1 ? 'jogador' : 'jogadores'}
+                  </span>
+                </p>
+                <p className="text-xs text-amber-800/80 mt-0.5">Ver lista por categoria</p>
+              </div>
+              <ChevronRight className="w-5 h-5 text-amber-600 flex-shrink-0" />
+            </button>
+
+            {/* Mini cards: só datas (sem horas / sem nº de campos) */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="card p-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
-                  <Calendar className="w-5 h-5 text-red-600" />
+              <div className="card p-2.5 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                  <Calendar className="w-4 h-4 text-red-600" />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500">Data</p>
-                  <p className="text-sm font-semibold text-gray-900">{formatDate(td.start_date)}</p>
-                  {td.start_date !== td.end_date && (
-                    <p className="text-xs text-gray-500">até {formatDate(td.end_date)}</p>
-                  )}
+                <div className="min-w-0">
+                  <p className="text-[11px] text-gray-500 leading-tight">Início</p>
+                  <p className="text-sm font-semibold text-gray-900 truncate">{formatDate(td.start_date)}</p>
                 </div>
               </div>
-              <div className="card p-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
-                  <Clock className="w-5 h-5 text-blue-600" />
+              <div className="card p-2.5 flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-red-50 flex items-center justify-center flex-shrink-0">
+                  <Calendar className="w-4 h-4 text-red-600" />
                 </div>
-                <div>
-                  <p className="text-xs text-gray-500">Horário</p>
-                  <p className="text-sm font-semibold text-gray-900">
-                    {td.daily_start_time || '09:00'} - {td.daily_end_time || '21:00'}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => viewEnrolled(td.id, td.name)}
-                className="card p-3 flex items-center gap-3 text-left w-full hover:bg-amber-50/50 transition-colors active:scale-[0.99]"
-              >
-                <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
-                  <Users className="w-5 h-5 text-amber-600" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs text-gray-500">Inscritos</p>
-                  <p className="text-sm font-semibold text-gray-900">{td.total_enrolled}</p>
-                </div>
-                <ChevronRight className="w-4 h-4 text-gray-400 flex-shrink-0" />
-              </button>
-              <div className="card p-3 flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center">
-                  <Trophy className="w-5 h-5 text-purple-600" />
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500">Campos</p>
-                  <p className="text-sm font-semibold text-gray-900">{td.number_of_courts}</p>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-gray-500 leading-tight">Fim</p>
+                  <p className="text-sm font-semibold text-gray-900 truncate">{formatDate(td.end_date || td.start_date)}</p>
                 </div>
               </div>
             </div>
