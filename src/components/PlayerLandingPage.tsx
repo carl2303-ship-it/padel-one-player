@@ -715,6 +715,11 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                     </a>
                   </li>
                   <li>
+                    <a href="https://store.padel1.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition hover:text-white">
+                      <ChevronRight className="h-3.5 w-3.5" /> {l.footerProStore || 'Pro Store'}
+                    </a>
+                  </li>
+                  <li>
                     <button type="button" onClick={onLogin} className="transition hover:text-white">{l.footerLogin}</button>
                   </li>
                   <li>

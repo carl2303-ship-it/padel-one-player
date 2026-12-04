@@ -916,6 +916,17 @@ function App() {
                 <ShoppingBag className="w-5 h-5 text-gray-500" />
                 <span className="font-medium text-gray-900">{t.menu.marketplace}</span>
               </button>
+              <a
+                href="https://store.padel1.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 text-left"
+              >
+                <img src="/se-app-icon.jpg" alt="" className="w-5 h-5 rounded-md flex-shrink-0" />
+                <span className="font-medium text-gray-900">{t.menu.proStore}</span>
+                <ExternalLink className="w-3.5 h-3.5 text-gray-400 ml-auto" />
+              </a>
               <div className="border-t my-2" />
               <button onClick={() => { handleLogout(); setMenuOpen(false) }} className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-red-50 text-left text-red-600">
                 <LogOut className="w-5 h-5" />
@@ -2290,7 +2301,7 @@ function HomeScreen({
         />
       </div>
 
-      {/* Marketplace — anúncios jogadores + Store (logo sob as bolinhas) */}
+      {/* Marketplace + Pro Store (logo sob as bolinhas) */}
       <button
         type="button"
         onClick={onOpenMarketplace}
@@ -2301,10 +2312,36 @@ function HomeScreen({
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-gray-900">{t.menu.marketplace}</p>
-          <p className="text-sm text-gray-500">Compra e vende material de padel</p>
+          <p className="text-sm text-gray-500">{t.home.marketplaceCardDesc}</p>
         </div>
         <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
       </button>
+
+      <a
+        href="https://store.padel1.app/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block w-full rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+        style={{
+          background: 'linear-gradient(135deg, #0B1B2B 0%, #0E2A3F 55%, #123A52 100%)',
+        }}
+      >
+        <div className="flex items-center gap-3 p-4">
+          <img
+            src="/se-app-icon.jpg"
+            alt="Pro Store"
+            className="w-12 h-12 rounded-xl flex-shrink-0 shadow-sm ring-1 ring-white/10"
+          />
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-cyan-300">{t.menu.proStore}</p>
+            <p className="text-sm text-cyan-100/80 mt-0.5">{t.home.storeCardDesc}</p>
+            <span className="inline-flex items-center gap-1 mt-2 text-xs font-bold uppercase tracking-wide text-[#0B1B2B] bg-[#F5C518] px-2.5 py-1 rounded-md">
+              {t.home.storeBannerCta}
+              <ExternalLink className="w-3 h-3" />
+            </span>
+          </div>
+        </div>
+      </a>
 
       {/* Profile Card - Foto + Nome + Bio */}
       <div className="card p-5">
@@ -2400,34 +2437,6 @@ function HomeScreen({
         </button>
       </div>
       )}
-
-      {/* Banner Store — SportsEvents (cyan/amarelo em navy) */}
-      <a
-        href="https://store.padel1.app/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="block w-full rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
-        style={{
-          background: 'linear-gradient(135deg, #0B1B2B 0%, #0E2A3F 55%, #123A52 100%)',
-        }}
-      >
-        <div className="flex items-center gap-3 p-4 sm:p-5">
-          <img
-            src="/se-app-icon.jpg"
-            alt="SportsEvents"
-            className="w-12 h-12 rounded-xl flex-shrink-0 shadow-sm ring-1 ring-white/10"
-          />
-          <div className="flex-1 min-w-0">
-            <p className="text-sm sm:text-base font-semibold leading-snug text-cyan-300">
-              {t.home.storeBannerText}
-            </p>
-            <span className="inline-flex items-center gap-1 mt-2 text-xs font-bold uppercase tracking-wide text-[#0B1B2B] bg-[#F5C518] px-2.5 py-1 rounded-md">
-              {t.home.storeBannerCta}
-              <ExternalLink className="w-3 h-3" />
-            </span>
-          </div>
-        </div>
-      </a>
 
       {/* Próximos Jogos – lista horizontal ao estilo Playtomic */}
       <div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Plus, ShoppingBag, Store } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Plus, ShoppingBag, Store } from 'lucide-react'
 import {
   MARKETPLACE_CATEGORIES,
   MARKETPLACE_CONDITIONS,
@@ -11,6 +11,7 @@ import {
   type MarketplaceCondition,
   type MarketplaceListing,
 } from '../../lib/marketplace'
+import { useI18n } from '../../lib/i18nContext'
 
 export default function MarketplaceScreen({
   userId,
@@ -23,6 +24,7 @@ export default function MarketplaceScreen({
   onOpenListing: (id: string) => void
   onCreate: () => void
 }) {
+  const { t } = useI18n()
   const [listings, setListings] = useState<MarketplaceListing[]>([])
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState<MarketplaceCategory | 'all'>('all')
@@ -64,6 +66,29 @@ export default function MarketplaceScreen({
           Vender
         </button>
       </div>
+
+      <a
+        href="https://store.padel1.app/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block w-full rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+        style={{
+          background: 'linear-gradient(135deg, #0B1B2B 0%, #0E2A3F 55%, #123A52 100%)',
+        }}
+      >
+        <div className="flex items-center gap-3 p-3">
+          <img
+            src="/se-app-icon.jpg"
+            alt="Pro Store"
+            className="w-10 h-10 rounded-lg flex-shrink-0 ring-1 ring-white/10"
+          />
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-cyan-300 text-sm">{t.menu.proStore}</p>
+            <p className="text-xs text-cyan-100/80">{t.home.storeCardDesc}</p>
+          </div>
+          <ExternalLink className="w-4 h-4 text-cyan-300 flex-shrink-0" />
+        </div>
+      </a>
 
       <div className="flex gap-2">
         <button
