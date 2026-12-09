@@ -326,6 +326,218 @@ const FAQ_EN: ClubsFaqItem[] = [
   },
 ]
 
+const MODULES_ES: ClubsModuleCopy[] = [
+  {
+    title: 'Reservas online',
+    text:
+      'Cuadrícula de horarios por pista (90/120 min, peak/off-peak), reservas hechas por el jugador en la app o por recepción en Manager. Bloqueos para mantenimiento, torneos y clases. Fin del mapa en papel y del WhatsApp «¿hay pista libre?». Confirmaciones y recordatorios reducen los no-shows.',
+  },
+  {
+    title: 'Gestión de pistas',
+    text:
+      'Pistas indoor/outdoor con precios, iluminación, slots y disponibilidad. Ves ocupación en tiempo real y redistribuyes partidos de torneo o clases sin conflictos. Ideal para clubs con 2–12+ pistas y horarios largos.',
+  },
+  {
+    title: 'Pagos y socios',
+    text:
+      'Precios socio vs no socio, pago en el club o online, planes de socio (mensual/semestral/anual) e historial de transacciones. Menos cuentas abiertas y menos discusión en recepción sobre «cuánto es» y «ya pagué».',
+  },
+  {
+    title: 'Torneos y Tour',
+    text:
+      'El pack Torneos activa Tour + Manager Lite: americanos, grupos, eliminatorias, ligas y club league. Inscripciones online, cuadros, live y resultados ligados a la app de los jugadores. El club organiza en el mismo ecosistema donde la comunidad ya juega.',
+  },
+  {
+    title: 'Base de jugadores (CRM)',
+    text:
+      'Contactos, niveles, historial de partidos/torneos, clubs favoritos y comunicación. Importación cuando tiene sentido. La recepción deja de depender de listas Excel y grupos de WhatsApp perdidos.',
+  },
+  {
+    title: 'ELO, niveles y rankings',
+    text:
+      'Nivel numérico con historial, matchmaking más justo en partidos abiertos y rankings por club (ej. APC) + global. Los jugadores ven su evolución; el club usa el nivel para categorías de torneo y clases.',
+  },
+  {
+    title: 'Rewards y fidelización',
+    text:
+      'Reglas de puntos, catálogo de premios y canjes. Vincula actividad (partidos, torneos, bar) a beneficios concretos — los jugadores vuelven y gastan en el snack-bar. Configurable por club.',
+  },
+  {
+    title: 'Clases y academia',
+    text:
+      'Tipos de clase, packs de créditos, coaches, inscripción y asistencia. Sin hojas sueltas: el alumno ve horarios en la app; el club controla la ocupación de las pistas de entrenamiento y los packs activos.',
+  },
+  {
+    title: 'Bar QR (add-on)',
+    text:
+      'Menú público con QR, pedidos, cuentas e informes de bar. Add-on sobre Light o Full — no sustituye Manager; añade ingresos de restauración ligados a la misma base de jugadores/rewards.',
+  },
+  {
+    title: 'App jugador padel1.app',
+    text:
+      'PWA: reservas (cuando el pack las incluye), torneos, ELO, comunidad, marketplace y Store. Light = experiencia lite; Full = app completa. Menos fricción en recepción porque el jugador se gestiona en el móvil.',
+  },
+  {
+    title: 'Staff y permisos',
+    text:
+      'Accesos por rol (recepción, coach, admin). Separación clara entre la operación del día y la configuración sensible (precios, packs, staff). Formación incluida en el onboarding.',
+  },
+  {
+    title: 'Informes y métricas',
+    text:
+      'Ocupación por pista/hora, volumen de reservas, actividad de torneos, bar y socios. Decisiones con números — no «feeling» del viernes. Exportación y vista Hub para el owner.',
+  },
+]
+
+const MODULES_FR: ClubsModuleCopy[] = [
+  {
+    title: 'Réservations en ligne',
+    text:
+      'Grille horaires par terrain (90/120 min, peak/off-peak), réservations par le joueur dans l’app ou par la réception dans Manager. Blocages pour maintenance, tournois et cours. Fin des grilles papier et du WhatsApp « y a-t-il un terrain libre ? ». Confirmations et rappels réduisent les no-shows.',
+  },
+  {
+    title: 'Gestion des terrains',
+    text:
+      'Terrains indoor/outdoor avec tarifs, éclairage, créneaux et disponibilité. Occupancy en temps réel et planification tournois/cours sans conflits. Idéal pour les clubs avec 2–12+ terrains et de longues plages d’ouverture.',
+  },
+  {
+    title: 'Paiements et adhésions',
+    text:
+      'Tarifs membre vs non-membre, paiement au club ou en ligne, formules d’adhésion (mensuel/semestriel/annuel) et historique des transactions. Moins de comptes ouverts et moins de discussions à la réception sur « combien » et « j’ai déjà payé ».',
+  },
+  {
+    title: 'Tournois et Tour',
+    text:
+      'Le pack Tournois active Tour + Manager Lite : américains, poules, tableaux, ligues et club league. Inscriptions en ligne, tirages, live et résultats liés à l’app joueurs. Le club organise dans le même écosystème où la communauté joue déjà.',
+  },
+  {
+    title: 'Base joueurs (CRM)',
+    text:
+      'Contacts, niveaux, historique matchs/tournois, clubs favoris et communication. Import quand c’est utile. La réception arrête de vivre dans Excel et des groupes WhatsApp perdus.',
+  },
+  {
+    title: 'ELO, niveaux et classements',
+    text:
+      'Niveau numérique avec historique, matchmaking plus juste pour les parties ouvertes, et classements club (ex. APC) + global. Les joueurs voient leur progression ; le club utilise le niveau pour les catégories de tournoi et les cours.',
+  },
+  {
+    title: 'Rewards et fidélisation',
+    text:
+      'Règles de points, catalogue de récompenses et échanges. Lie l’activité (matchs, tournois, bar) à des avantages concrets — les joueurs reviennent et consomment au snack-bar. Configurable par club.',
+  },
+  {
+    title: 'Cours et académie',
+    text:
+      'Types de cours, packs de crédits, coaches, inscription et présence. Plus de feuilles volantes : l’élève voit les horaires dans l’app ; le club contrôle l’occupation des terrains d’entraînement et les packs actifs.',
+  },
+  {
+    title: 'Bar QR (add-on)',
+    text:
+      'Menu public avec QR, commandes, notes et rapports de bar. Add-on sur Light ou Full — ne remplace pas Manager ; ajoute du chiffre d’affaires restauration lié à la même base joueurs/rewards.',
+  },
+  {
+    title: 'App joueur padel1.app',
+    text:
+      'PWA : réservations (quand le pack les inclut), tournois, ELO, communauté, marketplace et Store. Light = expérience lite ; Full = app complète. Moins de friction à la réception car le joueur se débrouille sur son téléphone.',
+  },
+  {
+    title: 'Staff et permissions',
+    text:
+      'Accès par rôle (réception, coach, admin). Séparation claire entre l’opération du jour et la configuration sensible (tarifs, packs, staff). Formation incluse dans l’onboarding.',
+  },
+  {
+    title: 'Rapports et métriques',
+    text:
+      'Occupation par terrain/heure, volume de réservations, activité tournois, bar et adhésions. Décisions chiffrées — pas le « feeling » du vendredi. Export et vue Hub pour le propriétaire.',
+  },
+]
+
+const FAQ_ES: ClubsFaqItem[] = [
+  {
+    q: '¿Sustituyen nuestro software de reservas actual?',
+    a: 'Depende del pack. Con Padel1 Full / Manager, sí: reservas de pistas, academia, staff, socios y métricas viven en Manager — el objetivo es digitalizar la operación en un solo sitio y retirar el software de reservas competidor. Con Padel1 Light, NO necesitas sustituir el sistema de reservas: mantienes lo que ya usas en recepción y añades Tour + Manager Lite (torneos, jugadores, métricas, sponsors) + app Player Light + Bar QR opcional. En la demo mapeamos tu flujo actual (WhatsApp, Excel, Playtomic, etc.) y recomendamos Light vs Full con claridad — sin presión de «rip and replace» si no tiene sentido.',
+  },
+  {
+    q: '¿Cuál es la diferencia entre Light, Full / Manager y módulos sueltos?',
+    a: 'Light (~69,90€/mes indicativo) = Tour + Manager Lite + app jugador lite; ideal si ya tienes reservas en otro sitio. Full / Manager (~129€/mes) = Manager completo (pistas, reservas, academia, staff) + app jugador completa + Tour. Módulos sueltos del Hub: Torneos (⇒ siempre Manager Lite, ~39,90€), Manager Full (~69,90€) y Bar QR add-on (~39,90€). Regla de producto: Torneos activa siempre Manager Lite; Bar es add-on sobre Lite/Full; Manager Full solo en el pack completo. Precios del catálogo Hub sin IVA; confirmación en la demo.',
+  },
+  {
+    q: '¿Cuánto tarda el club en estar operativo?',
+    a: 'Clubs típicos (3–8 pistas) quedan operativos en días a pocas semanas tras la demo y el contrato — no es un proyecto de 6 meses. El plazo depende de: número de pistas y grillas de precios; si importamos jugadores/socios; si activamos academia y bar; y disponibilidad de tu equipo para formación (recepción + 1 admin). El onboarding incluye discovery, configuración (pistas, staff, packs, branding), go-live asistido y soporte los primeros días. Smart Courts (hardware) es un timeline aparte, bajo consulta.',
+  },
+  {
+    q: '¿Los jugadores necesitan la app Padel1?',
+    a: 'Para aprovechar el ecosistema, sí — padel1.app es una PWA (se instala en el móvil sin App Store). Con Full, el jugador reserva, ve torneos, nivel ELO, comunidad y rewards. Con Light, la experiencia lite cubre torneos/resultados y comunidad ligada a Tour. La recepción puede seguir reservando en Manager para quien llega sin móvil. Jugadores nuevos pueden crear cuenta en el flujo de inscripción/torneo; pueden pedirse niveles base antes de ciertos flujos competitivos.',
+  },
+  {
+    q: '¿Cómo funcionan pagos, socios y facturación?',
+    a: 'En Manager configuras precios por duración/peak, descuentos de socio y métodos (pago en el club y/o online según el setup). Planes de socio (mensual, semestral, anual, familia, etc.) viven en el CRM del club. La facturación SaaS de Padel1 (suscripción Light/Full/módulos) es separada — precios indicativos en la landing, contrato e IVA en la demo/propuesta. No mezclamos la cuota SaaS con el dinero de las reservas de los jugadores en tu club.',
+  },
+  {
+    q: '¿Hay fidelización o contrato mínimo?',
+    a: 'Los precios en la landing son indicativos (mensual o anual, sin IVA). Los términos concretos (periodo, renovación, cancelación, hardware Smart Courts) se cierran en la propuesta tras la demo — no ocultamos «lock-in» en la página. Preferimos un onboarding serio y clubs en producción (como el APC) a contratos agresivos. Si pasas de Light a Full (o viceversa), tratamos el upgrade/downgrade en la conversación comercial con el equipo Padel1.',
+  },
+  {
+    q: '¿Qué incluye la instalación y el soporte?',
+    a: 'Instalación: kick-off, checklist, configuración de pistas/precios/staff, importación cuando es útil, formación de recepción y coaches, go-live. Soporte continuo: WhatsApp +351 969 365 059 e info@padel1.app en horario laboral; centro de ayuda en padel1.app/help; actualizaciones de la app y de Manager sin reinstalación. Clubs en producción (ej. Albufeira Padel Clube) tienen seguimiento operativo — no se quedan solos tras el primer login.',
+  },
+  {
+    q: 'Smart Courts — ¿qué es y cuándo tiene sentido?',
+    a: 'Smart Courts es la capa de experiencia en pista: marcadores digitales por pista, pantallas de información en el club y botones de puntuación, ligados a torneos/resultados Padel1. Bajo consulta (hardware + integración), normalmente después de que Light o Full estén estables. Tiene sentido en clubs/resorts que quieren elevar la experiencia del atleta y el visual del espacio — no es obligatorio para reservas o torneos solo software.',
+  },
+  {
+    q: 'Organizadores independientes vs club físico — ¿qué página?',
+    a: 'Esta landing (/clubes|/clubs) es para clubs y resorts con pistas físicas: Manager, reservas, academia, bar, comunidad del club. Organizadores sin club (o solo Tour) usan la página Organizadores / Tour SaaS (compra directa Stripe Platinum→Bronze). Un club puede tener ambos: Full/Light para la casa + Tour para eventos. En caso de duda, agenda la demo — APC es el case público de club en producción.',
+  },
+  {
+    q: '¿Podemos ver un case real antes de decidir?',
+    a: 'Sí. Albufeira Padel Clube (albufeirapadelclube.pt) es partner público en producción con Padel1 Manager + Tour + app jugadores. En la landing mostramos fotos del espacio y números de la operación en la plataforma (pistas, jugadores vinculados, reservas registradas, torneos). En la demo podemos profundizar en flujos de recepción, torneos semanales y lo que cambió vs WhatsApp/mapas en papel. Testimonio completo bajo petición.',
+  },
+]
+
+const FAQ_FR: ClubsFaqItem[] = [
+  {
+    q: 'Remplacez-vous notre logiciel de réservation actuel ?',
+    a: 'Cela dépend du pack. Avec Padel1 Full / Manager, oui : réservations de terrains, académie, staff, adhérents et métriques vivent dans Manager — l’objectif est de digitaliser l’opération en un seul endroit et de retirer le logiciel de réservation concurrent. Avec Padel1 Light, vous n’avez PAS besoin de remplacer les réservations : gardez ce que la réception utilise déjà et ajoutez Tour + Manager Lite (tournois, joueurs, métriques, sponsors) + app Player Light + Bar QR optionnel. En démo nous cartographions votre flux actuel (WhatsApp, Excel, Playtomic, etc.) et recommandons Light vs Full clairement — sans rip-and-replace forcé.',
+  },
+  {
+    q: 'Quelle est la différence entre Light, Full / Manager et les modules à la carte ?',
+    a: 'Light (~69,90€/mois indicatif) = Tour + Manager Lite + app joueur lite — idéal si vous avez déjà des réservations ailleurs. Full / Manager (~129€/mois) = Manager complet (terrains, réservations, académie, staff) + app joueur complète + Tour. Modules Hub à la carte : Tournois (⇒ active toujours Manager Lite, ~39,90€), Manager Full (~69,90€) et Bar QR add-on (~39,90€). Règle produit : Tournois ⇒ Manager Lite ; Bar est un add-on sur Lite/Full ; Manager Full uniquement dans le pack complet. Prix catalogue Hub hors TVA ; confirmation en démo.',
+  },
+  {
+    q: 'Combien de temps avant que le club soit opérationnel ?',
+    a: 'Les clubs typiques (3–8 terrains) sont opérationnels en quelques jours à quelques semaines après la démo et le contrat — ce n’est pas un projet de 6 mois. Le délai dépend du : nombre de terrains et grilles tarifaires ; import de joueurs/adhérents ; activation académie et bar ; et disponibilité de votre équipe pour la formation (réception + 1 admin). L’onboarding inclut discovery, configuration (terrains, staff, packs, branding), go-live assisté et support les premiers jours. Smart Courts (hardware) est un calendrier à part, sur demande.',
+  },
+  {
+    q: 'Les joueurs ont-ils besoin de l’app Padel1 ?',
+    a: 'Pour tirer parti de l’écosystème, oui — padel1.app est une PWA (installation sur le téléphone sans App Store). Avec Full, le joueur réserve, voit tournois, niveau ELO, communauté et rewards. Avec Light, l’expérience lite couvre tournois/résultats et communauté liée à Tour. La réception peut toujours réserver dans Manager pour les walk-ins sans téléphone. Les nouveaux joueurs peuvent créer un compte dans les flux d’inscription/tournoi ; un niveau de base peut être demandé avant certains flux compétitifs.',
+  },
+  {
+    q: 'Comment fonctionnent paiements, adhésions et facturation ?',
+    a: 'Dans Manager vous configurez les tarifs par durée/peak, remises membre et méthodes (paiement au club et/ou en ligne selon le setup). Les formules d’adhésion (mensuel, semestriel, annuel, famille, etc.) vivent dans le CRM du club. La facturation SaaS Padel1 (abonnement Light/Full/modules) est séparée — prix indicatifs sur la landing, contrat et TVA en démo/proposition. Nous ne mélangeons pas la redevance SaaS avec l’argent des réservations joueurs de votre club.',
+  },
+  {
+    q: 'Y a-t-il un engagement ou une durée minimale ?',
+    a: 'Les prix sur la landing sont indicatifs (mensuel ou annuel, hors TVA). Les termes concrets (période, renouvellement, résiliation, hardware Smart Courts) se fixent dans la proposition après la démo — nous ne cachons pas de « lock-in » sur la page. Nous préférons un onboarding sérieux et des clubs en production (comme l’APC) à des contrats agressifs. Les changements Light↔Full se traitent commercialement avec l’équipe Padel1.',
+  },
+  {
+    q: 'Que comprennent l’installation et le support ?',
+    a: 'Installation : kick-off, checklist, configuration terrains/tarifs/staff, import quand utile, formation réception et coaches, go-live. Support continu : WhatsApp +351 969 365 059 et info@padel1.app en horaires ouvrés ; centre d’aide sur padel1.app/help ; mises à jour de l’app et de Manager sans réinstallation. Les clubs en production (ex. Albufeira Padel Clube) ont un suivi opérationnel — vous n’êtes pas seuls après le premier login.',
+  },
+  {
+    q: 'Smart Courts — qu’est-ce que c’est et quand est-ce pertinent ?',
+    a: 'Smart Courts est la couche d’expérience sur le terrain : tableaux de score numériques par terrain, écrans d’information au club et boutons de scoring, liés aux tournois/résultats Padel1. Sur demande (hardware + intégration), en général après que Light ou Full soit stable. Cela convient aux clubs/resorts qui veulent élever l’expérience athlète et le look du lieu — ce n’est pas obligatoire pour des réservations ou tournois software-only.',
+  },
+  {
+    q: 'Organisateurs indépendants vs club physique — quelle page ?',
+    a: 'Cette landing (/clubes|/clubs) est pour les clubs et resorts avec terrains physiques : Manager, réservations, académie, bar, communauté du club. Les organisateurs sans club (ou Tour seul) utilisent la page Organisateurs / Tour SaaS (achat direct Stripe Platinum→Bronze). Un club peut avoir les deux : Full/Light pour la maison + Tour pour les événements. En cas de doute, réservez la démo — APC est le case public de club en production.',
+  },
+  {
+    q: 'Pouvons-nous voir un case réel avant de décider ?',
+    a: 'Oui. Albufeira Padel Clube (albufeirapadelclube.pt) est un partenaire public en production avec Padel1 Manager + Tour + app joueurs. La landing montre des photos du lieu et des chiffres d’opération sur la plateforme (terrains, joueurs liés, réservations enregistrées, tournois). En démo nous pouvons approfondir les flux réception, tournois hebdomadaires et ce qui a changé vs WhatsApp/grilles papier. Témoignage complet sur demande.',
+  },
+]
+
 const pt: ClubsLandingCopy = {
   metaTitle: 'Padel1 for Clubs — Software de gestão de clube | Demo grátis',
   metaDescription:
@@ -691,7 +903,6 @@ const en: ClubsLandingCopy = {
 }
 
 const es: ClubsLandingCopy = {
-  ...en,
   metaTitle: 'Padel1 for Clubs — Software de gestión de club | Demo gratis',
   metaDescription:
     'Software B2B para clubes de pádel: reservas, pistas, pagos, torneos, base de jugadores, ELO, rewards, clases e informes. Reserva una demo gratis.',
@@ -703,11 +914,84 @@ const es: ClubsLandingCopy = {
   navModules: 'Módulos',
   navPlans: 'Planes',
   navFaq: 'FAQ',
+  navDemo: 'Demo',
+  heroEyebrow: 'PADEL1 FOR CLUBS',
+  heroTitle: 'Gestiona tu club. Haz crecer tu comunidad.',
   heroLead:
     'Software de gestión de club para subir ocupación, ingresos y fidelización — reservas, torneos, academia y app de jugadores en un solo ecosistema.',
+  ctaDemo: 'Reservar demo gratis',
   ctaFeatures: 'Ver funciones',
+  mockupCaption: 'Padel1 Manager · Dashboard',
+  mockupAlt: 'Mock del dashboard de Padel1 Manager con reservas, torneos y métricas del club',
+  featuresEyebrow: 'Beneficios',
+  featuresTitle: 'Hecho para vender y operar el club',
+  featuresLead:
+    'Cada módulo resuelve un problema real de recepción, ocupación o retención — no es una lista de funciones técnicas.',
+  featuresColFeature: 'Módulo',
+  featuresColBenefit: 'Lo que ganas',
+  features: [
+    {
+      title: 'Reservas online',
+      benefit: 'Menos WhatsApp en recepción; horarios llenos fuera de las horas punta.',
+    },
+    {
+      title: 'Gestión de pistas',
+      benefit: 'Precios, iluminación y ocupación por pista — visión operativa en tiempo real.',
+    },
+    {
+      title: 'Pagos',
+      benefit: 'Socio vs no socio, pago en el club o online — menos deudas y confusión.',
+    },
+    {
+      title: 'Torneos y ligas',
+      benefit: 'Inscripciones, cuadros y resultados ligados a la app de los jugadores.',
+    },
+    {
+      title: 'Base de jugadores',
+      benefit: 'CRM del club: contactos, niveles, historial y comunicación.',
+    },
+    {
+      title: 'ELO y niveles',
+      benefit: 'Matchmaking justo y rankings del club que mantienen la comunidad activa.',
+    },
+    {
+      title: 'Rewards',
+      benefit: 'Fidelización con puntos y catálogo — los jugadores vuelven y gastan en el bar.',
+    },
+    {
+      title: 'Clases y academia',
+      benefit: 'Tipos de clase, packs e inscripción sin hojas Excel.',
+    },
+    {
+      title: 'Informes',
+      benefit: 'Ocupación, ingresos y actividad — decisiones con números, no feeling.',
+    },
+  ],
+  caseEyebrow: 'Case study',
+  caseTitle: 'Albufeira Padel Clube',
+  caseLead:
+    'Partner público en producción con Padel1 Manager + Tour + app jugadores — operación real, no demo de feria.',
+  casePartner: 'albufeirapadelclube.pt',
+  casePartnerUrl: 'https://albufeirapadelclube.pt',
+  caseQuote:
+    'Centralizamos reservas, torneos y la comunidad de jugadores en un solo sistema. La recepción ganó tiempo; las pistas se llenan con menos fricción.',
+  caseQuoteAuthor: 'Equipo APC',
+  caseQuoteRole: 'Partner Padel1 · Albufeira',
+  caseStats: [
+    { label: 'Pistas', value: '5', note: '2 exteriores + 3 interiores' },
+    { label: 'Jugadores en el club', value: '469', note: 'vinculados en la app' },
+    { label: 'Reservas registradas', value: '4 116', note: 'histórico en la plataforma' },
+    { label: 'Torneos', value: '143', note: 'gestión Tour / club' },
+  ],
+  casePhotoAlt1: 'Pistas del Albufeira Padel Clube',
+  casePhotoAlt2: 'Ambiente y comunidad en Albufeira Padel Clube',
+  casePlaceholderNote:
+    'Números extraídos de la operación Padel1 del partner. Testimonio resumido con el equipo — cita completa bajo petición.',
+  formEyebrow: 'Demo gratis',
+  formTitle: 'Reservar demo gratis',
   formLead: 'Cuéntanos sobre tu club. Respondemos en día laborable con hueco de demo.',
   formName: 'Nombre',
+  formEmail: 'Email',
   formClub: 'Club',
   formCountry: 'País',
   formCourts: 'Nº de pistas',
@@ -717,17 +1001,83 @@ const es: ClubsLandingCopy = {
   formSending: 'Enviando…',
   formSuccess: 'Solicitud recibida. Te contactamos pronto.',
   formError: 'No se pudo enviar. Inténtalo de nuevo o escribe a info@padel1.app.',
+  formPrivacy: 'Usamos los datos solo para agendar la demo. Sin spam.',
+  plansEyebrow: 'Planes indicativos',
   plansTitle: 'Light o Full / Manager',
   plansLead:
     'Precios del catálogo Hub (sin IVA). Light si mantienes tu software de reservas; Full para digitalizarlo todo.',
   plansMonthly: 'Mensual',
   plansAnnual: 'Anual',
+  plansVat: 'Precios sin IVA · Contacto: info@padel1.app',
+  plansCtaLight: 'Quiero Light',
+  plansCtaFull: 'Quiero Full / Manager',
+  plansRecommended: 'Recomendado',
   hubModulesEyebrow: 'Módulos del Hub',
   hubModulesTitle: 'Compra suelta o en pack',
+  hubModulesLead:
+    'Además de los packs Light/Full: Torneos activa siempre Manager Lite; Bar es add-on; Manager Full solo en el pack completo. Precios públicos del catálogo Hub.',
+  hubModulesNote: 'Torneos ⇒ Manager Lite · Bar = add-on · Manager = Full',
   modulesEyebrow: 'Módulos operativos',
   modulesTitle: 'Todo lo que hace el software día a día',
+  modulesLead:
+    'No es solo el pack Light/Full: estos son los módulos con los que trabajan recepción, coaches y admin — reservas, CRM, torneos, academia, bar, rewards e informes.',
+  modules: MODULES_ES,
+  smartEyebrow: 'Smart Courts',
+  smartTitle: 'Marcadores digitales y experiencia de pista profesional',
+  smartLead:
+    'Integración con pantallas en el club, marcadores digitales y botones de puntuación. Ideal para clubs y resorts que quieren elevar la experiencia de los atletas — bajo consulta, junto con Light o Full.',
+  smartBullets: [
+    'Marcadores por pista en tiempo real',
+    'Pantallas de información en el club',
+    'Ligado a torneos y resultados Padel1',
+  ],
+  smartCta: 'Pedir info Smart Courts',
+  smartLiveLabel: 'Pista 3 · Live',
+  smartTeamA: 'Equipo A',
+  smartTeamB: 'Equipo B',
+  smartSetLabel: 'Set 1 · En vivo en el marcador digital',
+  installEyebrow: 'Instalación',
+  installTitle: 'Del contrato al go-live',
+  installLead: 'Onboarding acompañado — sin proyectos de 6 meses.',
+  installSteps: [
+    {
+      title: 'Discovery y demo',
+      text: 'Mapeamos reservas, academia, bar y torneos de tu club.',
+    },
+    {
+      title: 'Configuración',
+      text: 'Pistas, precios, staff, packs y branding. Importación de jugadores cuando tenga sentido.',
+    },
+    {
+      title: 'Go-live y formación',
+      text: 'Recepción y coaches formados; app jugadores activa; soporte los primeros días.',
+    },
+  ],
+  supportEyebrow: 'Soporte',
+  supportTitle: 'Operación acompañada',
+  supportLead: 'Equipo Padel1 para clubs en producción — WhatsApp, email y Hub.',
+  supportItems: [
+    {
+      title: 'Onboarding dedicado',
+      text: 'Kick-off, checklist y formación de recepción.',
+    },
+    {
+      title: 'Canal directo',
+      text: 'WhatsApp + info@padel1.app en horario laboral.',
+    },
+    {
+      title: 'Actualizaciones continuas',
+      text: 'Nuevas funciones en la app jugadores y en Manager sin reinstalación.',
+    },
+  ],
   faqEyebrow: 'FAQ',
   faqTitle: 'Preguntas frecuentes',
+  faqLead:
+    'Respuestas largas y concretas — Light vs Full, módulos, plazos, app jugador, pagos, Smart Courts y el case APC.',
+  faq: FAQ_ES,
+  footerTagline: 'Software B2B para clubs y resorts — reservas, comunidad y crecimiento.',
+  footerLinks: 'Páginas',
+  footerContact: 'Contacto',
   footerPlayers: 'Jugadores',
   footerHelp: 'Centro de ayuda',
   footerStore: 'Tienda',
@@ -735,7 +1085,6 @@ const es: ClubsLandingCopy = {
 }
 
 const fr: ClubsLandingCopy = {
-  ...en,
   metaTitle: 'Padel1 for Clubs — Logiciel de gestion de club | Démo gratuite',
   metaDescription:
     'Logiciel B2B pour clubs de padel : réservations, terrains, paiements, tournois, base joueurs, ELO, rewards, cours et rapports. Réservez une démo gratuite.',
@@ -747,11 +1096,85 @@ const fr: ClubsLandingCopy = {
   navModules: 'Modules',
   navPlans: 'Offres',
   navFaq: 'FAQ',
+  navDemo: 'Démo',
+  heroEyebrow: 'PADEL1 FOR CLUBS',
+  heroTitle: 'Gérez votre club. Développez votre communauté.',
   heroLead:
     'Logiciel de gestion de club pour booster occupation, revenus et fidélisation — réservations, tournois, académie et app joueurs dans un seul écosystème.',
+  ctaDemo: 'Réserver une démo gratuite',
   ctaFeatures: 'Voir les fonctionnalités',
+  mockupCaption: 'Padel1 Manager · Dashboard',
+  mockupAlt: 'Mock du dashboard Padel1 Manager avec réservations, tournois et métriques du club',
+  featuresEyebrow: 'Bénéfices',
+  featuresTitle: 'Conçu pour vendre et opérer le club',
+  featuresLead:
+    'Chaque module résout un vrai problème de réception, d’occupation ou de rétention — ce n’est pas une liste de features techniques.',
+  featuresColFeature: 'Module',
+  featuresColBenefit: 'Ce que vous gagnez',
+  features: [
+    {
+      title: 'Réservations en ligne',
+      benefit: 'Moins de WhatsApp à la réception ; créneaux remplis hors heures de pointe.',
+    },
+    {
+      title: 'Gestion des terrains',
+      benefit: 'Tarifs, éclairage et occupation par terrain — vue ops en temps réel.',
+    },
+    {
+      title: 'Paiements',
+      benefit: 'Membre vs non-membre, paiement au club ou en ligne — moins d’impayés et de confusion.',
+    },
+    {
+      title: 'Tournois et ligues',
+      benefit: 'Inscriptions, tableaux et résultats liés à l’app joueurs.',
+    },
+    {
+      title: 'Base joueurs',
+      benefit: 'CRM du club : contacts, niveaux, historique et communication.',
+    },
+    {
+      title: 'ELO et niveaux',
+      benefit: 'Matchmaking juste et classements club qui maintiennent la communauté active.',
+    },
+    {
+      title: 'Rewards',
+      benefit: 'Fidélisation avec points et catalogue — les joueurs reviennent et consomment au bar.',
+    },
+    {
+      title: 'Cours et académie',
+      benefit: 'Types de cours, packs et inscription sans feuilles Excel.',
+    },
+    {
+      title: 'Rapports',
+      benefit: 'Occupation, revenus et activité — décisions chiffrées, pas au feeling.',
+    },
+  ],
+  caseEyebrow: 'Case study',
+  caseTitle: 'Albufeira Padel Clube',
+  caseLead:
+    'Partenaire public en production avec Padel1 Manager + Tour + app joueurs — opération réelle, pas une démo de salon.',
+  casePartner: 'albufeirapadelclube.pt',
+  casePartnerUrl: 'https://albufeirapadelclube.pt',
+  caseQuote:
+    'Nous avons centralisé réservations, tournois et la communauté joueurs dans un seul système. La réception a gagné du temps ; les terrains se remplissent avec moins de friction.',
+  caseQuoteAuthor: 'Équipe APC',
+  caseQuoteRole: 'Partenaire Padel1 · Albufeira',
+  caseStats: [
+    { label: 'Terrains', value: '5', note: '2 extérieurs + 3 intérieurs' },
+    { label: 'Joueurs du club', value: '469', note: 'liés dans l’app' },
+    { label: 'Réservations enregistrées', value: '4 116', note: 'historique plateforme' },
+    { label: 'Tournois', value: '143', note: 'gestion Tour / club' },
+  ],
+  casePhotoAlt1: 'Terrains de l’Albufeira Padel Clube',
+  casePhotoAlt2: 'Ambiance et communauté à l’Albufeira Padel Clube',
+  casePlaceholderNote:
+    'Chiffres issus de l’opération Padel1 du partenaire. Témoignage résumé avec l’équipe — citation complète sur demande.',
+  formEyebrow: 'Démo gratuite',
+  formTitle: 'Réserver une démo gratuite',
   formLead: 'Parlez-nous de votre club. Réponse un jour ouvré avec un créneau de démo.',
   formName: 'Nom',
+  formEmail: 'Email',
+  formClub: 'Club',
   formCountry: 'Pays',
   formCourts: 'Nombre de terrains',
   formPhone: 'Téléphone',
@@ -760,13 +1183,83 @@ const fr: ClubsLandingCopy = {
   formSending: 'Envoi…',
   formSuccess: 'Demande reçue. Nous vous contactons bientôt.',
   formError: 'Envoi impossible. Réessayez ou écrivez à info@padel1.app.',
+  formPrivacy: 'Nous utilisons les données uniquement pour planifier la démo. Pas de spam.',
+  plansEyebrow: 'Offres indicatives',
+  plansTitle: 'Light ou Full / Manager',
+  plansLead:
+    'Prix du catalogue Hub (hors TVA). Light si vous gardez votre outil de réservation ; Full pour tout digitaliser.',
   plansMonthly: 'Mensuel',
   plansAnnual: 'Annuel',
+  plansVat: 'Prix hors TVA · Contact : info@padel1.app',
+  plansCtaLight: 'Je veux Light',
+  plansCtaFull: 'Je veux Full / Manager',
+  plansRecommended: 'Recommandé',
   hubModulesEyebrow: 'Modules Hub',
   hubModulesTitle: 'À la carte ou en pack',
+  hubModulesLead:
+    'Au-delà des packs Light/Full : Tournois active toujours Manager Lite ; Bar est un add-on ; Manager Full uniquement dans le pack complet. Prix publics du catalogue Hub.',
+  hubModulesNote: 'Tournois ⇒ Manager Lite · Bar = add-on · Manager = Full',
   modulesEyebrow: 'Modules opérationnels',
   modulesTitle: 'Tout ce que le logiciel fait au quotidien',
+  modulesLead:
+    'Ce n’est pas seulement le pack Light/Full : ce sont les modules avec lesquels réception, coaches et admin travaillent — réservations, CRM, tournois, académie, bar, rewards et rapports.',
+  modules: MODULES_FR,
+  smartEyebrow: 'Smart Courts',
+  smartTitle: 'Tableaux de score numériques et expérience terrain pro',
+  smartLead:
+    'Intégration avec écrans au club, tableaux de score numériques et boutons de scoring. Idéal pour clubs et resorts qui veulent élever l’expérience athlète — sur demande, avec Light ou Full.',
+  smartBullets: [
+    'Tableaux de score par terrain en temps réel',
+    'Écrans d’information au club',
+    'Lié aux tournois et résultats Padel1',
+  ],
+  smartCta: 'Demander des infos Smart Courts',
+  smartLiveLabel: 'Terrain 3 · Live',
+  smartTeamA: 'Équipe A',
+  smartTeamB: 'Équipe B',
+  smartSetLabel: 'Set 1 · En direct sur le tableau numérique',
+  installEyebrow: 'Installation',
+  installTitle: 'Du contrat au go-live',
+  installLead: 'Onboarding accompagné — pas un projet de 6 mois.',
+  installSteps: [
+    {
+      title: 'Discovery et démo',
+      text: 'Nous cartographions réservations, académie, bar et tournois de votre club.',
+    },
+    {
+      title: 'Configuration',
+      text: 'Terrains, tarifs, staff, packs et branding. Import de joueurs quand c’est utile.',
+    },
+    {
+      title: 'Go-live et formation',
+      text: 'Réception et coaches formés ; app joueurs active ; support les premiers jours.',
+    },
+  ],
+  supportEyebrow: 'Support',
+  supportTitle: 'Opération accompagnée',
+  supportLead: 'Équipe Padel1 pour clubs en production — WhatsApp, email et Hub.',
+  supportItems: [
+    {
+      title: 'Onboarding dédié',
+      text: 'Kick-off, checklist et formation de la réception.',
+    },
+    {
+      title: 'Canal direct',
+      text: 'WhatsApp + info@padel1.app en horaires ouvrés.',
+    },
+    {
+      title: 'Mises à jour continues',
+      text: 'Nouvelles fonctionnalités dans l’app joueurs et Manager sans réinstallation.',
+    },
+  ],
+  faqEyebrow: 'FAQ',
   faqTitle: 'Questions fréquentes',
+  faqLead:
+    'Réponses longues et concrètes — Light vs Full, modules, délais, app joueur, paiements, Smart Courts et le case APC.',
+  faq: FAQ_FR,
+  footerTagline: 'Logiciel B2B pour clubs et resorts — réservations, communauté et croissance.',
+  footerLinks: 'Pages',
+  footerContact: 'Contact',
   footerPlayers: 'Joueurs',
   footerHelp: "Centre d'aide",
   footerStore: 'Boutique',
