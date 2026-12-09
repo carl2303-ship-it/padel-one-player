@@ -16,7 +16,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useI18n } from '../lib/i18nContext'
-import { PADEL1_STORE_URL } from '../lib/store'
+import { PADEL1_ORGANIZERS_URL, PADEL1_STORE_URL } from '../lib/store'
 import { APP_SHOTS, PhoneMockup } from './landing/PhoneMockup'
 
 const PLAYER_APP_HREF = '/login'
@@ -44,7 +44,7 @@ const audienceCopy = {
     headline: 'Nível real. Parceiros certos. Torneios sem drama.',
     points: [
       {
-        title: 'Elo dinâmico + badge M5 / M4 / M3',
+        title: 'Elo dinâmico e nível visível',
         body: 'O teu nível actualiza a cada jogo. Perfil, fiabilidade e histórico sempre visíveis.',
       },
       {
@@ -112,8 +112,8 @@ const audienceCopy = {
 const featureShowcase = [
   {
     id: 'elo',
-    title: 'Elo e perfil com badge real',
-    body: 'Vê o teu nível, últimos resultados, torneios e fiabilidade. Categoria M5 / M4 / M3 sempre actualizada.',
+    title: 'Elo e perfil com nível real',
+    body: 'Vê o teu nível, últimos resultados, torneios e fiabilidade — actualizados a cada jogo.',
     shot: APP_SHOTS.perfil,
     caption: 'Perfil',
   },
@@ -127,7 +127,7 @@ const featureShowcase = [
   {
     id: 'rankings',
     title: 'Rankings e competição',
-    body: 'Classificações por clube, região e categoria. Sabe onde estás — e contra quem jogar a seguir.',
+    body: 'Classificações por clube, região e nível. Sabe onde estás — e contra quem jogar a seguir.',
     shot: APP_SHOTS.rankings,
     caption: 'Rankings',
   },
@@ -258,7 +258,15 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
               Torneios
             </a>
             <a href="/clubs" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
-              Clubes & Organizadores
+              Clubes
+            </a>
+            <a
+              href={PADEL1_ORGANIZERS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]"
+            >
+              Organizadores
             </a>
             <a
               href={PADEL1_STORE_URL}
@@ -306,7 +314,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
             <button
               type="button"
               onClick={onLogin}
-              className="hidden px-2 py-2 text-sm font-semibold text-slate-700 transition hover:text-[#E11D48] sm:inline sm:px-3"
+              className="px-2 py-2 text-sm font-semibold text-slate-700 transition hover:text-[#E11D48] sm:px-3"
             >
               {l.footerLogin}
             </button>
@@ -337,7 +345,15 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 Torneios
               </a>
               <a href="/clubs" className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-rose-50">
-                Clubes & Organizadores
+                Clubes
+              </a>
+              <a
+                href={PADEL1_ORGANIZERS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-rose-50"
+              >
+                Organizadores
               </a>
               <a
                 href={PADEL1_STORE_URL}
@@ -347,9 +363,6 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
               >
                 {STORE_NAV_LABEL[language] || 'Loja'}
               </a>
-              <button type="button" onClick={onLogin} className="rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:bg-rose-50 sm:hidden">
-                {l.footerLogin}
-              </button>
             </div>
           </div>
         )}
@@ -366,7 +379,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
           <div>
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#E11D48]" />
-              <span className="text-sm font-semibold text-[#E11D48]">Padel1 · App + Hub para clubes</span>
+              <span className="text-sm font-semibold text-[#E11D48]">Padel1 · App dos jogadores</span>
             </div>
             <h1
               className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-[#0F172A] sm:text-5xl lg:text-6xl"
@@ -376,7 +389,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
               <span className="mt-1 block text-[#E11D48]">Nível real. Jogos certos.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              A app dos jogadores e a plataforma dos clubes e organizadores — Elo dinâmico, matchmaking, torneios e Store num só ecossistema.
+              Elo dinâmico, matchmaking, torneios e a Store oficial — tudo na app dos jogadores.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
@@ -387,26 +400,44 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 <Zap className="h-5 w-5" />
                 Sou Jogador
               </a>
-              <a
-                href="/clubs"
+              <button
+                type="button"
+                onClick={onRegister}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-center text-base font-bold text-[#0F172A] transition hover:-translate-y-0.5 hover:border-rose-200 hover:text-[#E11D48] sm:text-lg"
               >
-                <Building2 className="h-5 w-5" />
-                Sou Clube
-              </a>
-              <a
-                href="/clubs#planos"
+                {l.footerCreateAccount}
+              </button>
+              <button
+                type="button"
+                onClick={onLogin}
                 className="inline-flex items-center justify-center gap-2 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-[#E11D48] transition hover:bg-rose-50 sm:text-base"
               >
+                {l.footerLogin}
+              </button>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-3 text-sm font-semibold text-slate-600">
+              <a href="/clubs" className="inline-flex items-center gap-1.5 transition hover:text-[#E11D48]">
+                <Building2 className="h-4 w-4" />
+                Clubes & resorts
+              </a>
+              <span className="text-slate-300" aria-hidden="true">
+                ·
+              </span>
+              <a
+                href={PADEL1_ORGANIZERS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 transition hover:text-[#E11D48]"
+              >
                 <Trophy className="h-4 w-4" />
-                Sou Organizador
+                Organizadores
               </a>
             </div>
             <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-slate-100 pt-6">
               {[
                 ['800+', 'Jogadores'],
                 ['200+', 'Quadros'],
-                ['3', 'Apps Hub'],
+                ['Store', 'Oficial'],
               ].map(([value, label]) => (
                 <div key={label}>
                   <dt className="text-2xl font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
@@ -418,10 +449,14 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
             </dl>
           </div>
           <div className="relative flex justify-center lg:justify-end">
-            <PhoneMockup src={APP_SHOTS.home} alt="Ecrã Home da app Padel1" float="right" caption="App Padel1 · Home" />
-            <div className="pointer-events-none absolute -bottom-2 -left-2 hidden w-[42%] sm:block lg:-left-8">
-              <PhoneMockup src={APP_SHOTS.resultadosJogos} alt="Resultados de jogos na app" float="left" className="opacity-95 scale-[0.92]" />
-            </div>
+            {/* Um só phone — home com nível (4.51) bem visível, sem overlay a tapar o card */}
+            <PhoneMockup
+              src={APP_SHOTS.home}
+              alt="Ecrã Home da app Padel1 com nível em destaque"
+              float="right"
+              caption="App Padel1 · Home · Nível visível"
+              className="w-[min(100%,280px)]"
+            />
           </div>
         </div>
       </section>
@@ -485,13 +520,26 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
             ))}
           </div>
 
-          {audience !== 'players' && (
+          {audience === 'clubs' && (
             <div className="mt-8">
               <a
                 href="/clubs"
                 className="inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
               >
                 Ver planos Light vs Full / Manager
+                <ChevronRight className="h-4 w-4" />
+              </a>
+            </div>
+          )}
+          {audience === 'organizers' && (
+            <div className="mt-8">
+              <a
+                href={PADEL1_ORGANIZERS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
+              >
+                Planos para organizadores
                 <ChevronRight className="h-4 w-4" />
               </a>
             </div>
@@ -510,7 +558,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
             Tudo o que precisas — no telemóvel
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-            Screenshots reais da Padel1. Home, jogos, rankings, torneios, marketplace e perfil.
+            Screenshots reais da Padel1. Home com nível em destaque, jogos, rankings, torneios, marketplace e perfil.
           </p>
 
           <div className="mt-12 space-y-16" id="torneios">
@@ -604,54 +652,69 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
         </div>
       </section>
 
-      {/* CLUBES CTA */}
+      {/* CLUBES + ORGANIZADORES CTA */}
       <section className="py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
-              <div className="p-6 sm:p-8 lg:p-10">
-                <SectionEyebrow>Clubes & Organizadores</SectionEyebrow>
-                <h3 className="mt-3 text-2xl font-extrabold text-[#0F172A] sm:text-3xl" style={{ fontFamily: 'var(--font-display)' }}>
-                  Light vs Full / Manager — planos reais do Hub
-                </h3>
-                <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                  <strong className="font-semibold text-[#0F172A]">Light</strong>: Torneios (Manager Lite) + Player Light + Bar QR — manténs o software de reservas.
-                  <br className="hidden sm:block" />
-                  <strong className="font-semibold text-[#0F172A]">Full / Manager</strong>: reservas, academia, staff e app completa. Smart Courts sob consulta.
-                </p>
-                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-                  <a
-                    href="/clubs#planos"
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E11D48] px-6 py-4 text-center text-base font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
-                  >
-                    Ver planos e preços
-                  </a>
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 px-6 py-4 text-center text-base font-bold text-[#0F172A] transition hover:border-rose-200 hover:text-[#E11D48]"
-                  >
-                    <Mail className="h-5 w-5" />
-                    {CONTACT_EMAIL}
-                  </a>
-                </div>
-              </div>
-              <div className="flex items-center justify-center bg-gradient-to-br from-[#E11D48] to-[#DC2626] p-8 text-white">
-                <div className="text-center">
-                  <Trophy className="mx-auto h-10 w-10 opacity-90" />
-                  <p className="mt-3 text-lg font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
-                    Demo em 20 minutos
-                  </p>
-                  <a
-                    href={WHATSAPP_HREF}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#E11D48]"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    WhatsApp
-                  </a>
-                </div>
-              </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <SectionEyebrow>Clubes & resorts</SectionEyebrow>
+              <h3 className="mt-3 text-2xl font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
+                Light vs Full / Manager
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                Planos reais do Hub para digitalizar torneios, bar e operação — com ou sem software de reservas.
+              </p>
+              <a
+                href="/clubs"
+                className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
+              >
+                Ver página Clubes
+                <ChevronRight className="h-4 w-4" />
+              </a>
+            </div>
+            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <SectionEyebrow>Organizadores</SectionEyebrow>
+              <h3 className="mt-3 text-2xl font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
+                Tour + Manager Lite
+              </h3>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">
+                Packs e planos para organizadores independentes — na Store Padel1.
+              </p>
+              <a
+                href={PADEL1_ORGANIZERS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-5 py-3 text-sm font-bold text-[#0F172A] transition hover:-translate-y-0.5 hover:border-rose-200 hover:text-[#E11D48]"
+              >
+                store.padel1.app/organizers
+                <ChevronRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-col items-start justify-between gap-4 rounded-3xl border border-slate-200 bg-[#F8FAFC] p-6 sm:flex-row sm:items-center sm:p-7">
+            <div>
+              <p className="text-lg font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
+                Demo em 20 minutos
+              </p>
+              <p className="mt-1 text-sm text-slate-600">{CONTACT_EMAIL}</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={WHATSAPP_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#E11D48] px-4 py-2.5 text-sm font-bold text-white"
+              >
+                <MessageCircle className="h-4 w-4" />
+                WhatsApp
+              </a>
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-[#0F172A]"
+              >
+                <Mail className="h-4 w-4" />
+                Email
+              </a>
             </div>
           </div>
         </div>
@@ -668,7 +731,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 </span>
               </div>
               <p className="max-w-xs text-sm leading-relaxed">
-                Padel sem WhatsApp — Elo real, jogos certos e gestão para clubes.
+                Padel sem WhatsApp — Elo real, jogos certos e Store oficial.
               </p>
             </div>
             <div className="flex flex-col gap-8 sm:flex-row">
@@ -712,7 +775,17 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 <ul className="space-y-2 text-sm">
                   <li>
                     <a href="/clubs" className="inline-flex items-center gap-1 transition hover:text-[#E11D48]">
-                      <ChevronRight className="h-3.5 w-3.5" /> Clubes & Organizadores
+                      <ChevronRight className="h-3.5 w-3.5" /> Clubes
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={PADEL1_ORGANIZERS_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 transition hover:text-[#E11D48]"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" /> Organizadores
                     </a>
                   </li>
                 </ul>

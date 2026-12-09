@@ -3,7 +3,6 @@ import {
   Building2,
   Check,
   ChevronRight,
-  ExternalLink,
   HelpCircle,
   LayoutDashboard,
   Mail,
@@ -15,8 +14,8 @@ import {
   Users,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { PADEL1_STORE_URL } from '../lib/store'
-import { APP_SHOTS, PhoneMockup } from './landing/PhoneMockup'
+import { PADEL1_ORGANIZERS_URL, PADEL1_STORE_URL } from '../lib/store'
+import { APP_SHOTS, DESKTOP_SHOTS, DesktopMockup, PhoneMockup } from './landing/PhoneMockup'
 
 const CONTACT_EMAIL = 'info@padel1.app'
 const WHATSAPP_HREF =
@@ -268,15 +267,23 @@ export default function ClubLandingPage() {
               Padel1
             </span>
             <span className="hidden rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#E11D48] sm:inline">
-              B2B
+              Clubes
             </span>
           </a>
           <nav className="flex items-center gap-1 sm:gap-2">
-            <a href="#planos" className="hidden px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48] sm:inline">
+            <a href="#planos" className="hidden px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48] md:inline">
               Planos
             </a>
+            <a
+              href={PADEL1_ORGANIZERS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48] sm:inline"
+            >
+              Organizadores
+            </a>
             <a href="/" className="px-2 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48] sm:px-3">
-              Sou Jogador
+              Entrar
             </a>
             <a
               href={WHATSAPP_HREF}
@@ -300,7 +307,7 @@ export default function ClubLandingPage() {
           <div>
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5">
               <Building2 className="h-4 w-4 text-[#E11D48]" />
-              <span className="text-sm font-semibold text-[#E11D48]">Clubes · Resorts · Organizadores</span>
+              <span className="text-sm font-semibold text-[#E11D48]">Clubes · Resorts</span>
             </div>
             <h1
               className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-[#0F172A] sm:text-5xl lg:text-6xl"
@@ -311,8 +318,8 @@ export default function ClubLandingPage() {
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
               Em 3 segundos: <strong className="font-semibold text-[#0F172A]">Light</strong> se manténs o software de reservas;
-              {' '}<strong className="font-semibold text-[#0F172A]">Full / Manager</strong> para digitalizar tudo;
-              {' '}<strong className="font-semibold text-[#0F172A]">Torneios</strong> activa Manager Lite para organizadores.
+              {' '}<strong className="font-semibold text-[#0F172A]">Full / Manager</strong> para digitalizar tudo.
+              {' '}Organizadores independentes têm página própria na Store.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
@@ -566,68 +573,89 @@ export default function ClubLandingPage() {
         </div>
       </section>
 
-      {/* APPS + MOCKUPS */}
+      {/* APPS + MOCKUPS (sem deep-links Tour/Manager) */}
       <section className="border-y border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4">
           <SectionEyebrow>Apps do ecossistema</SectionEyebrow>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
             Player · Tour · Manager
           </h2>
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
-            {[
-              {
-                name: 'Padel1 Player',
-                url: 'https://padel1.app',
-                icon: Smartphone,
-                shot: APP_SHOTS.home,
-                features: ['Elo e matchmaking', 'Torneios e rankings', 'Marketplace e Store'],
-              },
-              {
-                name: 'Padel1 Tour',
-                url: 'https://tour.padel1.app',
-                icon: Trophy,
-                shot: APP_SHOTS.resultadosTorneios,
-                features: ['Americanos e eliminatórias', 'Horários por campo', 'Exportação de resultados'],
-              },
-              {
-                name: 'Padel1 Manager',
-                url: 'https://manager.padel1.app',
-                icon: Building2,
-                shot: APP_SHOTS.perfil,
-                features: ['Reservas e academia', 'Bar QR e staff', 'Lite ou Full conforme pack'],
-              },
-            ].map((app) => {
-              const Icon = app.icon
-              return (
-                <article key={app.name} className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="mb-4 flex justify-center">
-                    <PhoneMockup src={app.shot} alt={app.name} className="w-[min(100%,200px)]" />
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            Screenshots reais — Tour e Manager Lite+Bar. Acesso às apps Hub após demo / contrato.
+          </p>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <article className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="mb-4 flex justify-center">
+                <PhoneMockup src={APP_SHOTS.home} alt="Padel1 Player — Home com nível" className="w-[min(100%,200px)]" />
+              </div>
+              <div className="mt-auto">
+                <div className="flex items-center gap-2">
+                  <Smartphone className="h-4 w-4 text-[#E11D48]" />
+                  <h3 className="font-bold text-[#0F172A]">Padel1 Player</h3>
+                </div>
+                <ul className="mt-3 space-y-1.5">
+                  {['Elo e matchmaking', 'Torneios e rankings', 'Marketplace e Store'].map((f) => (
+                    <li key={f} className="text-sm text-slate-600">
+                      · {f}
+                    </li>
+                  ))}
+                </ul>
+                <a href="/" className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#E11D48]">
+                  padel1.app
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </article>
+
+            <article className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+              <DesktopMockup
+                src={DESKTOP_SHOTS.tour}
+                alt="Padel1 Tour — gestão de torneio e equipas"
+                caption="Padel1 Tour · Quadros e equipas"
+              />
+              <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Trophy className="h-4 w-4 text-[#E11D48]" />
+                    <h3 className="font-bold text-[#0F172A]">Padel1 Tour</h3>
                   </div>
-                  <div className="mt-auto">
-                    <div className="flex items-center gap-2">
-                      <Icon className="h-4 w-4 text-[#E11D48]" />
-                      <h3 className="font-bold text-[#0F172A]">{app.name}</h3>
-                    </div>
-                    <ul className="mt-3 space-y-1.5">
-                      {app.features.map((f) => (
-                        <li key={f} className="text-sm text-slate-600">
-                          · {f}
-                        </li>
-                      ))}
-                    </ul>
-                    <a
-                      href={app.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#E11D48]"
-                    >
-                      Abrir <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </div>
-                </article>
-              )
-            })}
+                  <p className="mt-2 text-sm text-slate-600">
+                    Americanos, eliminatórias, horários por campo e exportação — incluído no pack Torneios / Light.
+                  </p>
+                </div>
+              </div>
+            </article>
           </div>
+
+          <article className="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+            <DesktopMockup
+              src={DESKTOP_SHOTS.managerBar}
+              alt="Padel1 Manager Lite com Bar QR"
+              caption="Manager Lite · Bar e Restaurante"
+              className="max-w-4xl"
+            />
+            <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div className="flex items-center gap-2">
+                  <Building2 className="h-4 w-4 text-[#E11D48]" />
+                  <h3 className="font-bold text-[#0F172A]">Padel1 Manager</h3>
+                </div>
+                <p className="mt-2 max-w-2xl text-sm text-slate-600">
+                  Lite com Torneios (+ Bar add-on) ou Full com reservas, academia e staff — conforme o pack Hub.
+                </p>
+              </div>
+              <a
+                href={PADEL1_ORGANIZERS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-sm font-bold text-[#E11D48]"
+              >
+                Planos organizadores
+                <ChevronRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -709,26 +737,31 @@ export default function ClubLandingPage() {
                 </span>
               </div>
               <p className="max-w-xs text-sm leading-relaxed">
-                Ecossistema B2B para clubes e organizadores — Light ou Full / Manager + Smart Courts.
+                Ecossistema B2B para clubes e resorts — Light ou Full / Manager + Smart Courts.
               </p>
             </div>
             <div className="flex flex-col gap-8 sm:flex-row">
               <div>
-                <h4 className="mb-3 text-sm font-semibold text-[#0F172A]">Apps</h4>
+                <h4 className="mb-3 text-sm font-semibold text-[#0F172A]">Páginas</h4>
                 <ul className="space-y-2 text-sm">
                   <li>
-                    <a href="https://padel1.app" className="inline-flex items-center gap-1 transition hover:text-[#E11D48]">
-                      Player <ExternalLink className="h-3 w-3" />
+                    <a href="/" className="inline-flex items-center gap-1 transition hover:text-[#E11D48]">
+                      <ChevronRight className="h-3.5 w-3.5" /> Jogadores
                     </a>
                   </li>
                   <li>
-                    <a href="https://tour.padel1.app" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition hover:text-[#E11D48]">
-                      Tour <ExternalLink className="h-3 w-3" />
+                    <a href="/clubs" className="inline-flex items-center gap-1 transition hover:text-[#E11D48]">
+                      <ChevronRight className="h-3.5 w-3.5" /> Clubes
                     </a>
                   </li>
                   <li>
-                    <a href="https://manager.padel1.app" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition hover:text-[#E11D48]">
-                      Manager <ExternalLink className="h-3 w-3" />
+                    <a
+                      href={PADEL1_ORGANIZERS_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 transition hover:text-[#E11D48]"
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" /> Organizadores
                     </a>
                   </li>
                 </ul>
@@ -748,7 +781,7 @@ export default function ClubLandingPage() {
                   </li>
                   <li>
                     <a href="/" className="transition hover:text-[#E11D48]">
-                      Sou Jogador
+                      Entrar
                     </a>
                   </li>
                 </ul>
