@@ -241,7 +241,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-lg">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <a href="/" className="flex min-w-0 items-center gap-2">
-            <img src="/logo.png" alt="Padel1" className="h-9 w-auto max-w-[9.5rem] sm:h-10 sm:max-w-[11rem]" />
+            <img src="/logo.png" alt="Padel1" className="h-10 w-auto max-w-[11rem] sm:h-11 sm:max-w-[12.5rem] rounded-md" />
           </a>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
