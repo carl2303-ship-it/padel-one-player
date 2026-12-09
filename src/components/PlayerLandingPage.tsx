@@ -1,11 +1,13 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
 import {
   Building2,
+  CalendarDays,
   ChevronRight,
   Download,
   Globe,
   HelpCircle,
   Mail,
+  MessageCircle,
   ShoppingBag,
   Smartphone,
   Trophy,
@@ -15,9 +17,13 @@ import {
 } from 'lucide-react'
 import { useI18n } from '../lib/i18nContext'
 import { PADEL1_STORE_URL } from '../lib/store'
+import { APP_SHOTS, PhoneMockup } from './landing/PhoneMockup'
 
 const PLAYER_APP_HREF = '/login'
 const CONTACT_EMAIL = 'info@padel1.app'
+const WHATSAPP_HREF =
+  'https://wa.me/351969365059?text=' +
+  encodeURIComponent('Olá! Quero saber mais sobre Padel1.')
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -33,185 +39,115 @@ const STORE_NAV_LABEL: Record<string, string> = {
 
 const audienceCopy = {
   players: {
-    label: 'Para Jogadores',
+    label: 'Jogador',
+    eyebrow: 'Para jogadores',
+    headline: 'Nível real. Parceiros certos. Torneios sem drama.',
     points: [
       {
-        title: 'Elo dinâmico com badge real',
-        body: 'Nível actualizado a cada jogo, com categoria M5 / M4 / M3 sempre visível no perfil.',
+        title: 'Elo dinâmico + badge M5 / M4 / M3',
+        body: 'O teu nível actualiza a cada jogo. Perfil, fiabilidade e histórico sempre visíveis.',
       },
       {
         title: 'Matchmaking sem WhatsApp',
         body: 'Encontra parceiros e adversários do teu nível na zona — alertas push quando falta um jogador.',
       },
       {
-        title: 'Torneios e rankings ao vivo',
-        body: 'Inscrições, quadros, horários e classificações actualizadas na hora, tudo na mesma app.',
+        title: 'Torneios, rankings e resultados',
+        body: 'Inscrições, quadros, horários e classificações ao vivo. Tudo na mesma app.',
+      },
+      {
+        title: 'Marketplace de material',
+        body: 'Compra e vende raquetes e gear entre a comunidade — ou vai à Store oficial.',
       },
     ],
   },
   clubs: {
-    label: 'Para Clubes & Organizadores',
+    label: 'Diretor de Clube',
+    eyebrow: 'Para clubes',
+    headline: 'Enche campos. Corre torneios. Digitaliza a operação.',
     points: [
       {
-        title: 'Torneios e ligas automáticos',
-        body: 'Grupos, eliminatórias e horários por campo gerados sem folhas de cálculo.',
+        title: 'Padel1 Light — mantém as tuas reservas',
+        body: 'Torneios (Manager Lite) + App Player Light + Bar QR opcional, sem trocar o software de reservas.',
       },
       {
-        title: 'Padel1 Light ou Full / Manager',
-        body: 'Light se manténs o software de reservas; Full para digitalizar o clube de ponta a ponta.',
+        title: 'Padel1 Full / Manager',
+        body: 'Reservas, academia, staff, torneios e app jogador completa num só ecossistema.',
       },
       {
         title: 'Rede de jogadores activos',
         body: 'Centenas de jogadores registados para encher campos e eventos nos horários certos.',
       },
+      {
+        title: 'Smart Courts',
+        body: 'Placares digitais e ecrãs no clube — experiência profissional em cada campo.',
+      },
+    ],
+  },
+  organizers: {
+    label: 'Organizador',
+    eyebrow: 'Para organizadores',
+    headline: 'Torneios profissionais sem folhas de cálculo.',
+    points: [
+      {
+        title: 'Tour + Manager Lite incluídos',
+        body: 'Pack Torneios activa Tour e Manager Lite: jogadores, membros, métricas e sponsors.',
+      },
+      {
+        title: 'Quadros automáticos',
+        body: 'Americanos, grupos, eliminatórias e horários por campo gerados em segundos.',
+      },
+      {
+        title: 'Inscrições e pagamentos',
+        body: 'Jogadores inscrevem-se na app, pagam online e acompanham resultados ao vivo.',
+      },
+      {
+        title: 'Marca nos eventos',
+        body: 'Ligas multi-torneio, rankings e presença na comunidade Padel1.',
+      },
     ],
   },
 } as const
 
-function EloLivePreview() {
-  return (
-    <div className="rounded-2xl border border-rose-100 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md">
-      <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E11D48] to-[#DC2626] text-sm font-black text-white">
-          RM
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold text-[#0F172A]">Rui Mendes</p>
-          <p className="text-xs text-slate-500">Clube parceiro · Fiabilidade 92%</p>
-        </div>
-        <span className="rounded-lg bg-rose-50 px-2.5 py-1 text-xs font-black text-[#E11D48] ring-1 ring-rose-200">
-          M4
-        </span>
-      </div>
-      <div className="mt-4 flex items-end justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Nível Elo</p>
-          <p className="font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight text-[#0F172A]">4.20</p>
-          <p className="text-xs font-semibold text-[#DC2626]">+0.12 últimos 5 jogos</p>
-        </div>
-        <svg viewBox="0 0 140 56" className="h-14 w-36 overflow-visible" aria-hidden="true">
-          <defs>
-            <linearGradient id="eloRed" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0%" stopColor="#E11D48" />
-              <stop offset="100%" stopColor="#DC2626" />
-            </linearGradient>
-          </defs>
-          <path d="M4 42 L28 36 L52 40 L76 24 L100 18 L136 8" fill="none" stroke="url(#eloRed)" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="136" cy="8" r="4" fill="#E11D48">
-            <animate attributeName="r" values="3;5;3" dur="1.6s" repeatCount="indefinite" />
-          </circle>
-        </svg>
-      </div>
-    </div>
-  )
-}
+const featureShowcase = [
+  {
+    id: 'elo',
+    title: 'Elo e perfil com badge real',
+    body: 'Vê o teu nível, últimos resultados, torneios e fiabilidade. Categoria M5 / M4 / M3 sempre actualizada.',
+    shot: APP_SHOTS.perfil,
+    caption: 'Perfil',
+  },
+  {
+    id: 'jogos',
+    title: 'Jogos e matchmaking',
+    body: 'Cria ou junta-te a jogos abertos do teu nível. Sem grupos de WhatsApp, sem mensagens perdidas.',
+    shot: APP_SHOTS.jogos,
+    caption: 'Jogos',
+  },
+  {
+    id: 'rankings',
+    title: 'Rankings e competição',
+    body: 'Classificações por clube, região e categoria. Sabe onde estás — e contra quem jogar a seguir.',
+    shot: APP_SHOTS.rankings,
+    caption: 'Rankings',
+  },
+  {
+    id: 'torneios',
+    title: 'Torneios e resultados ao vivo',
+    body: 'Inscreve-te, consulta o quadro e regista resultados. Organiza ou joga — a mesma app.',
+    shot: APP_SHOTS.resultadosTorneios,
+    caption: 'Resultados · Torneios',
+  },
+] as const
 
-function BracketLivePreview() {
-  return (
-    <div className="rounded-2xl border border-rose-100 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md">
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs font-bold text-[#0F172A]">Americano M4 · Quadro</p>
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-[#E11D48]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#E11D48]" />
-          Ao vivo
-        </span>
-      </div>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="space-y-1.5">
-          {['Semi A · Dupla 1 vs 4', 'Semi B · Dupla 2 vs 3'].map((label) => (
-            <div key={label} className="rounded-lg border border-slate-100 bg-[#F8FAFC] p-2">
-              <p className="text-[11px] font-semibold text-slate-700">{label}</p>
-            </div>
-          ))}
-          <div className="rounded-lg border border-rose-200 bg-rose-50 p-2">
-            <p className="text-[9px] font-bold uppercase tracking-wide text-[#E11D48]">Final</p>
-            <p className="mt-0.5 text-[11px] font-semibold text-[#0F172A]">Vencedores</p>
-          </div>
-        </div>
-        <div className="rounded-xl border border-slate-100 bg-[#F8FAFC] p-2">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-wide text-slate-400">Classificação</p>
-          {[
-            ['1.', 'Team Nova', '18'],
-            ['2.', 'Court Duo', '15'],
-            ['3.', 'Court Kings', '12'],
-          ].map(([pos, name, pts]) => (
-            <div key={name} className="mb-1.5 flex items-center justify-between text-[11px] last:mb-0">
-              <span className="text-slate-600">
-                <span className="font-bold text-[#E11D48]">{pos}</span> {name}
-              </span>
-              <span className="font-bold text-[#0F172A]">{pts}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function HeroPhonePreview() {
-  return (
-    <div className="relative mx-auto w-[min(100%,280px)]">
-      <div
-        className="absolute -inset-8 rounded-[3rem] bg-gradient-to-br from-rose-200/50 via-transparent to-red-100/40 blur-2xl"
-        aria-hidden="true"
-      />
-      <div className="relative overflow-hidden rounded-[2.4rem] border border-slate-200 bg-white shadow-[0_28px_70px_rgba(225,29,72,0.18)]">
-        <div className="absolute inset-x-0 top-0 z-10 flex justify-center pt-2.5" aria-hidden="true">
-          <div className="h-6 w-28 rounded-full bg-slate-900/90" />
-        </div>
-        <div className="aspect-[9/19.5] bg-gradient-to-b from-[#F8FAFC] to-white px-3 pb-4 pt-10">
-          <div className="flex h-full flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-[10px] uppercase tracking-wide text-slate-400">Olá,</p>
-                <p className="text-sm font-bold text-[#0F172A]">Carlota</p>
-              </div>
-              <div className="rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-[#E11D48] ring-1 ring-rose-200">
-                Elo 4.2 · M4
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { label: 'Jogos', value: '48' },
-                { label: 'Vitórias', value: '31' },
-                { label: '%', value: '65%' },
-              ].map((stat) => (
-                <div key={stat.label} className="rounded-xl border border-slate-100 bg-white p-2 text-center shadow-sm">
-                  <p className="text-sm font-black text-[#E11D48]">{stat.value}</p>
-                  <p className="text-[9px] text-slate-400">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-            <div className="rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
-              <div className="mb-2 flex items-center justify-between">
-                <p className="text-[11px] font-semibold text-[#0F172A]">Próximo jogo</p>
-                <span className="rounded-md bg-[#E11D48] px-1.5 py-0.5 text-[9px] font-bold text-white">Hoje 18:30</span>
-              </div>
-              <p className="text-[10px] text-slate-500">Clube Parceiro · Campo 2</p>
-            </div>
-            <div className="mt-auto grid grid-cols-4 gap-1 rounded-2xl border border-slate-100 bg-[#F8FAFC] p-2">
-              {['Home', 'Jogos', 'Compete', 'Perfil'].map((item, index) => (
-                <div
-                  key={item}
-                  className={`rounded-xl px-1 py-1.5 text-center text-[9px] font-semibold ${
-                    index === 0 ? 'bg-white text-[#E11D48] shadow-sm' : 'text-slate-400'
-                  }`}
-                >
-                  {item}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
+const storeEssentials = [
+  { name: '3K Carbon Protectors', detail: 'Protecção de raquete para torneio' },
+  { name: 'Overgrips 4on', detail: 'Grip premium · packs x3' },
+  { name: 'Electrólitos NDURANZ', detail: 'Hidratação em campo' },
+]
 
 function SectionEyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{children}</p>
-  )
+  return <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{children}</p>
 }
 
 export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: () => void; onRegister: () => void }) {
@@ -221,7 +157,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null)
   const [showInstallBanner, setShowInstallBanner] = useState(false)
   const [showLangPicker, setShowLangPicker] = useState(false)
-  const [audience, setAudience] = useState<'players' | 'clubs'>('players')
+  const [audience, setAudience] = useState<'players' | 'clubs' | 'organizers'>('players')
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   useEffect(() => {
@@ -315,8 +251,8 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
           </a>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
-            <a href="#jogadores" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
-              Jogadores
+            <a href="#funcoes" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+              Funções
             </a>
             <a href="#torneios" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               Torneios
@@ -394,8 +330,8 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
         {mobileNavOpen && (
           <div className="border-t border-slate-100 bg-white px-4 py-3 lg:hidden">
             <div className="flex flex-col gap-1">
-              <a href="#jogadores" onClick={() => setMobileNavOpen(false)} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-rose-50">
-                Jogadores
+              <a href="#funcoes" onClick={() => setMobileNavOpen(false)} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-rose-50">
+                Funções
               </a>
               <a href="#torneios" onClick={() => setMobileNavOpen(false)} className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-rose-50">
                 Torneios
@@ -419,17 +355,18 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
         )}
       </header>
 
+      {/* HERO */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="absolute -top-24 left-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-rose-200/40 blur-3xl" />
           <div className="absolute bottom-0 right-0 h-72 w-72 rounded-full bg-red-100/50 blur-3xl" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(225,29,72,0.06),transparent_42%),radial-gradient(circle_at_80%_0%,rgba(220,38,38,0.05),transparent_35%)]" />
         </div>
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 pb-14 pt-14 sm:pb-16 sm:pt-20 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-10 lg:pb-20 lg:pt-20">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:pb-16 sm:pt-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 lg:pb-20 lg:pt-16">
           <div>
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#E11D48]" />
-              <span className="text-sm font-semibold text-[#E11D48]">Padel1 · Sports-tech</span>
+              <span className="text-sm font-semibold text-[#E11D48]">Padel1 · App + Hub para clubes</span>
             </div>
             <h1
               className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-[#0F172A] sm:text-5xl lg:text-6xl"
@@ -439,9 +376,9 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
               <span className="mt-1 block text-[#E11D48]">Nível real. Jogos certos.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              A app dos jogadores e a plataforma dos clubes — Elo dinâmico, matchmaking e torneios num só sítio.
+              A app dos jogadores e a plataforma dos clubes e organizadores — Elo dinâmico, matchmaking, torneios e Store num só ecossistema.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href={PLAYER_APP_HREF}
                 onClick={openPlayerApp}
@@ -457,29 +394,57 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 <Building2 className="h-5 w-5" />
                 Sou Clube
               </a>
+              <a
+                href="/clubs#planos"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-transparent px-4 py-3 text-sm font-bold text-[#E11D48] transition hover:bg-rose-50 sm:text-base"
+              >
+                <Trophy className="h-4 w-4" />
+                Sou Organizador
+              </a>
             </div>
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-4 border-t border-slate-100 pt-6">
+              {[
+                ['800+', 'Jogadores'],
+                ['200+', 'Quadros'],
+                ['3', 'Apps Hub'],
+              ].map(([value, label]) => (
+                <div key={label}>
+                  <dt className="text-2xl font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
+                    {value}
+                  </dt>
+                  <dd className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <div className="relative">
-            <HeroPhonePreview />
+          <div className="relative flex justify-center lg:justify-end">
+            <PhoneMockup src={APP_SHOTS.home} alt="Ecrã Home da app Padel1" float="right" caption="App Padel1 · Home" />
+            <div className="pointer-events-none absolute -bottom-2 -left-2 hidden w-[42%] sm:block lg:-left-8">
+              <PhoneMockup src={APP_SHOTS.resultadosJogos} alt="Resultados de jogos na app" float="left" className="opacity-95 scale-[0.92]" />
+            </div>
           </div>
         </div>
       </section>
 
+      {/* 3 SEGUNDOS — AUDIÊNCIAS */}
       <section id="jogadores" className="scroll-mt-24 border-y border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4">
           <SectionEyebrow>Em 3 segundos</SectionEyebrow>
           <h2
-            className="mt-3 text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl"
+            className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-4xl"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            Feito para ti — escolhe o teu papel
+            O que ganhas — conforme o teu papel
           </h2>
 
-          <div className="mt-8 inline-flex rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
-            {([
-              { id: 'players' as const, icon: Users, label: audienceCopy.players.label },
-              { id: 'clubs' as const, icon: Building2, label: audienceCopy.clubs.label },
-            ]).map((tab) => {
+          <div className="mt-8 inline-flex max-w-full flex-wrap rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+            {(
+              [
+                { id: 'players' as const, icon: Users, label: audienceCopy.players.label },
+                { id: 'clubs' as const, icon: Building2, label: audienceCopy.clubs.label },
+                { id: 'organizers' as const, icon: CalendarDays, label: audienceCopy.organizers.label },
+              ] as const
+            ).map((tab) => {
               const Icon = tab.icon
               const active = audience === tab.id
               return (
@@ -487,91 +452,206 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                   key={tab.id}
                   type="button"
                   onClick={() => setAudience(tab.id)}
-                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                  className={`inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold transition sm:px-4 ${
                     active
                       ? 'bg-[#E11D48] text-white shadow-sm'
                       : 'text-slate-600 hover:bg-rose-50 hover:text-[#E11D48]'
                   }`}
                 >
                   <Icon className="h-4 w-4" />
-                  <span className="hidden sm:inline">{tab.label}</span>
-                  <span className="sm:hidden">{tab.id === 'players' ? 'Jogadores' : 'Clubes'}</span>
+                  {tab.label}
                 </button>
               )
             })}
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <p className="mt-6 text-lg font-bold text-[#0F172A] sm:text-xl" style={{ fontFamily: 'var(--font-display)' }}>
+            <span className="text-[#E11D48]">{activeAudience.eyebrow} · </span>
+            {activeAudience.headline}
+          </p>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {activeAudience.points.map((point, index) => (
               <article
                 key={point.title}
-                className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-rose-200 hover:shadow-md"
+                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-rose-200 hover:shadow-md"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-sm font-black text-[#E11D48] ring-1 ring-rose-100 transition group-hover:bg-[#E11D48] group-hover:text-white">
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-sm font-black text-[#E11D48] ring-1 ring-rose-100">
                   {index + 1}
                 </div>
-                <h3 className="text-lg font-bold text-[#0F172A]">{point.title}</h3>
+                <h3 className="text-base font-bold text-[#0F172A]">{point.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">{point.body}</p>
               </article>
             ))}
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2" id="torneios">
-            <EloLivePreview />
-            <BracketLivePreview />
+          {audience !== 'players' && (
+            <div className="mt-8">
+              <a
+                href="/clubs"
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
+              >
+                Ver planos Light vs Full / Manager
+                <ChevronRight className="h-4 w-4" />
+              </a>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* FUNÇÕES COM MOCKUPS */}
+      <section id="funcoes" className="scroll-mt-24 py-14 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionEyebrow>Funções da app</SectionEyebrow>
+          <h2
+            className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl"
+            style={{ fontFamily: 'var(--font-display)' }}
+          >
+            Tudo o que precisas — no telemóvel
+          </h2>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            Screenshots reais da Padel1. Home, jogos, rankings, torneios, marketplace e perfil.
+          </p>
+
+          <div className="mt-12 space-y-16" id="torneios">
+            {featureShowcase.map((feature, index) => {
+              const reverse = index % 2 === 1
+              return (
+                <div
+                  key={feature.id}
+                  className={`grid items-center gap-8 lg:grid-cols-2 lg:gap-12 ${reverse ? 'lg:[&>*:first-child]:order-2' : ''}`}
+                >
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#E11D48]">0{index + 1}</p>
+                    <h3 className="mt-2 text-2xl font-extrabold text-[#0F172A] sm:text-3xl" style={{ fontFamily: 'var(--font-display)' }}>
+                      {feature.title}
+                    </h3>
+                    <p className="mt-3 text-base leading-relaxed text-slate-600">{feature.body}</p>
+                    <a
+                      href={PLAYER_APP_HREF}
+                      onClick={openPlayerApp}
+                      className="mt-6 inline-flex items-center gap-1 text-sm font-bold text-[#E11D48] transition hover:gap-2"
+                    >
+                      Abrir na app
+                      <ChevronRight className="h-4 w-4" />
+                    </a>
+                  </div>
+                  <PhoneMockup
+                    src={feature.shot}
+                    alt={feature.title}
+                    float={reverse ? 'left' : 'right'}
+                    caption={feature.caption}
+                  />
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>
 
-      <section className="py-10 sm:py-12">
+      {/* MARKETPLACE + STORE */}
+      <section id="loja" className="scroll-mt-24 border-y border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4">
-          <a
-            href={PADEL1_STORE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group flex flex-col items-start gap-4 overflow-hidden rounded-3xl border border-rose-200 bg-gradient-to-r from-[#E11D48] to-[#DC2626] p-6 text-white shadow-lg shadow-rose-200/60 transition hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-7"
-          >
-            <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
-              <ShoppingBag className="h-7 w-7" />
+          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <PhoneMockup src={APP_SHOTS.marketplace} alt="Marketplace na app Padel1" float="left" caption="Marketplace na app" />
+            <div>
+              <SectionEyebrow>Padel1 Store</SectionEyebrow>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
+                Gear oficial + marketplace da comunidade
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-slate-600">
+                Na app compras e vendes material entre jogadores. Na Store oficial encontras os essenciais de torneio — entrega e pickup no Algarve.
+              </p>
+
+              <a
+                href={PADEL1_STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group mt-8 flex flex-col gap-5 overflow-hidden rounded-3xl border border-rose-200 bg-gradient-to-br from-[#E11D48] to-[#DC2626] p-6 text-white shadow-lg shadow-rose-200/60 transition hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-7"
+              >
+                <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
+                  <ShoppingBag className="h-7 w-7" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-rose-100">store.padel1.app</p>
+                  <h3 className="mt-1 text-xl font-extrabold sm:text-2xl" style={{ fontFamily: 'var(--font-display)' }}>
+                    Essenciais de torneio
+                  </h3>
+                  <p className="mt-1 text-sm text-rose-50/90">3K Carbon · Overgrips · Electrólitos</p>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#E11D48] transition group-hover:gap-2">
+                  Abrir Loja
+                  <ChevronRight className="h-4 w-4" />
+                </span>
+              </a>
+
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {storeEssentials.map((item) => (
+                  <a
+                    key={item.name}
+                    href={PADEL1_STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-rose-200 hover:shadow-sm"
+                  >
+                    <p className="text-sm font-bold text-[#0F172A]">{item.name}</p>
+                    <p className="mt-1 text-xs text-slate-500">{item.detail}</p>
+                  </a>
+                ))}
+              </div>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-rose-100">Padel1 Store</p>
-              <h3 className="mt-1 text-xl font-extrabold sm:text-2xl" style={{ fontFamily: 'var(--font-display)' }}>
-                Essenciais de torneio — 3K Carbon, Overgrips, Electrólitos
-              </h3>
-              <p className="mt-1 text-sm text-rose-50/90">Gear oficial na store.padel1.app</p>
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#E11D48] transition group-hover:gap-2">
-              Abrir Loja
-              <ChevronRight className="h-4 w-4" />
-            </span>
-          </a>
+          </div>
         </div>
       </section>
 
-      <section className="border-t border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
+      {/* CLUBES CTA */}
+      <section className="py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4">
-          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="text-xl font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
-                  Clube ou organizador?
+          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
+              <div className="p-6 sm:p-8 lg:p-10">
+                <SectionEyebrow>Clubes & Organizadores</SectionEyebrow>
+                <h3 className="mt-3 text-2xl font-extrabold text-[#0F172A] sm:text-3xl" style={{ fontFamily: 'var(--font-display)' }}>
+                  Light vs Full / Manager — planos reais do Hub
                 </h3>
-                <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-600">
-                  Vê Padel1 Light vs Full/Manager e agenda uma demo em{' '}
-                  <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-[#E11D48] underline-offset-2 hover:underline">
+                <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+                  <strong className="font-semibold text-[#0F172A]">Light</strong>: Torneios (Manager Lite) + Player Light + Bar QR — manténs o software de reservas.
+                  <br className="hidden sm:block" />
+                  <strong className="font-semibold text-[#0F172A]">Full / Manager</strong>: reservas, academia, staff e app completa. Smart Courts sob consulta.
+                </p>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <a
+                    href="/clubs#planos"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E11D48] px-6 py-4 text-center text-base font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
+                  >
+                    Ver planos e preços
+                  </a>
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 px-6 py-4 text-center text-base font-bold text-[#0F172A] transition hover:border-rose-200 hover:text-[#E11D48]"
+                  >
+                    <Mail className="h-5 w-5" />
                     {CONTACT_EMAIL}
                   </a>
-                  .
-                </p>
+                </div>
               </div>
-              <a
-                href="/clubs"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#E11D48] px-6 py-4 text-center text-base font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626] sm:w-auto"
-              >
-                <Trophy className="h-5 w-5" />
-                Soluções para Clubes →
-              </a>
+              <div className="flex items-center justify-center bg-gradient-to-br from-[#E11D48] to-[#DC2626] p-8 text-white">
+                <div className="text-center">
+                  <Trophy className="mx-auto h-10 w-10 opacity-90" />
+                  <p className="mt-3 text-lg font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
+                    Demo em 20 minutos
+                  </p>
+                  <a
+                    href={WHATSAPP_HREF}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#E11D48]"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    WhatsApp
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>

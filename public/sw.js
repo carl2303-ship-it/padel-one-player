@@ -1,5 +1,5 @@
 // Service Worker for PADEL ONE PWA
-const CACHE_NAME = 'padel1-v4-red-white';
+const CACHE_NAME = 'padel1-v5-hub145-mockups';
 const urlsToCache = [
   '/',
   '/index.html',

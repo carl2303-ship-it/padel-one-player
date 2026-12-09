@@ -8,12 +8,15 @@ import {
   LayoutDashboard,
   Mail,
   MessageCircle,
+  MonitorSmartphone,
+  ShoppingBag,
   Smartphone,
   Trophy,
   Users,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
 import { PADEL1_STORE_URL } from '../lib/store'
+import { APP_SHOTS, PhoneMockup } from './landing/PhoneMockup'
 
 const CONTACT_EMAIL = 'info@padel1.app'
 const WHATSAPP_HREF =
@@ -21,128 +24,226 @@ const WHATSAPP_HREF =
   encodeURIComponent('Olá! Quero agendar uma demonstração Padel1 para o meu clube / resort / organização.')
 const DEMO_MAIL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Agendar Demonstração — Clubes & Organizadores')}`
 
-const tiers = [
+const AI_MODULE_CODES = new Set(['ai_light', 'ai_full'])
+
+function stripAiCopy(text: string | null | undefined): string {
+  if (!text) return ''
+  return text
+    .replace(/\s*[—\-–]\s*reserva automática de campos/gi, '')
+    .replace(/\s*via Inteligência Artificial\.?/gi, '.')
+    .replace(/\s*IA\b/gi, '')
+    .replace(/\s*Agente\s*/gi, '')
+    .replace(/TODOS OS MÓDULOS\s*\([^)]*\)/gi, 'Tour + Manager + Bar')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+}
+
+function isAiFeature(feature: string): boolean {
+  return /agente\s*ia|\bai\b|inteligência artificial/i.test(feature)
+}
+
+type PlatformPack = {
+  code: string
+  name: string
+  tagline: string | null
+  description: string | null
+  price_monthly: number
+  price_annual: number
+  compare_price_monthly: number | null
+  compare_price_annual: number | null
+  landing_features: string[]
+  is_popular: boolean
+}
+
+type PlatformModule = {
+  code: string
+  name: string
+  description: string | null
+  price_monthly: number | null
+  price_annual: number | null
+  landing_features: string[]
+}
+
+const DEFAULT_PACKS: PlatformPack[] = [
   {
     code: 'light',
     name: 'Padel1 Light',
     tagline: 'Mantém a tua app de reservas',
     description:
-      'Ideal para clubes e organizadores que já têm software de reservas e querem Torneios + App Player Light (+ Bar QR opcional).',
-    features: [
+      'Ideal para clubes e organizadores que já têm software de reservas e querem Torneios (Manager Lite) + App Player Light + Bar QR.',
+    price_monthly: 69.9,
+    price_annual: 699,
+    compare_price_monthly: 79.8,
+    compare_price_annual: 798,
+    landing_features: [
       'Tour + App Player Light',
-      'Torneios, grupos e eliminatórias',
+      'Manager Lite incluído com Torneios',
       'Gestão de Bar com QR Code',
       'Sem substituir o teu sistema de reservas',
     ],
-    cta: 'Quero Padel1 Light',
-    popular: false,
+    is_popular: false,
   },
   {
-    code: 'full',
+    code: 'total',
     name: 'Padel1 Full / Manager',
     tagline: 'Independência digital completa',
     description:
       'Substitui software concorrente: reservas, academia, staff, torneios e app jogador completa num só ecossistema.',
-    features: [
+    price_monthly: 129,
+    price_annual: 1290,
+    compare_price_monthly: 149.7,
+    compare_price_annual: 1490,
+    landing_features: [
       'Manager completo (campos, academia, staff)',
       'App Player completa (padel1.app)',
       'Tour e gestão de torneios',
       'Bar QR + métricas + comunidade',
     ],
-    cta: 'Quero Full / Manager',
-    popular: true,
+    is_popular: true,
   },
-] as const
+]
+
+const DEFAULT_MODULES: PlatformModule[] = [
+  {
+    code: 'tournaments',
+    name: 'Torneios → Manager Lite',
+    description: 'Tour + Manager Lite (jogadores, membros, métricas, sponsors) + app jogador lite',
+    price_monthly: 39.9,
+    price_annual: 399.9,
+    landing_features: [
+      'Americanos, grupos, eliminatórias',
+      'Ligas multi-torneio',
+      'Inscrições online com pagamento',
+      'Manager Lite incluído (clube ou organizador)',
+    ],
+  },
+  {
+    code: 'manager',
+    name: 'Manager Full',
+    description: 'Gestão completa do clube e academia + app jogador completa',
+    price_monthly: 69.9,
+    price_annual: 699.9,
+    landing_features: [
+      'Campos e reservas',
+      'Academia e aulas',
+      'Membros e planos de sócio',
+      'Staff e permissões',
+    ],
+  },
+  {
+    code: 'bar',
+    name: 'Bar QR (add-on)',
+    description: 'Add-on sobre Light ou Full — menu QR, pedidos e contas',
+    price_monthly: 39.9,
+    price_annual: 399.9,
+    landing_features: [
+      'Menu público com QR Code',
+      'Pedidos e contas',
+      'Relatórios de bar',
+      'Integração com recompensas',
+    ],
+  },
+]
+
+const solutions = [
+  {
+    icon: LayoutDashboard,
+    title: 'Padel1 Manager',
+    subtitle: 'Campos, reservas & academia',
+    body: 'Fim dos mapas em papel e do WhatsApp na receção. Painel completo para reservas, academia, staff e métricas.',
+  },
+  {
+    icon: Trophy,
+    title: 'Tournament Management',
+    subtitle: 'Tour + Manager Lite',
+    body: 'Pack Torneios activa Tour e Manager Lite — para clubes sem Full e para organizadores independentes.',
+  },
+  {
+    icon: MonitorSmartphone,
+    title: 'Smart Courts',
+    subtitle: 'Hardware + software',
+    body: 'Placares digitais, ecrãs no clube e botões de pontuação para uma experiência profissional em cada campo.',
+  },
+  {
+    icon: Users,
+    title: 'Comunidade de jogadores',
+    subtitle: 'Rede activa',
+    body: 'Centenas de jogadores registados para encher campos, torneios e horários de menor ocupação.',
+  },
+]
 
 function SectionEyebrow({ children }: { children: ReactNode }) {
   return <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{children}</p>
 }
 
-function LiveBracketPreview() {
-  return (
-    <div className="rounded-2xl border border-rose-100 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md">
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs font-bold text-[#0F172A]">Geração automática</p>
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-[#E11D48]">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#E11D48]" />
-          Live
-        </span>
-      </div>
-      <div className="space-y-2">
-        {['Grupos A–D criados', 'Horários por campo', 'Eliminatórias publicadas'].map((item, index) => (
-          <div key={item} className="flex items-center gap-2 rounded-lg border border-slate-100 bg-[#F8FAFC] px-2.5 py-2">
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-rose-50 text-[10px] font-black text-[#E11D48]">
-              {index + 1}
-            </span>
-            <span className="text-[11px] font-medium text-slate-700">{item}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-function ManagerPreview() {
-  return (
-    <div className="rounded-2xl border border-rose-100 bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md">
-      <div className="mb-3 flex items-center gap-2">
-        <LayoutDashboard className="h-4 w-4 text-[#E11D48]" />
-        <p className="text-xs font-bold text-[#0F172A]">Painel de reservas</p>
-      </div>
-      <div className="grid grid-cols-4 gap-1.5">
-        {['09', '10', '11', '12', '13', '14', '15', '16'].map((hour, index) => (
-          <div
-            key={hour}
-            className={`rounded-md px-1 py-2 text-center text-[10px] font-semibold transition ${
-              index === 2 || index === 5
-                ? 'bg-[#E11D48] text-white'
-                : index === 3
-                  ? 'bg-rose-50 text-[#E11D48] ring-1 ring-rose-200'
-                  : 'bg-[#F8FAFC] text-slate-400'
-            }`}
-          >
-            {hour}h
-          </div>
-        ))}
-      </div>
-      <p className="mt-3 text-[11px] text-slate-500">Receção + reservas online no mesmo ecrã.</p>
-    </div>
-  )
+function formatEuro(value: number): string {
+  return value.toFixed(2).replace(/\.00$/, '').replace('.', ',')
 }
 
 export default function ClubLandingPage() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
-  const [packPrices, setPackPrices] = useState<Record<string, { monthly: number; annual: number }>>({
-    light: { monthly: 79.8, annual: 798 },
-    full: { monthly: 149, annual: 1490 },
-  })
+  const [packs, setPacks] = useState<PlatformPack[]>(DEFAULT_PACKS)
+  const [modules, setModules] = useState<PlatformModule[]>(DEFAULT_MODULES)
 
   useEffect(() => {
     let cancelled = false
     ;(async () => {
       try {
-        const packsRes = await supabase.rpc('get_active_packs_public')
-        if (cancelled || !packsRes.data?.length) return
-        const next: Record<string, { monthly: number; annual: number }> = {
-          light: { monthly: 79.8, annual: 798 },
-          full: { monthly: 149, annual: 1490 },
+        const [packsRes, modulesRes] = await Promise.all([
+          supabase.rpc('get_active_packs_public'),
+          supabase.rpc('get_active_modules_public'),
+        ])
+        if (cancelled) return
+
+        if (packsRes.data?.length) {
+          const next = (packsRes.data as PlatformPack[])
+            .map((p) => ({
+              ...p,
+              name: p.code === 'light' ? 'Padel1 Light' : p.code === 'total' || p.code === 'full' || p.code === 'manager' ? 'Padel1 Full / Manager' : p.name,
+              description: stripAiCopy(p.description),
+              tagline: stripAiCopy(p.tagline),
+              landing_features: (p.landing_features || [])
+                .map(stripAiCopy)
+                .filter((f) => f && !isAiFeature(f)),
+              price_monthly: Number(p.price_monthly),
+              price_annual: Number(p.price_annual),
+              compare_price_monthly: p.compare_price_monthly != null ? Number(p.compare_price_monthly) : null,
+              compare_price_annual: p.compare_price_annual != null ? Number(p.compare_price_annual) : null,
+            }))
+            .filter((p) => p.code === 'light' || p.code === 'total' || p.code === 'full' || p.code === 'manager')
+          if (next.length) setPacks(next)
         }
-        for (const p of packsRes.data as Array<{ code: string; price_monthly: number; price_annual: number }>) {
-          const key =
-            p.code === 'total' || p.code === 'full' || p.code === 'manager'
-              ? 'full'
-              : p.code === 'light'
-                ? 'light'
-                : null
-          if (!key) continue
-          next[key] = {
-            monthly: Number(p.price_monthly),
-            annual: Number(p.price_annual),
-          }
+
+        if (modulesRes.data?.length) {
+          const nextMods = (modulesRes.data as PlatformModule[])
+            .filter((m) => !AI_MODULE_CODES.has(m.code) && m.code !== 'manager_lite')
+            .map((m) => ({
+              ...m,
+              name:
+                m.code === 'tournaments'
+                  ? 'Torneios → Manager Lite'
+                  : m.code === 'manager'
+                    ? 'Manager Full'
+                    : m.code === 'bar'
+                      ? 'Bar QR (add-on)'
+                      : m.name,
+              description: stripAiCopy(
+                m.code === 'tournaments'
+                  ? 'Tour + Manager Lite incluído (clube ou organizador) + app jogador lite'
+                  : m.code === 'bar'
+                    ? 'Add-on sobre Light ou Full — menu QR, pedidos e contas'
+                    : m.description,
+              ),
+              landing_features: (m.landing_features || [])
+                .map(stripAiCopy)
+                .filter((f) => f && !isAiFeature(f)),
+              price_monthly: m.price_monthly != null ? Number(m.price_monthly) : null,
+              price_annual: m.price_annual != null ? Number(m.price_annual) : null,
+            }))
+          if (nextMods.length) setModules(nextMods)
         }
-        setPackPrices(next)
       } catch {
-        // Preços estáticos já no estado — página nunca fica em branco
+        // Defaults estáticos — página nunca fica em branco
       }
     })()
     return () => {
@@ -170,6 +271,9 @@ export default function ClubLandingPage() {
             </span>
           </a>
           <nav className="flex items-center gap-1 sm:gap-2">
+            <a href="#planos" className="hidden px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48] sm:inline">
+              Planos
+            </a>
             <a href="/" className="px-2 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48] sm:px-3">
               Sou Jogador
             </a>
@@ -185,56 +289,96 @@ export default function ClubLandingPage() {
         </div>
       </header>
 
+      {/* HERO */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-0" aria-hidden="true">
           <div className="absolute -top-24 left-1/2 h-[28rem] w-[28rem] -translate-x-1/2 rounded-full bg-rose-200/45 blur-3xl" />
           <div className="absolute right-0 top-24 h-72 w-72 rounded-full bg-red-100/50 blur-3xl" />
         </div>
-        <div className="relative mx-auto max-w-6xl px-4 pb-14 pt-14 text-center sm:pb-16 sm:pt-20">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5">
-            <Building2 className="h-4 w-4 text-[#E11D48]" />
-            <span className="text-sm font-semibold text-[#E11D48]">Clubes, Resorts & Organizadores</span>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-12 sm:pb-16 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+          <div>
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-1.5">
+              <Building2 className="h-4 w-4 text-[#E11D48]" />
+              <span className="text-sm font-semibold text-[#E11D48]">Clubes · Resorts · Organizadores</span>
+            </div>
+            <h1
+              className="max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-[#0F172A] sm:text-5xl lg:text-6xl"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              Automatize reservas, torneios
+              <span className="mt-1 block text-[#E11D48]">e a operação do teu clube</span>
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              Em 3 segundos: <strong className="font-semibold text-[#0F172A]">Light</strong> se manténs o software de reservas;
+              {' '}<strong className="font-semibold text-[#0F172A]">Full / Manager</strong> para digitalizar tudo;
+              {' '}<strong className="font-semibold text-[#0F172A]">Torneios</strong> activa Manager Lite para organizadores.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a
+                href={WHATSAPP_HREF}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E11D48] px-6 py-4 text-base font-bold text-white shadow-lg shadow-rose-200/70 transition hover:-translate-y-0.5 hover:bg-[#DC2626] sm:text-lg"
+              >
+                <MessageCircle className="h-5 w-5" />
+                Demo via WhatsApp
+              </a>
+              <a
+                href={DEMO_MAIL}
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-base font-bold text-[#0F172A] transition hover:-translate-y-0.5 hover:border-rose-200 hover:text-[#E11D48] sm:text-lg"
+              >
+                <Mail className="h-5 w-5" />
+                {CONTACT_EMAIL}
+              </a>
+            </div>
           </div>
-          <h1
-            className="mx-auto max-w-4xl text-4xl font-extrabold leading-[1.05] tracking-tight text-[#0F172A] sm:text-5xl lg:text-6xl"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            Automatize reservas, torneios
-            <span className="mt-1 block text-[#E11D48]">e a operação do teu clube</span>
-          </h1>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            Padel1 Light se manténs o software de reservas — ou Full / Manager para digitalizar tudo: campos, bar, academia e comunidade.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:items-center">
-            <a
-              href={WHATSAPP_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#E11D48] px-6 py-4 text-base font-bold text-white shadow-lg shadow-rose-200/70 transition hover:-translate-y-0.5 hover:bg-[#DC2626] sm:text-lg"
-            >
-              <MessageCircle className="h-5 w-5" />
-              Demo via WhatsApp
-            </a>
-            <a
-              href={DEMO_MAIL}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-6 py-4 text-base font-bold text-[#0F172A] transition hover:-translate-y-0.5 hover:border-rose-200 hover:text-[#E11D48] sm:text-lg"
-            >
-              <Mail className="h-5 w-5" />
-              {CONTACT_EMAIL}
-            </a>
+          <div className="relative flex justify-center">
+            <PhoneMockup src={APP_SHOTS.rankings} alt="Rankings na app Padel1" float="right" caption="App jogadores · Rankings" />
+            <div className="pointer-events-none absolute -bottom-4 -left-4 hidden w-[48%] sm:block">
+              <PhoneMockup src={APP_SHOTS.resultadosTorneios} alt="Resultados de torneios" float="left" className="scale-[0.9]" />
+            </div>
           </div>
         </div>
       </section>
 
+      {/* SOLUÇÕES */}
       <section className="border-y border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4">
+          <SectionEyebrow>Ecossistema</SectionEyebrow>
+          <h2 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
+            Manager, Tour, Smart Courts e comunidade
+          </h2>
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {solutions.map((item) => {
+              const Icon = item.icon
+              return (
+                <article
+                  key={item.title}
+                  className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-rose-200 hover:shadow-md"
+                >
+                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-[#E11D48]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#E11D48]">{item.subtitle}</p>
+                  <h3 className="mt-1 text-lg font-bold text-[#0F172A]">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{item.body}</p>
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* PLANOS */}
+      <section id="planos" className="scroll-mt-24 py-14 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4">
           <div className="text-center">
-            <SectionEyebrow>Planos</SectionEyebrow>
+            <SectionEyebrow>Planos reais do Hub</SectionEyebrow>
             <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
               Padel1 Light vs Full / Manager
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
-              Duas vias claras. Escolhe Light para complementar o que já tens — ou Full para gerir o clube de ponta a ponta.
+            <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              Preços do catálogo Hub (admin.sportsevents.app). Torneios ⇒ sempre Manager Lite; Bar é add-on; Manager = Full.
             </p>
             <div className="mt-7 inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
               <button
@@ -259,18 +403,19 @@ export default function ClubLandingPage() {
           </div>
 
           <div className="mx-auto mt-10 grid max-w-5xl grid-cols-1 gap-6 lg:grid-cols-2">
-            {tiers.map((tier) => {
-              const prices = packPrices[tier.code] || { monthly: 0, annual: 0 }
-              const price = billingCycle === 'monthly' ? prices.monthly : prices.annual
+            {packs.map((tier) => {
+              const price = billingCycle === 'monthly' ? tier.price_monthly : tier.price_annual
+              const compare = billingCycle === 'monthly' ? tier.compare_price_monthly : tier.compare_price_annual
               const period = billingCycle === 'monthly' ? '/mês' : '/ano'
+              const popular = tier.is_popular || tier.code === 'total' || tier.code === 'full'
               return (
                 <article
                   key={tier.code}
                   className={`relative overflow-hidden rounded-3xl border bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md sm:p-8 ${
-                    tier.popular ? 'border-[#E11D48]/50 ring-1 ring-[#E11D48]/20' : 'border-slate-200'
+                    popular ? 'border-[#E11D48]/50 ring-1 ring-[#E11D48]/20' : 'border-slate-200'
                   }`}
                 >
-                  {tier.popular && (
+                  {popular && (
                     <div className="absolute right-4 top-4 rounded-full bg-[#E11D48] px-3 py-1 text-[10px] font-bold uppercase tracking-wide text-white">
                       Recomendado
                     </div>
@@ -280,65 +425,194 @@ export default function ClubLandingPage() {
                   </h3>
                   <p className="mt-1 text-sm font-semibold text-[#E11D48]">{tier.tagline}</p>
                   <p className="mt-3 text-sm leading-relaxed text-slate-600">{tier.description}</p>
-                  <div className="mt-6 flex items-end gap-1">
-                    <span className="text-4xl font-black text-[#0F172A] sm:text-5xl">
-                      {price.toFixed(2).replace('.00', '')}€
-                    </span>
+                  <div className="mt-6 flex items-end gap-2">
+                    <span className="text-4xl font-black text-[#0F172A] sm:text-5xl">{formatEuro(price)}€</span>
                     <span className="mb-1 text-sm text-slate-400">{period}</span>
                   </div>
+                  {compare != null && compare > price && (
+                    <p className="mt-1 text-xs text-slate-400">
+                      Em vez de <span className="line-through">{formatEuro(compare)}€</span> em módulos avulso
+                    </p>
+                  )}
                   <ul className="mt-6 space-y-3">
-                    {tier.features.map((feature) => (
-                      <li key={feature} className="flex items-start gap-2 text-sm text-slate-700">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]" />
-                        {feature}
-                      </li>
-                    ))}
+                    {(tier.landing_features.length ? tier.landing_features : DEFAULT_PACKS.find((d) => d.code === tier.code)?.landing_features || []).map(
+                      (feature) => (
+                        <li key={feature} className="flex items-start gap-2 text-sm text-slate-700">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]" />
+                          {feature}
+                        </li>
+                      ),
+                    )}
                   </ul>
                   <a
                     href={DEMO_MAIL}
                     className={`mt-8 block rounded-xl py-4 text-center text-sm font-bold transition hover:-translate-y-0.5 ${
-                      tier.popular
+                      popular
                         ? 'bg-[#E11D48] text-white hover:bg-[#DC2626]'
                         : 'bg-[#F8FAFC] text-[#0F172A] ring-1 ring-slate-200 hover:bg-rose-50 hover:text-[#E11D48]'
                     }`}
                   >
-                    {tier.cta}
+                    {popular ? 'Quero Full / Manager' : 'Quero Padel1 Light'}
                   </a>
                 </article>
               )
             })}
           </div>
-          <p className="mt-6 text-center text-xs text-slate-400">Preços sem IVA. Contacto canónico: {CONTACT_EMAIL}</p>
+          <p className="mt-6 text-center text-xs text-slate-400">Preços sem IVA · Contacto: {CONTACT_EMAIL}</p>
         </div>
       </section>
 
-      <section className="py-14 sm:py-16">
+      {/* MÓDULOS */}
+      <section className="border-y border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4">
-          <SectionEyebrow>Na prática</SectionEyebrow>
+          <SectionEyebrow>Módulos do Hub</SectionEyebrow>
           <h2 className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
-            Operação limpa. Quadros ao vivo.
+            Compra avulso ou em pack
           </h2>
-          <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2">
-            <ManagerPreview />
-            <LiveBracketPreview />
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+            Torneios activa sempre Manager Lite. Bar é add-on sobre Lite. Manager Full só com o pack completo.
+          </p>
+          <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {modules.map((mod) => (
+              <article key={mod.code} className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-lg font-bold text-[#0F172A]">{mod.name}</h3>
+                  {mod.price_monthly != null && mod.price_monthly > 0 && (
+                    <span className="shrink-0 rounded-lg bg-rose-50 px-2 py-1 text-xs font-bold text-[#E11D48]">
+                      {formatEuro(mod.price_monthly)}€/mês
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 text-sm text-slate-600">{mod.description}</p>
+                <ul className="mt-4 space-y-2">
+                  {(mod.landing_features || []).slice(0, 4).map((f) => (
+                    <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E11D48]" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
           </div>
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        </div>
+      </section>
+
+      {/* SMART COURTS */}
+      <section id="smart-courts" className="py-14 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="grid items-center gap-10 lg:grid-cols-2">
+            <div>
+              <SectionEyebrow>Smart Courts</SectionEyebrow>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
+                Placares digitais e experiência de campo profissional
+              </h2>
+              <p className="mt-3 text-base leading-relaxed text-slate-600">
+                Integração com ecrãs no clube, placares digitais e botões de pontuação. Ideal para clubes e resorts que querem elevar a experiência dos atletas — sob consulta, em conjunto com Light ou Full.
+              </p>
+              <ul className="mt-6 space-y-3">
+                {[
+                  'Placares por campo em tempo real',
+                  'Ecrãs de informação no clube',
+                  'Ligado a torneios e resultados Padel1',
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2 text-sm text-slate-700">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <a
+                href={DEMO_MAIL}
+                className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
+              >
+                Pedir info Smart Courts
+                <ChevronRight className="h-4 w-4" />
+              </a>
+            </div>
+            <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-[#0F172A] to-slate-800 p-6 text-white shadow-lg sm:p-8">
+              <div className="mb-4 flex items-center justify-between">
+                <p className="text-xs font-bold uppercase tracking-wide text-rose-300">Campo 3 · Live</p>
+                <MonitorSmartphone className="h-5 w-5 text-rose-300" />
+              </div>
+              <div className="grid grid-cols-2 gap-6 text-center">
+                <div>
+                  <p className="text-xs text-slate-400">Equipa A</p>
+                  <p className="mt-1 text-5xl font-black" style={{ fontFamily: 'var(--font-display)' }}>
+                    6
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-slate-400">Equipa B</p>
+                  <p className="mt-1 text-5xl font-black" style={{ fontFamily: 'var(--font-display)' }}>
+                    4
+                  </p>
+                </div>
+              </div>
+              <p className="mt-6 text-center text-sm text-slate-300">Set 1 · Ao vivo no placar digital</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* APPS + MOCKUPS */}
+      <section className="border-y border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4">
+          <SectionEyebrow>Apps do ecossistema</SectionEyebrow>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl" style={{ fontFamily: 'var(--font-display)' }}>
+            Player · Tour · Manager
+          </h2>
+          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-3">
             {[
-              { icon: Trophy, title: 'Tour', body: 'Americanos, grupos, eliminatórias e ligas.' },
-              { icon: Smartphone, title: 'Player', body: 'App dos jogadores com Elo e matchmaking.' },
-              { icon: Users, title: 'Comunidade', body: 'Rede activa para encher campos e eventos.' },
-            ].map((item) => {
-              const Icon = item.icon
+              {
+                name: 'Padel1 Player',
+                url: 'https://padel1.app',
+                icon: Smartphone,
+                shot: APP_SHOTS.home,
+                features: ['Elo e matchmaking', 'Torneios e rankings', 'Marketplace e Store'],
+              },
+              {
+                name: 'Padel1 Tour',
+                url: 'https://tour.padel1.app',
+                icon: Trophy,
+                shot: APP_SHOTS.resultadosTorneios,
+                features: ['Americanos e eliminatórias', 'Horários por campo', 'Exportação de resultados'],
+              },
+              {
+                name: 'Padel1 Manager',
+                url: 'https://manager.padel1.app',
+                icon: Building2,
+                shot: APP_SHOTS.perfil,
+                features: ['Reservas e academia', 'Bar QR e staff', 'Lite ou Full conforme pack'],
+              },
+            ].map((app) => {
+              const Icon = app.icon
               return (
-                <article
-                  key={item.title}
-                  className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5 transition duration-300 hover:-translate-y-0.5 hover:border-rose-200 hover:bg-white hover:shadow-sm"
-                >
-                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-[#E11D48]">
-                    <Icon className="h-5 w-5" />
+                <article key={app.name} className="flex flex-col rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <div className="mb-4 flex justify-center">
+                    <PhoneMockup src={app.shot} alt={app.name} className="w-[min(100%,200px)]" />
                   </div>
-                  <h3 className="font-bold text-[#0F172A]">{item.title}</h3>
-                  <p className="mt-1 text-sm text-slate-600">{item.body}</p>
+                  <div className="mt-auto">
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-4 w-4 text-[#E11D48]" />
+                      <h3 className="font-bold text-[#0F172A]">{app.name}</h3>
+                    </div>
+                    <ul className="mt-3 space-y-1.5">
+                      {app.features.map((f) => (
+                        <li key={f} className="text-sm text-slate-600">
+                          · {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <a
+                      href={app.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-[#E11D48]"
+                    >
+                      Abrir <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
                 </article>
               )
             })}
@@ -346,6 +620,34 @@ export default function ClubLandingPage() {
         </div>
       </section>
 
+      {/* STORE */}
+      <section className="py-10 sm:py-12">
+        <div className="mx-auto max-w-6xl px-4">
+          <a
+            href={PADEL1_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex flex-col items-start gap-4 overflow-hidden rounded-3xl border border-rose-200 bg-gradient-to-r from-[#E11D48] to-[#DC2626] p-6 text-white shadow-lg shadow-rose-200/60 transition hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-7"
+          >
+            <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25">
+              <ShoppingBag className="h-7 w-7" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-bold uppercase tracking-[0.16em] text-rose-100">Padel1 Store · store.padel1.app</p>
+              <h3 className="mt-1 text-xl font-extrabold sm:text-2xl" style={{ fontFamily: 'var(--font-display)' }}>
+                Essenciais de torneio para o teu clube e atletas
+              </h3>
+              <p className="mt-1 text-sm text-rose-50/90">3K Carbon · Overgrips · Electrólitos — gear oficial</p>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#E11D48] transition group-hover:gap-2">
+              Abrir Loja
+              <ChevronRight className="h-4 w-4" />
+            </span>
+          </a>
+        </div>
+      </section>
+
+      {/* CTA FINAL */}
       <section className="border-t border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
         <div className="mx-auto max-w-6xl px-4">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -396,7 +698,7 @@ export default function ClubLandingPage() {
                 </span>
               </div>
               <p className="max-w-xs text-sm leading-relaxed">
-                Ecossistema B2B para clubes e organizadores — Light ou Full / Manager.
+                Ecossistema B2B para clubes e organizadores — Light ou Full / Manager + Smart Courts.
               </p>
             </div>
             <div className="flex flex-col gap-8 sm:flex-row">
