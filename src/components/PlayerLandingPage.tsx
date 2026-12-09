@@ -18,7 +18,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useI18n } from '../lib/i18nContext'
-import { organizersPath, PADEL1_STORE_URL } from '../lib/store'
+import { clubsPath, organizersPath, PADEL1_STORE_URL } from '../lib/store'
 import {
   fetchPlatformStats,
   fetchPublicUpcomingTournaments,
@@ -241,7 +241,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
             <a href="#funcoes" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               Funções
             </a>
-            <a href="/clubs" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+            <a href={clubsPath(language)} className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               Clubes
             </a>
             <a href={organizersPath(language)} className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
@@ -311,7 +311,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
               {[
                 ['#torneios', 'Torneios'],
                 ['#funcoes', 'Funções'],
-                ['/clubs', 'Clubes'],
+                [clubsPath(language), 'Clubes'],
                 [organizersPath(language), 'Organizadores'],
                 [PADEL1_STORE_URL, STORE_NAV_LABEL[language] || 'Loja'],
               ].map(([href, label]) => (
@@ -621,7 +621,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 Light vs Full / Manager — torneios, bar, reservas e app jogador. Digitaliza a operação sem caos.
               </p>
               <a
-                href="/clubs"
+                href={clubsPath(language)}
                 className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
               >
                 Ver página Clubes
@@ -792,7 +792,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 <h4 className="mb-3 text-sm font-semibold text-[#0F172A]">Legal & Business</h4>
                 <ul className="space-y-2 text-sm">
                   <li>
-                    <a href="/clubs" className="transition hover:text-[#E11D48]">
+                    <a href={clubsPath(language)} className="transition hover:text-[#E11D48]">
                       Clubes
                     </a>
                   </li>

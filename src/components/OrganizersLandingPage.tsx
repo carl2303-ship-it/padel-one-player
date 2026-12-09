@@ -9,7 +9,7 @@ import {
   type SaasBillingPeriod,
   type SaasPlanType,
 } from '../lib/saasTourCheckout'
-import { organizersPath, PADEL1_STORE_URL } from '../lib/store'
+import { clubsPath, organizersPath, PADEL1_STORE_URL } from '../lib/store'
 import { DESKTOP_SHOTS, DesktopMockup } from './landing/PhoneMockup'
 import type { Language } from '../lib/translations'
 
@@ -175,7 +175,7 @@ export default function OrganizersLandingPage() {
             <a href="/" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {t.navHome}
             </a>
-            <a href="/clubs" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+            <a href={clubsPath(language)} className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {t.navClubs}
             </a>
             <a
@@ -565,7 +565,7 @@ export default function OrganizersLandingPage() {
                     </a>
                   </li>
                   <li>
-                    <a href="/clubs" className="inline-flex items-center gap-1 transition hover:text-[#E11D48]">
+                    <a href={clubsPath(language)} className="inline-flex items-center gap-1 transition hover:text-[#E11D48]">
                       <ChevronRight className="h-3.5 w-3.5" /> {t.navClubs}
                     </a>
                   </li>

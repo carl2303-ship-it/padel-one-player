@@ -14,7 +14,7 @@ import PlayerLandingPage from './components/PlayerLandingPage'
 import ClubLandingPage from './components/ClubLandingPage'
 import OrganizersLandingPage from './components/OrganizersLandingPage'
 import PublicTournamentPage, { PublicTournamentsListPage } from './components/PublicTournamentPage'
-import { organizersPath, parseOrganizersPath } from './lib/store'
+import { clubsPath, organizersPath, parseClubsPath, parseOrganizersPath } from './lib/store'
 import { parseTournamentPath } from './lib/publicTournaments'
 import type { Language } from './lib/translations'
 
@@ -215,7 +215,7 @@ function App() {
     if (tour && 'id' in tour) return 'tournament'
     if (tour && 'list' in tour) return 'tournaments'
     if (parseOrganizersPath(p)) return 'organizers'
-    if (p === '/clubs') return 'clubs'
+    if (parseClubsPath(p)) return 'clubs'
     if (p === '/login') return 'login'
     if (p === '/register') return 'register'
     if (p === '/forgot-password') return 'forgot-password'
@@ -312,11 +312,26 @@ function App() {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- só no mount / deep-link
 
+  // /clubes, /clubs ou /{locale}/clubs|clubes — sincroniza locale da URL
+  useEffect(() => {
+    const parsed = parseClubsPath(window.location.pathname)
+    if (!parsed) return
+    const canonical = clubsPath(parsed.locale)
+    const current = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
+    if (current !== canonical) {
+      window.history.replaceState({}, '', canonical)
+    }
+    if (parsed.locale !== language) {
+      setLanguage(parsed.locale as Language)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- só no mount / deep-link
+
   useEffect(() => {
     const onPopState = () => {
       const p = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
       const tour = parseTournamentPath(p)
       const org = parseOrganizersPath(p)
+      const clubs = parseClubsPath(p)
       if (tour && 'id' in tour) {
         setPublicTournamentId(tour.id)
         setPublicPage('tournament')
@@ -328,7 +343,13 @@ function App() {
         if (org.locale && org.locale !== language) setLanguage(org.locale as Language)
         else if (!org.locale) window.history.replaceState({}, '', organizersPath(language))
         setPublicPage('organizers')
-      } else if (p === '/clubs') { setPublicTournamentId(null); setPublicPage('clubs') }
+      } else if (clubs) {
+        setPublicTournamentId(null)
+        if (clubs.locale !== language) setLanguage(clubs.locale as Language)
+        const canonical = clubsPath(clubs.locale)
+        if (p !== canonical) window.history.replaceState({}, '', canonical)
+        setPublicPage('clubs')
+      }
       else if (p === '/login') { setPublicTournamentId(null); setPublicPage('login') }
       else if (p === '/forgot-password') { setPublicTournamentId(null); setPublicPage('forgot-password') }
       else if (p === '/reset-password') { setPublicTournamentId(null); setPublicPage('reset-password') }
