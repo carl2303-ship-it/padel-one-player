@@ -421,6 +421,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
               </h2>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
                 Datas, localização, categorias, preços e vagas. Conta só quando te quiseres inscrever.
+                A lista nominal de inscritos só está disponível com conta na app.
               </p>
             </div>
             <a
@@ -449,11 +450,15 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                   className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-md"
                 >
                   {tn.image_url ? (
-                    <div className="aspect-[16/9] overflow-hidden bg-slate-100">
-                      <img src={tn.image_url} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                    <div className="aspect-[4/5] overflow-hidden bg-slate-100">
+                      <img
+                        src={tn.image_url}
+                        alt=""
+                        className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.02]"
+                      />
                     </div>
                   ) : (
-                    <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-rose-50 to-red-50">
+                    <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-rose-50 to-red-50">
                       <Trophy className="h-10 w-10 text-[#E11D48]/60" />
                     </div>
                   )}
@@ -478,6 +483,9 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                         <ChevronRight className="h-4 w-4 text-[#E11D48] transition group-hover:translate-x-0.5" />
                       </span>
                     </div>
+                    <p className="mt-2 text-[11px] leading-snug text-slate-400">
+                      Lista de inscritos só com conta na app
+                    </p>
                   </div>
                 </a>
               )

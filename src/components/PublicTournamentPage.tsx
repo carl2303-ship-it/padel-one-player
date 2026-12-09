@@ -47,11 +47,15 @@ function TournamentCard({ t }: { t: PublicTournamentSummary }) {
       className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:border-rose-200 hover:shadow-md"
     >
       {t.image_url ? (
-        <div className="aspect-[16/9] overflow-hidden bg-slate-100">
-          <img src={t.image_url} alt="" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+        <div className="aspect-[4/5] overflow-hidden bg-slate-100">
+          <img
+            src={t.image_url}
+            alt=""
+            className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-[1.02]"
+          />
         </div>
       ) : (
-        <div className="flex aspect-[16/9] items-center justify-center bg-gradient-to-br from-rose-50 to-red-50">
+        <div className="flex aspect-[4/5] items-center justify-center bg-gradient-to-br from-rose-50 to-red-50">
           <Trophy className="h-10 w-10 text-[#E11D48]/60" />
         </div>
       )}
@@ -80,6 +84,9 @@ function TournamentCard({ t }: { t: PublicTournamentSummary }) {
             <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </span>
         </div>
+        <p className="mt-2 text-[11px] leading-snug text-slate-400">
+          Lista de inscritos só com conta na app
+        </p>
       </div>
     </a>
   )
@@ -189,6 +196,7 @@ export function PublicTournamentsListPage({
         </h1>
         <p className="mt-3 max-w-2xl text-base text-slate-600">
           Vê datas, local, categorias, preços e vagas sem conta. Só precisas de registar-te para te inscreveres.
+          A lista nominal de inscritos só está disponível com conta na app.
         </p>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -321,11 +329,20 @@ export default function PublicTournamentPage({
                       fee={detail.registration_fee}
                     />
                   </p>
+                  <p className="mt-1 rounded-xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
+                    Para ver a lista de inscritos precisas de conta na app.
+                  </p>
                 </div>
 
                 {detail.image_url && (
-                  <div className="mt-8 overflow-hidden rounded-3xl border border-slate-200">
-                    <img src={detail.image_url} alt={detail.name} className="w-full object-cover" />
+                  <div className="mt-8 mx-auto w-full max-w-sm overflow-hidden rounded-3xl border border-slate-200 bg-slate-100">
+                    <div className="aspect-[4/5]">
+                      <img
+                        src={detail.image_url}
+                        alt={detail.name}
+                        className="h-full w-full object-cover object-top"
+                      />
+                    </div>
                   </div>
                 )}
 
@@ -354,6 +371,9 @@ export default function PublicTournamentPage({
                   <h2 className="text-lg font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
                     Categorias & vagas
                   </h2>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-500">
+                    Contagens públicas. A lista com nomes dos inscritos só aparece na app com conta.
+                  </p>
                   <ul className="mt-4 space-y-3">
                     {detail.categories.length === 0 && (
                       <li className="text-sm text-slate-500">Categorias a anunciar.</li>
