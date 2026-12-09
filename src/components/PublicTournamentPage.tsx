@@ -13,6 +13,7 @@ import { useI18n } from '../lib/i18nContext'
 import { getPublicTournamentsCopy } from '../lib/publicTournamentsI18n'
 import { clubsPath, organizersPath, PADEL1_STORE_URL } from '../lib/store'
 import {
+  dateLocaleForLanguage,
   fetchPublicTournamentDetail,
   fetchPublicUpcomingTournaments,
   formatPricePair,
@@ -34,13 +35,15 @@ function PriceBadge({
   nonMember,
   fee,
   onRequest,
+  language,
 }: {
   member: number | null
   nonMember: number | null
   fee: number | null
   onRequest: string
+  language: Language
 }) {
-  const label = formatPricePair(member, nonMember, fee)
+  const label = formatPricePair(member, nonMember, fee, language)
   if (!label) return <span className="text-sm font-semibold text-slate-500">{onRequest}</span>
   return <span className="text-sm font-bold text-[#E11D48]">{label}</span>
 }
@@ -48,9 +51,11 @@ function PriceBadge({
 function TournamentCard({
   t,
   copy,
+  language,
 }: {
   t: PublicTournamentSummary
   copy: ReturnType<typeof getPublicTournamentsCopy>
+  language: Language
 }) {
   return (
     <a
@@ -72,7 +77,7 @@ function TournamentCard({
       )}
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-bold uppercase tracking-wide text-[#E11D48]">
-          {formatTournamentDateRange(t.start_date, t.end_date)}
+          {formatTournamentDateRange(t.start_date, t.end_date, dateLocaleForLanguage(language))}
         </p>
         <h3 className="mt-1 text-lg font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
           {t.name}
@@ -94,6 +99,7 @@ function TournamentCard({
             nonMember={t.non_member_price}
             fee={t.registration_fee}
             onRequest={copy.priceOnRequest}
+            language={language}
           />
           <span className="inline-flex items-center gap-1 text-sm font-bold text-[#E11D48]">
             {copy.see}
@@ -247,7 +253,7 @@ export function PublicTournamentsListPage({
             </p>
           )}
           {items?.map((t) => (
-            <TournamentCard key={t.id} t={t} copy={copy} />
+            <TournamentCard key={t.id} t={t} copy={copy} language={language} />
           ))}
         </div>
       </main>
@@ -280,7 +286,7 @@ export default function PublicTournamentPage({
         const loc = [d.club_name, d.club_city].filter(Boolean).join(', ')
         const desc =
           d.description_plain?.slice(0, 155) ||
-          `${d.name} · ${formatTournamentDateRange(d.start_date, d.end_date)}${loc ? ` · ${loc}` : ''}`
+          `${d.name} · ${formatTournamentDateRange(d.start_date, d.end_date, dateLocaleForLanguage(language))}${loc ? ` · ${loc}` : ''}`
         if (meta) meta.setAttribute('content', desc)
         const ensureMeta = (property: string, content: string) => {
           let el = document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement | null
@@ -346,7 +352,7 @@ export default function PublicTournamentPage({
                 <div className="mt-5 flex flex-col gap-2 text-sm text-slate-600">
                   <p className="inline-flex items-center gap-2 font-semibold text-[#0F172A]">
                     <CalendarDays className="h-4 w-4 text-[#E11D48]" />
-                    {formatTournamentDateRange(detail.start_date, detail.end_date)}
+                    {formatTournamentDateRange(detail.start_date, detail.end_date, dateLocaleForLanguage(language))}
                   </p>
                   <p className="inline-flex items-start gap-2">
                     <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#E11D48]" />
@@ -367,6 +373,7 @@ export default function PublicTournamentPage({
                       nonMember={detail.non_member_price}
                       fee={detail.registration_fee}
                       onRequest={copy.priceOnRequest}
+                      language={language}
                     />
                   </p>
                   <p className="mt-1 rounded-xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
@@ -417,7 +424,7 @@ export default function PublicTournamentPage({
                       <li className="text-sm text-slate-500">{copy.categoriesEmpty}</li>
                     )}
                     {detail.categories.map((cat) => {
-                      const price = formatPricePair(cat.member_price, cat.non_member_price, cat.registration_fee)
+                      const price = formatPricePair(cat.member_price, cat.non_member_price, cat.registration_fee, language)
                       const levels =
                         cat.min_level != null || cat.max_level != null
                           ? `${copy.levelRange} ${cat.min_level ?? '—'}–${cat.max_level ?? '—'}`

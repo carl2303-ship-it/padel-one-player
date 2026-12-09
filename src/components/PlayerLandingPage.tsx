@@ -20,6 +20,7 @@ import { useI18n } from '../lib/i18nContext'
 import { getPlayerLandingCopy } from '../lib/playerLandingI18n'
 import { clubsPath, organizersPath, PADEL1_STORE_URL } from '../lib/store'
 import {
+  dateLocaleForLanguage,
   fetchPlatformStats,
   fetchPublicUpcomingTournaments,
   formatPricePair,
@@ -371,7 +372,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
               <p className="col-span-full rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 text-sm text-slate-600">{c.tournamentsEmpty}</p>
             )}
             {tournaments?.map((tn) => {
-              const price = formatPricePair(tn.member_price, tn.non_member_price, tn.registration_fee)
+              const price = formatPricePair(tn.member_price, tn.non_member_price, tn.registration_fee, language)
               return (
                 <a
                   key={tn.id}
@@ -393,7 +394,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                   )}
                   <div className="flex flex-1 flex-col p-5">
                     <p className="text-xs font-bold uppercase tracking-wide text-[#E11D48]">
-                      {formatTournamentDateRange(tn.start_date, tn.end_date)}
+                      {formatTournamentDateRange(tn.start_date, tn.end_date, dateLocaleForLanguage(language))}
                     </p>
                     <h3 className="mt-1 text-lg font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
                       {tn.name}

@@ -551,7 +551,7 @@ const pt: ClubsLandingCopy = {
   navPlans: 'Planos',
   navFaq: 'FAQ',
   navDemo: 'Demo',
-  heroEyebrow: 'PADEL1 FOR CLUBS',
+  heroEyebrow: 'PADEL1 PARA CLUBES',
   heroTitle: 'Run your club. Grow your community.',
   heroLead:
     'Software de gestão de clube para aumentar ocupação, receitas e fidelização — reservas, torneios, academia e app de jogadores num só ecossistema.',
@@ -915,7 +915,7 @@ const es: ClubsLandingCopy = {
   navPlans: 'Planes',
   navFaq: 'FAQ',
   navDemo: 'Demo',
-  heroEyebrow: 'PADEL1 FOR CLUBS',
+  heroEyebrow: 'PADEL1 PARA CLUBES',
   heroTitle: 'Gestiona tu club. Haz crecer tu comunidad.',
   heroLead:
     'Software de gestión de club para subir ocupación, ingresos y fidelización — reservas, torneos, academia y app de jugadores en un solo ecosistema.',
@@ -1097,7 +1097,7 @@ const fr: ClubsLandingCopy = {
   navPlans: 'Offres',
   navFaq: 'FAQ',
   navDemo: 'Démo',
-  heroEyebrow: 'PADEL1 FOR CLUBS',
+  heroEyebrow: 'PADEL1 POUR LES CLUBS',
   heroTitle: 'Gérez votre club. Développez votre communauté.',
   heroLead:
     'Logiciel de gestion de club pour booster occupation, revenus et fidélisation — réservations, tournois, académie et app joueurs dans un seul écosystème.',

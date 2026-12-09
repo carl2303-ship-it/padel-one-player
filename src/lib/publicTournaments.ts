@@ -274,6 +274,25 @@ export async function fetchPublicTournamentDetail(tournamentId: string): Promise
   }
 }
 
+const DATE_LOCALES: Record<string, string> = {
+  pt: 'pt-PT',
+  en: 'en-GB',
+  es: 'es-ES',
+  fr: 'fr-FR',
+}
+
+const MEMBERS_LABEL: Record<string, string> = {
+  pt: 'sócios',
+  en: 'members',
+  es: 'socios',
+  fr: 'membres',
+}
+
+/** BCP 47 locale for tournament date formatting from app language. */
+export function dateLocaleForLanguage(lang?: string): string {
+  return DATE_LOCALES[lang || ''] || 'pt-PT'
+}
+
 export function formatTournamentDateRange(start: string, end: string, locale = 'pt-PT'): string {
   try {
     const s = new Date(`${start}T12:00:00`)
@@ -295,9 +314,15 @@ export function formatTournamentDateRange(start: string, end: string, locale = '
   }
 }
 
-export function formatPricePair(member: number | null, nonMember: number | null, fee: number | null): string | null {
+export function formatPricePair(
+  member: number | null,
+  nonMember: number | null,
+  fee: number | null,
+  lang = 'pt',
+): string | null {
+  const members = MEMBERS_LABEL[lang] || MEMBERS_LABEL.pt
   if (member != null && member > 0 && nonMember != null && nonMember > 0 && member !== nonMember) {
-    return `${member.toFixed(member % 1 ? 2 : 0)}€ sócios · ${nonMember.toFixed(nonMember % 1 ? 2 : 0)}€`
+    return `${member.toFixed(member % 1 ? 2 : 0)}€ ${members} · ${nonMember.toFixed(nonMember % 1 ? 2 : 0)}€`
   }
   const price = (nonMember != null && nonMember > 0 ? nonMember : null)
     ?? (member != null && member > 0 ? member : null)
