@@ -3,13 +3,15 @@ import {
   ArrowLeft,
   CalendarDays,
   ChevronRight,
+  Globe,
   MapPin,
   Tag,
   Trophy,
   Users,
 } from 'lucide-react'
 import { useI18n } from '../lib/i18nContext'
-import { organizersPath, PADEL1_STORE_URL } from '../lib/store'
+import { getPublicTournamentsCopy } from '../lib/publicTournamentsI18n'
+import { clubsPath, organizersPath, PADEL1_STORE_URL } from '../lib/store'
 import {
   fetchPublicTournamentDetail,
   fetchPublicUpcomingTournaments,
@@ -19,6 +21,7 @@ import {
   type PublicTournamentDetail,
   type PublicTournamentSummary,
 } from '../lib/publicTournaments'
+import type { Language } from '../lib/translations'
 
 const CONTACT_EMAIL = 'info@padel1.app'
 
@@ -30,17 +33,25 @@ function PriceBadge({
   member,
   nonMember,
   fee,
+  onRequest,
 }: {
   member: number | null
   nonMember: number | null
   fee: number | null
+  onRequest: string
 }) {
   const label = formatPricePair(member, nonMember, fee)
-  if (!label) return <span className="text-sm font-semibold text-slate-500">Preço sob consulta</span>
+  if (!label) return <span className="text-sm font-semibold text-slate-500">{onRequest}</span>
   return <span className="text-sm font-bold text-[#E11D48]">{label}</span>
 }
 
-function TournamentCard({ t }: { t: PublicTournamentSummary }) {
+function TournamentCard({
+  t,
+  copy,
+}: {
+  t: PublicTournamentSummary
+  copy: ReturnType<typeof getPublicTournamentsCopy>
+}) {
   return (
     <a
       href={tournamentPath(t.id)}
@@ -69,7 +80,7 @@ function TournamentCard({ t }: { t: PublicTournamentSummary }) {
         <p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600">
           <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#E11D48]" />
           <span>
-            {[t.club_name, t.club_city].filter(Boolean).join(' · ') || t.venue_address || 'Local a confirmar'}
+            {[t.club_name, t.club_city].filter(Boolean).join(' · ') || t.venue_address || copy.venueTbd}
           </span>
         </p>
         {t.categories_preview.length > 0 && (
@@ -78,15 +89,18 @@ function TournamentCard({ t }: { t: PublicTournamentSummary }) {
           </p>
         )}
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4 mt-4">
-          <PriceBadge member={t.member_price} nonMember={t.non_member_price} fee={t.registration_fee} />
+          <PriceBadge
+            member={t.member_price}
+            nonMember={t.non_member_price}
+            fee={t.registration_fee}
+            onRequest={copy.priceOnRequest}
+          />
           <span className="inline-flex items-center gap-1 text-sm font-bold text-[#E11D48]">
-            Ver
+            {copy.see}
             <ChevronRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </span>
         </div>
-        <p className="mt-2 text-[11px] leading-snug text-slate-400">
-          Lista de inscritos só com conta na app
-        </p>
+        <p className="mt-2 text-[11px] leading-snug text-slate-400">{copy.enrolledListHint}</p>
       </div>
     </a>
   )
@@ -101,7 +115,8 @@ function PublicChrome({
   onLogin?: () => void
   onRegister?: () => void
 }) {
-  const { t, language } = useI18n()
+  const { t, language, setLanguage, languageFlags } = useI18n()
+  const copy = getPublicTournamentsCopy(language)
   const l = t.landing as Record<string, string>
   return (
     <div
@@ -116,21 +131,42 @@ function PublicChrome({
           <a href="/" className="flex min-w-0 items-center gap-2">
             <img src="/logo.png" alt="Padel1" className="h-9 w-auto max-w-[11rem] sm:h-10 sm:max-w-[13rem]" />
           </a>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
+          <nav className="hidden items-center gap-1 md:flex" aria-label={copy.navAria}>
             <a href="/torneios" className="px-3 py-2 text-sm font-semibold text-[#E11D48]">
-              Torneios
+              {copy.navTournaments}
             </a>
-            <a href="/clubs" className="px-3 py-2 text-sm font-semibold text-slate-600 hover:text-[#E11D48]">
-              Clubes
+            <a href={clubsPath(language)} className="px-3 py-2 text-sm font-semibold text-slate-600 hover:text-[#E11D48]">
+              {copy.navClubs}
             </a>
             <a href={organizersPath(language)} className="px-3 py-2 text-sm font-semibold text-slate-600 hover:text-[#E11D48]">
-              Organizadores
+              {copy.navOrganizers}
             </a>
-            <a href={PADEL1_STORE_URL} target="_blank" rel="noopener noreferrer" className="px-3 py-2 text-sm font-semibold text-slate-600 hover:text-[#E11D48]">
-              Loja
+            <a
+              href={PADEL1_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-3 py-2 text-sm font-semibold text-slate-600 hover:text-[#E11D48]"
+            >
+              {copy.navStore}
             </a>
           </nav>
           <div className="flex items-center gap-2">
+            <div className="flex items-center gap-0.5 rounded-full border border-slate-200 bg-[#F8FAFC] p-0.5">
+              {(['pt', 'en', 'es', 'fr'] as Language[]).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setLanguage(lang)}
+                  className={`rounded-full px-2 py-1 text-[11px] font-bold uppercase transition ${
+                    language === lang ? 'bg-[#E11D48] text-white' : 'text-slate-500 hover:text-[#0F172A]'
+                  }`}
+                  aria-label={lang.toUpperCase()}
+                  title={languageFlags[lang]}
+                >
+                  {lang}
+                </button>
+              ))}
+            </div>
             <button type="button" onClick={onLogin} className="px-2 py-2 text-sm font-semibold text-slate-700 hover:text-[#E11D48]">
               {l.footerLogin}
             </button>
@@ -151,6 +187,10 @@ function PublicChrome({
             {CONTACT_EMAIL}
           </a>
           {' · '}© {new Date().getFullYear()} Padel1
+          {' · '}
+          <span className="inline-flex items-center gap-1">
+            <Globe className="h-3 w-3" /> {languageFlags[language]} {language.toUpperCase()}
+          </span>
         </p>
       </footer>
     </div>
@@ -164,17 +204,17 @@ export function PublicTournamentsListPage({
   onLogin: () => void
   onRegister: () => void
 }) {
+  const { language } = useI18n()
+  const copy = getPublicTournamentsCopy(language)
   const [items, setItems] = useState<PublicTournamentSummary[] | null>(null)
 
   useEffect(() => {
-    document.title = 'Torneios públicos — Padel1'
+    document.title = copy.metaTitleList
     const meta = document.querySelector('meta[name="description"]')
-    if (meta) {
-      meta.setAttribute(
-        'content',
-        'Próximos torneios de padel em Padel1: datas, localização, categorias, preços e vagas. Consulta sem login — registo só para te inscreveres.',
-      )
-    }
+    if (meta) meta.setAttribute('content', copy.metaDescriptionList)
+  }, [copy.metaDescriptionList, copy.metaTitleList])
+
+  useEffect(() => {
     let cancelled = false
     fetchPublicUpcomingTournaments(30).then((rows) => {
       if (!cancelled) setItems(rows)
@@ -188,16 +228,13 @@ export function PublicTournamentsListPage({
     <PublicChrome onLogin={onLogin} onRegister={onRegister}>
       <main className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
         <a href="/" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-[#E11D48]">
-          <ArrowLeft className="h-4 w-4" /> Voltar
+          <ArrowLeft className="h-4 w-4" /> {copy.backHome}
         </a>
-        <SectionEyebrow>Torneios públicos</SectionEyebrow>
+        <SectionEyebrow>{copy.listEyebrow}</SectionEyebrow>
         <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl" style={{ fontFamily: 'var(--font-display)' }}>
-          Próximos torneios
+          {copy.listTitle}
         </h1>
-        <p className="mt-3 max-w-2xl text-base text-slate-600">
-          Vê datas, local, categorias, preços e vagas sem conta. Só precisas de registar-te para te inscreveres.
-          A lista nominal de inscritos só está disponível com conta na app.
-        </p>
+        <p className="mt-3 max-w-2xl text-base text-slate-600">{copy.listLead}</p>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items === null &&
@@ -206,11 +243,11 @@ export function PublicTournamentsListPage({
             ))}
           {items && items.length === 0 && (
             <p className="col-span-full rounded-2xl border border-slate-200 bg-[#F8FAFC] p-6 text-sm text-slate-600">
-              Neste momento não há torneios públicos abertos. Volta em breve.
+              {copy.listEmpty}
             </p>
           )}
           {items?.map((t) => (
-            <TournamentCard key={t.id} t={t} />
+            <TournamentCard key={t.id} t={t} copy={copy} />
           ))}
         </div>
       </main>
@@ -227,6 +264,8 @@ export default function PublicTournamentPage({
   onLogin: () => void
   onRegister: () => void
 }) {
+  const { language } = useI18n()
+  const copy = getPublicTournamentsCopy(language)
   const [detail, setDetail] = useState<PublicTournamentDetail | null | undefined>(undefined)
 
   useEffect(() => {
@@ -236,14 +275,13 @@ export default function PublicTournamentPage({
       if (cancelled) return
       setDetail(d)
       if (d) {
-        document.title = `${d.name} — Torneio Padel1`
+        document.title = `${d.name} — Padel1`
         const meta = document.querySelector('meta[name="description"]')
         const loc = [d.club_name, d.club_city].filter(Boolean).join(', ')
         const desc =
           d.description_plain?.slice(0, 155) ||
-          `${d.name} · ${formatTournamentDateRange(d.start_date, d.end_date)}${loc ? ` · ${loc}` : ''}. Consulta categorias, preços e vagas sem login.`
+          `${d.name} · ${formatTournamentDateRange(d.start_date, d.end_date)}${loc ? ` · ${loc}` : ''}`
         if (meta) meta.setAttribute('content', desc)
-        // Open Graph-ish tags for share previews when crawlers execute JS
         const ensureMeta = (property: string, content: string) => {
           let el = document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement | null
           if (!el) {
@@ -259,19 +297,19 @@ export default function PublicTournamentPage({
         if (d.image_url) ensureMeta('og:image', d.image_url)
         ensureMeta('og:type', 'website')
       } else {
-        document.title = 'Torneio não encontrado — Padel1'
+        document.title = copy.metaTitleNotFound
       }
     })
     return () => {
       cancelled = true
     }
-  }, [tournamentId])
+  }, [tournamentId, copy.metaTitleNotFound])
 
   return (
     <PublicChrome onLogin={onLogin} onRegister={onRegister}>
       <main className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
         <a href="/torneios" className="inline-flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-[#E11D48]">
-          <ArrowLeft className="h-4 w-4" /> Todos os torneios
+          <ArrowLeft className="h-4 w-4" /> {copy.detailBack}
         </a>
 
         {detail === undefined && (
@@ -284,13 +322,14 @@ export default function PublicTournamentPage({
         {detail === null && (
           <div className="mt-8 rounded-3xl border border-slate-200 bg-[#F8FAFC] p-8">
             <h1 className="text-2xl font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
-              Torneio indisponível
+              {copy.detailUnavailableTitle}
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Este torneio não é público ou já não está aberto a inscrição. Explora os próximos eventos.
-            </p>
-            <a href="/torneios" className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white hover:bg-[#DC2626]">
-              Ver torneios públicos
+            <p className="mt-2 text-sm text-slate-600">{copy.detailUnavailableBody}</p>
+            <a
+              href="/torneios"
+              className="mt-6 inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white hover:bg-[#DC2626]"
+            >
+              {copy.detailUnavailableCta}
               <ChevronRight className="h-4 w-4" />
             </a>
           </div>
@@ -300,7 +339,7 @@ export default function PublicTournamentPage({
           <article className="mt-6">
             <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
               <div>
-                <SectionEyebrow>Torneio público</SectionEyebrow>
+                <SectionEyebrow>{copy.detailEyebrow}</SectionEyebrow>
                 <h1 className="mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl" style={{ fontFamily: 'var(--font-display)' }}>
                   {detail.name}
                 </h1>
@@ -313,13 +352,13 @@ export default function PublicTournamentPage({
                     <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#E11D48]" />
                     <span>
                       {[detail.club_name, detail.club_city, detail.venue_address].filter(Boolean).join(' · ') ||
-                        'Local a confirmar'}
+                        copy.venueTbd}
                     </span>
                   </p>
                   <p className="inline-flex items-center gap-2">
                     <Users className="h-4 w-4 text-[#E11D48]" />
-                    {detail.enrolled_count} inscritos
-                    {detail.is_full ? ' · Lotado' : ''}
+                    {detail.enrolled_count} {copy.enrolledCount}
+                    {detail.is_full ? ` · ${copy.fullBadge}` : ''}
                   </p>
                   <p className="inline-flex items-center gap-2">
                     <Tag className="h-4 w-4 text-[#E11D48]" />
@@ -327,10 +366,11 @@ export default function PublicTournamentPage({
                       member={detail.member_price}
                       nonMember={detail.non_member_price}
                       fee={detail.registration_fee}
+                      onRequest={copy.priceOnRequest}
                     />
                   </p>
                   <p className="mt-1 rounded-xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
-                    Para ver a lista de inscritos precisas de conta na app.
+                    {copy.enrolledListNeedAccount}
                   </p>
                 </div>
 
@@ -348,18 +388,18 @@ export default function PublicTournamentPage({
 
                 <section className="mt-10">
                   <h2 className="text-2xl font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
-                    Regulamento & info
+                    {copy.rulesTitle}
                   </h2>
                   {detail.description_plain ? (
                     <div className="prose prose-slate mt-4 max-w-none whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
                       {detail.description_plain}
                     </div>
                   ) : (
-                    <p className="mt-3 text-sm text-slate-500">Sem regulamento publicado ainda.</p>
+                    <p className="mt-3 text-sm text-slate-500">{copy.rulesEmpty}</p>
                   )}
                   {detail.poster_includes && (
                     <p className="mt-4 rounded-2xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-slate-700">
-                      <span className="font-bold text-[#E11D48]">Inclui: </span>
+                      <span className="font-bold text-[#E11D48]">{copy.includesLabel} </span>
                       {detail.poster_includes}
                     </p>
                   )}
@@ -369,31 +409,29 @@ export default function PublicTournamentPage({
               <aside className="space-y-5">
                 <div className="rounded-3xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-sm">
                   <h2 className="text-lg font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
-                    Categorias & vagas
+                    {copy.categoriesTitle}
                   </h2>
-                  <p className="mt-2 text-xs leading-relaxed text-slate-500">
-                    Contagens públicas. A lista com nomes dos inscritos só aparece na app com conta.
-                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-500">{copy.categoriesLead}</p>
                   <ul className="mt-4 space-y-3">
                     {detail.categories.length === 0 && (
-                      <li className="text-sm text-slate-500">Categorias a anunciar.</li>
+                      <li className="text-sm text-slate-500">{copy.categoriesEmpty}</li>
                     )}
                     {detail.categories.map((cat) => {
                       const price = formatPricePair(cat.member_price, cat.non_member_price, cat.registration_fee)
                       const levels =
                         cat.min_level != null || cat.max_level != null
-                          ? `Nível ${cat.min_level ?? '—'}–${cat.max_level ?? '—'}`
+                          ? `${copy.levelRange} ${cat.min_level ?? '—'}–${cat.max_level ?? '—'}`
                           : null
                       return (
                         <li key={cat.id} className="rounded-2xl border border-slate-200 bg-white p-4">
                           <p className="font-bold text-[#0F172A]">{cat.name}</p>
                           <p className="mt-1 text-xs font-semibold text-slate-500">
-                            {[levels, price].filter(Boolean).join(' · ') || 'Preço do torneio'}
+                            {[levels, price].filter(Boolean).join(' · ') || copy.tournamentPrice}
                           </p>
                           <p className="mt-2 text-sm text-slate-600">
                             {cat.enrolled}
-                            {cat.max_teams != null ? ` / ${cat.max_teams}` : ''} inscritos
-                            {cat.max_teams != null && cat.enrolled >= cat.max_teams ? ' · Cheio' : ''}
+                            {cat.max_teams != null ? ` / ${cat.max_teams}` : ''} {copy.enrolledCount}
+                            {cat.max_teams != null && cat.enrolled >= cat.max_teams ? ` · ${copy.categoryFull}` : ''}
                           </p>
                         </li>
                       )
@@ -402,20 +440,18 @@ export default function PublicTournamentPage({
                 </div>
 
                 <div className="rounded-3xl border border-rose-200 bg-gradient-to-br from-[#E11D48] to-[#DC2626] p-6 text-white shadow-lg shadow-rose-200/50">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-rose-100">Inscrição</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-rose-100">{copy.registerEyebrow}</p>
                   <h3 className="mt-2 text-2xl font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
-                    {detail.is_full ? 'Torneio lotado' : 'Queres jogar?'}
+                    {detail.is_full ? copy.registerFullTitle : copy.registerOpenTitle}
                   </h3>
-                  <p className="mt-2 text-sm text-rose-50/95">
-                    Consulta é livre. Para te inscreveres, cria conta grátis (ou entra) e completa o registo.
-                  </p>
+                  <p className="mt-2 text-sm text-rose-50/95">{copy.registerLead}</p>
                   {!detail.is_full && (
                     <div className="mt-5 flex flex-col gap-2">
                       <a
                         href={detail.registration_url}
                         className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-bold text-[#E11D48] transition hover:-translate-y-0.5"
                       >
-                        Inscrever-me
+                        {copy.registerCta}
                         <ChevronRight className="h-4 w-4" />
                       </a>
                       <button
@@ -423,7 +459,7 @@ export default function PublicTournamentPage({
                         onClick={onRegister}
                         className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/40 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10"
                       >
-                        Criar conta grátis
+                        {copy.registerCreateAccount}
                       </button>
                     </div>
                   )}
