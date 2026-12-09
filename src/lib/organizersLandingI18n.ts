@@ -762,6 +762,9 @@ const es: OrganizersLandingCopy = {
   trustNoCommit: 'Sin permanencia',
   trustCancel: 'Cancela cuando quieras',
   trustFrom: 'Desde 9,90€/mes',
+  mockupCaption: 'PADEL ONE Tour · Desktop',
+  mockupAlt:
+    'Mockup de escritorio de PADEL ONE Tour — equipos, fases y live del torneo',
   howEyebrow: 'Cómo funciona',
   howTitle: 'Del plan al primer torneo',
   howLead: 'Tres pasos. Pago Stripe. Credenciales Tour por email.',
@@ -781,18 +784,196 @@ const es: OrganizersLandingCopy = {
   ],
   valueEyebrow: 'Por qué Padel1 Tour',
   valueTitle: 'Hecho para quien organiza en serio',
+  valueLead:
+    'Del enlace de inscripción al PDF final — el mismo ecosistema que los jugadores ya usan en padel1.app.',
+  values: [
+    {
+      title: 'Ciclo completo del torneo',
+      text: 'Crear, editar, inscribir, sortear grupos, partidos, live y finalizar — en una sola pantalla limpia.',
+    },
+    {
+      title: 'Formatos por plan',
+      text: 'De Americanos a Ligas, Super Teams y formatos personalizados — según el tier SaaS.',
+    },
+    {
+      title: 'Jugadores ya en la app',
+      text: 'Inscripciones, niveles y resultados fluyen a la app del jugador. Menos WhatsApp manual.',
+    },
+  ],
   shotsEyebrow: 'Tour en acción',
   shotsTitle: 'Pantallas del día del evento',
+  shotsLead: 'Gestión en escritorio, resultados y live en la app de los jugadores.',
+  shots: [
+    {
+      src: '/landing/desktop/tour-desktop.jpg',
+      alt: 'PADEL ONE Tour — gestión de torneo en escritorio',
+      caption: 'Gestión de torneo · escritorio',
+    },
+    {
+      src: '/landing/app-shots/resultados-torneios.jpg',
+      alt: 'Resultados de torneos en la app del jugador',
+      caption: 'Resultados en la app jugador',
+    },
+    {
+      src: '/landing/app-shots/jogos.jpg',
+      alt: 'Partidos y live en Padel1',
+      caption: 'Partidos y live',
+    },
+  ],
+  modulesEyebrow: 'Módulos Tour',
+  modulesTitle: 'Todo lo que hace la app',
+  modulesLead:
+    'No es solo el pack Bronze→Platinum: estos son los módulos operativos que usas día a día para crear, gestionar y cerrar torneos.',
+  modules: [
+    {
+      title: 'Inscripciones online',
+      text: 'Enlace único compartible (redes, WhatsApp, email). Los jugadores se inscriben en el móvil; también puedes añadir jugadores manualmente en el backoffice Tour — incluso fuera de categoría, cuando lo decides tú.',
+    },
+    {
+      title: 'Pagos Stripe (inscripciones)',
+      text: 'Torneos de pago con checkout Stripe. El dinero de las inscripciones va a tu cuenta Stripe Connect — Padel1 no se queda con comisión sobre las fees de los jugadores.',
+    },
+    {
+      title: 'Scheduling automático',
+      text: 'Define pistas, horarios y duración de los partidos; Tour genera el orden de juego sin conflictos y ajusta ante walkovers o retrasos.',
+    },
+    {
+      title: 'Gestión de pistas',
+      text: 'Pistas indoor/outdoor, disponibilidad y ventanas horarias. Distribución automática de partidos entre las pistas activas.',
+    },
+    {
+      title: 'Categorías y niveles',
+      text: 'Categorías por torneo con reglas de elegibilidad. Los niveles vienen de la app jugador; en la inscripción manual controlas tú las excepciones.',
+    },
+    {
+      title: 'Resultados y clasificaciones',
+      text: 'Introducción rápida de resultados. Tablas, rankings y estadísticas se actualizan en tiempo real para staff y jugadores.',
+    },
+    {
+      title: 'Página live pública',
+      text: 'URL pública del torneo para jugadores y espectadores: partidos, resultados y standings en el navegador, sin instalar app.',
+    },
+    {
+      title: 'Formatos de competición',
+      text: 'Americanos, Grupos + Eliminatorias, Eliminatorias directas, Ligas, Super Teams, Escalera y formatos personalizados — según tu plan SaaS.',
+    },
+    {
+      title: 'Marca y URL de la organización',
+      text: 'Entrada con marca en tour.padel1.app/{slug}, colores/identidad de la organización y login dedicado para tu equipo.',
+    },
+    {
+      title: 'App jugador Padel1',
+      text: 'Inscripciones, niveles ELO, historial y notificaciones fluyen a padel1.app. Menos WhatsApp manual; el jugador ve el torneo donde ya juega.',
+    },
+    {
+      title: 'Cierre y PDFs',
+      text: 'Cierra el torneo con clasificaciones finales y materiales para compartir/archivo. Ciclo completo: crear → live → finalizar.',
+    },
+    {
+      title: 'Asistente AI (Silver+)',
+      text: 'Módulos AI Light (Silver/Gold) y AI Full (Platinum) para apoyo operativo en el backoffice — provisionados automáticamente con el plan.',
+    },
+  ],
   formatsEyebrow: 'Formatos',
   formatsTitle: 'Todos los formatos de torneo',
   formatsLead:
     'El plan desbloquea formatos. Bronze cubre Americanos; sube de tier para brackets, ligas y avanzados.',
+  formats: [
+    {
+      title: 'Americano Individual',
+      text: 'Pareja distinta en cada ronda. El formato más popular del pádel social y competitivo amateur.',
+      tier: 'Bronze',
+    },
+    {
+      title: 'Americano por Equipos',
+      text: 'Parejas fijas con scoring americano. Ideal cuando las parejas ya vienen formadas.',
+      tier: 'Bronze',
+    },
+    {
+      title: 'Grupos + Eliminatorias',
+      text: 'Fase de grupos seguida de brackets. Formato clásico con semifinales y final.',
+      tier: 'Silver',
+    },
+    {
+      title: 'Eliminatorias Directas',
+      text: 'Cuadro de eliminación directa (brackets). Pierdes y sales — máxima tensión el día del evento.',
+      tier: 'Gold',
+    },
+    {
+      title: 'Ligas',
+      text: 'Jornadas semanales/mensuales con clasificación continua a lo largo de la temporada.',
+      tier: 'Gold',
+    },
+    {
+      title: 'Super Teams',
+      text: 'Equipos de 4+ jugadores con rotación interna. Formato social de alto volumen.',
+      tier: 'Platinum',
+    },
+    {
+      title: 'Escalera',
+      text: 'Ranking dinámico: desafía a quien está encima y sube de posición. Competición continua.',
+      tier: 'Platinum',
+    },
+    {
+      title: 'Personalizados',
+      text: 'Reglas a medida para eventos únicos — flexibilidad total en Platinum.',
+      tier: 'Platinum',
+    },
+  ],
   plansEyebrow: 'Tour SaaS',
+  plansTitle: 'Platinum · Gold · Silver · Bronze',
   plansLead: 'Elige el plan y paga con Stripe. Precios sin IVA.',
   billingMonthly: 'Mensual',
   billingYearly: 'Anual',
+  billingSave: '−15%',
+  perMonth: '/mes',
   choosePlan: 'Comprar',
   popular: 'Más popular',
+  plans: [
+    {
+      id: 'platinum',
+      name: 'Platinum',
+      yearlyNote: '406,98€ facturado anualmente',
+      limit: 'Torneos ilimitados',
+      features: [
+        'Todo de Gold',
+        'Formato Super Teams',
+        'Torneos Escalera',
+        'Formatos Personalizados',
+        'Soporte prioritario',
+        'Onboarding personalizado',
+      ],
+    },
+    {
+      id: 'gold',
+      name: 'Gold',
+      yearlyNote: '304,98€ facturado anualmente',
+      limit: 'Hasta 15 torneos/mes',
+      popular: true,
+      features: ['Todo de Silver', 'Formato Eliminatorias Directas', 'Ligas'],
+    },
+    {
+      id: 'silver',
+      name: 'Silver',
+      yearlyNote: '202,98€ facturado anualmente',
+      limit: 'Hasta 10 torneos/mes',
+      features: ['Todo de Bronze', 'Formato Grupos + Eliminatorias'],
+    },
+    {
+      id: 'bronze',
+      name: 'Bronze',
+      yearlyNote: '100,98€ facturado anualmente',
+      limit: 'Hasta 4 torneos/mes',
+      features: [
+        'Americano Individual',
+        'Americano por Equipos',
+        'Inscripciones online',
+        'Pagos Stripe',
+        'Scheduling automático',
+        'Página live',
+      ],
+    },
+  ],
   plansNote:
     'Precios sin IVA. Pago seguro con Stripe. Tras el pago recibes las credenciales Tour por email.',
   navModules: 'Módulos',
@@ -866,6 +1047,9 @@ const es: OrganizersLandingCopy = {
   navLogin: 'Entrar',
   navHow: 'Cómo funciona',
   navPlans: 'Planes',
+  navFaq: 'FAQ',
+  footerLinks: 'Enlaces',
+  footerContact: 'Contacto',
   footerPlayers: 'Jugadores',
   footerHelp: 'Centro de ayuda',
   footerStore: 'Tienda',
@@ -891,6 +1075,9 @@ const fr: OrganizersLandingCopy = {
   trustNoCommit: 'Sans engagement',
   trustCancel: 'Résiliez quand vous voulez',
   trustFrom: 'Dès 9,90€/mois',
+  mockupCaption: 'PADEL ONE Tour · Desktop',
+  mockupAlt:
+    'Mockup desktop de PADEL ONE Tour — équipes, phases et live du tournoi',
   howEyebrow: 'Comment ça marche',
   howTitle: 'Du plan au premier tournoi',
   howLead: 'Trois étapes. Paiement Stripe. Identifiants Tour par email.',
@@ -910,17 +1097,196 @@ const fr: OrganizersLandingCopy = {
   ],
   valueEyebrow: 'Pourquoi Padel1 Tour',
   valueTitle: 'Conçu pour les organisateurs sérieux',
+  valueLead:
+    'Du lien d’inscription au PDF final — le même écosystème que les joueurs utilisent déjà sur padel1.app.',
+  values: [
+    {
+      title: 'Cycle complet du tournoi',
+      text: 'Créer, éditer, inscrire, tirer les groupes, matchs, live et clôturer — sur un seul écran clair.',
+    },
+    {
+      title: 'Formats par plan',
+      text: 'Des Americanos aux Ligues, Super Teams et formats personnalisés — selon le tier SaaS.',
+    },
+    {
+      title: 'Joueurs déjà dans l’app',
+      text: 'Inscriptions, niveaux et résultats affluent vers l’app joueur. Moins de WhatsApp manuel.',
+    },
+  ],
   shotsEyebrow: 'Tour en action',
   shotsTitle: 'Écrans du jour de l’événement',
+  shotsLead: 'Gestion sur desktop, résultats et live dans l’app joueur.',
+  shots: [
+    {
+      src: '/landing/desktop/tour-desktop.jpg',
+      alt: 'PADEL ONE Tour — gestion de tournoi sur desktop',
+      caption: 'Gestion de tournoi · desktop',
+    },
+    {
+      src: '/landing/app-shots/resultados-torneios.jpg',
+      alt: 'Résultats de tournois dans l’app joueur',
+      caption: 'Résultats dans l’app joueur',
+    },
+    {
+      src: '/landing/app-shots/jogos.jpg',
+      alt: 'Matchs et live dans Padel1',
+      caption: 'Matchs & live',
+    },
+  ],
+  modulesEyebrow: 'Modules Tour',
+  modulesTitle: 'Tout ce que fait l’app',
+  modulesLead:
+    'Pas seulement les packs Bronze→Platinum : ce sont les modules opérationnels que vous utilisez au quotidien pour créer, gérer et clôturer des tournois.',
+  modules: [
+    {
+      title: 'Inscriptions en ligne',
+      text: 'Lien unique partageable (réseaux, WhatsApp, email). Les joueurs s’inscrivent sur mobile ; vous pouvez aussi ajouter des joueurs manuellement dans le backoffice Tour — y compris hors catégorie, quand vous le décidez.',
+    },
+    {
+      title: 'Paiements Stripe (inscriptions)',
+      text: 'Tournois payants avec checkout Stripe. Les frais d’inscription vont sur votre compte Stripe Connect — Padel1 ne prend aucune commission sur les fees joueurs.',
+    },
+    {
+      title: 'Scheduling automatique',
+      text: 'Définissez terrains, créneaux et durée des matchs ; Tour génère l’ordre de jeu sans conflits et s’ajuste en cas de walkovers ou retards.',
+    },
+    {
+      title: 'Gestion des terrains',
+      text: 'Terrains indoor/outdoor, disponibilité et fenêtres horaires. Distribution automatique des matchs sur les terrains actifs.',
+    },
+    {
+      title: 'Catégories et niveaux',
+      text: 'Catégories par tournoi avec règles d’éligibilité. Les niveaux viennent de l’app joueur ; en inscription manuelle, vous contrôlez les exceptions.',
+    },
+    {
+      title: 'Résultats et classements',
+      text: 'Saisie rapide des résultats. Tableaux, rankings et stats se mettent à jour en temps réel pour le staff et les joueurs.',
+    },
+    {
+      title: 'Page live publique',
+      text: 'URL publique du tournoi pour joueurs et spectateurs : matchs, résultats et standings dans le navigateur, sans installer l’app.',
+    },
+    {
+      title: 'Formats de compétition',
+      text: 'Americanos, Groupes + Éliminatoires, Éliminatoires directes, Ligues, Super Teams, Échelle et formats personnalisés — selon votre plan SaaS.',
+    },
+    {
+      title: 'Marque et URL de l’organisation',
+      text: 'Entrée brandée sur tour.padel1.app/{slug}, couleurs/identité de l’organisation et login dédié pour votre équipe.',
+    },
+    {
+      title: 'App joueur Padel1',
+      text: 'Inscriptions, niveaux ELO, historique et notifications affluent vers padel1.app. Moins de WhatsApp manuel ; le joueur voit le tournoi là où il joue déjà.',
+    },
+    {
+      title: 'Clôture et PDF',
+      text: 'Clôturez le tournoi avec classements finaux et supports à partager/archiver. Cycle complet : créer → live → finaliser.',
+    },
+    {
+      title: 'Assistant AI (Silver+)',
+      text: 'Modules AI Light (Silver/Gold) et AI Full (Platinum) pour l’aide opérationnelle en backoffice — provisionnés automatiquement avec le plan.',
+    },
+  ],
   formatsEyebrow: 'Formats',
   formatsTitle: 'Tous les formats de tournoi',
   formatsLead:
     'Le plan débloque les formats. Bronze couvre les Americanos ; montez de tier pour brackets, ligues et avancés.',
+  formats: [
+    {
+      title: 'Americano Individuel',
+      text: 'Partenaire différent à chaque tour. Le format le plus populaire du padel social et amateur compétitif.',
+      tier: 'Bronze',
+    },
+    {
+      title: 'Americano par Équipes',
+      text: 'Paires fixes avec scoring americano. Idéal quand les paires arrivent déjà formées.',
+      tier: 'Bronze',
+    },
+    {
+      title: 'Groupes + Éliminatoires',
+      text: 'Phase de groupes puis brackets. Format classique avec demies et finale.',
+      tier: 'Silver',
+    },
+    {
+      title: 'Éliminatoires Directes',
+      text: 'Tableau à élimination directe (brackets). Perdu = éliminé — tension maximale le jour J.',
+      tier: 'Gold',
+    },
+    {
+      title: 'Ligues',
+      text: 'Journées hebdomadaires/mensuelles avec classement continu sur toute la saison.',
+      tier: 'Gold',
+    },
+    {
+      title: 'Super Teams',
+      text: 'Équipes de 4+ joueurs avec rotation interne. Format social à fort volume.',
+      tier: 'Platinum',
+    },
+    {
+      title: 'Échelle',
+      text: 'Classement dynamique : défiez celui qui est au-dessus et grimpez. Compétition continue.',
+      tier: 'Platinum',
+    },
+    {
+      title: 'Personnalisés',
+      text: 'Règles sur mesure pour des événements uniques — flexibilité totale en Platinum.',
+      tier: 'Platinum',
+    },
+  ],
+  plansEyebrow: 'Tour SaaS',
+  plansTitle: 'Platinum · Gold · Silver · Bronze',
   plansLead: 'Choisissez le plan et payez avec Stripe. Prix HT.',
   billingMonthly: 'Mensuel',
   billingYearly: 'Annuel',
+  billingSave: '−15%',
+  perMonth: '/mois',
   choosePlan: 'Acheter',
   popular: 'Le plus populaire',
+  plans: [
+    {
+      id: 'platinum',
+      name: 'Platinum',
+      yearlyNote: '406,98€ facturé annuellement',
+      limit: 'Tournois illimités',
+      features: [
+        'Tout de Gold',
+        'Format Super Teams',
+        'Tournois Échelle',
+        'Formats Personnalisés',
+        'Support prioritaire',
+        'Onboarding personnalisé',
+      ],
+    },
+    {
+      id: 'gold',
+      name: 'Gold',
+      yearlyNote: '304,98€ facturé annuellement',
+      limit: 'Jusqu’à 15 tournois/mois',
+      popular: true,
+      features: ['Tout de Silver', 'Format Éliminatoires Directes', 'Ligues'],
+    },
+    {
+      id: 'silver',
+      name: 'Silver',
+      yearlyNote: '202,98€ facturé annuellement',
+      limit: 'Jusqu’à 10 tournois/mois',
+      features: ['Tout de Bronze', 'Format Groupes + Éliminatoires'],
+    },
+    {
+      id: 'bronze',
+      name: 'Bronze',
+      yearlyNote: '100,98€ facturé annuellement',
+      limit: 'Jusqu’à 4 tournois/mois',
+      features: [
+        'Americano Individuel',
+        'Americano par Équipes',
+        'Inscriptions en ligne',
+        'Paiements Stripe',
+        'Scheduling automatique',
+        'Page live',
+      ],
+    },
+  ],
   plansNote:
     'Prix HT. Paiement Stripe sécurisé. Après paiement, identifiants Tour par email.',
   navModules: 'Modules',
@@ -994,6 +1360,9 @@ const fr: OrganizersLandingCopy = {
   navLogin: 'Connexion',
   navHow: 'Comment ça marche',
   navPlans: 'Plans',
+  navFaq: 'FAQ',
+  footerLinks: 'Liens',
+  footerContact: 'Contact',
   footerPlayers: 'Joueurs',
   footerHelp: "Centre d'aide",
   footerStore: 'Boutique',
