@@ -14,7 +14,7 @@ import {
   Users,
 } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { PADEL1_ORGANIZERS_URL, PADEL1_STORE_URL } from '../lib/store'
+import { organizersPath, PADEL1_STORE_URL } from '../lib/store'
 import { APP_SHOTS, DESKTOP_SHOTS, DesktopMockup, PhoneMockup } from './landing/PhoneMockup'
 
 const CONTACT_EMAIL = 'info@padel1.app'
@@ -272,9 +272,7 @@ export default function ClubLandingPage() {
               Planos
             </a>
             <a
-              href={PADEL1_ORGANIZERS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={organizersPath()}
               className="hidden px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48] sm:inline"
             >
               Organizadores
@@ -316,7 +314,7 @@ export default function ClubLandingPage() {
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
               Em 3 segundos: <strong className="font-semibold text-[#0F172A]">Light</strong> se manténs o software de reservas;
               {' '}<strong className="font-semibold text-[#0F172A]">Full / Manager</strong> para digitalizar tudo.
-              {' '}Organizadores independentes têm página própria na Store.
+              {' '}Organizadores independentes têm página própria em padel1.app.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a
@@ -643,9 +641,7 @@ export default function ClubLandingPage() {
                 </p>
               </div>
               <a
-                href={PADEL1_ORGANIZERS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={organizersPath()}
                 className="inline-flex items-center gap-1 text-sm font-bold text-[#E11D48]"
               >
                 Planos organizadores
@@ -750,9 +746,7 @@ export default function ClubLandingPage() {
                   </li>
                   <li>
                     <a
-                      href={PADEL1_ORGANIZERS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={organizersPath()}
                       className="inline-flex items-center gap-1 transition hover:text-[#E11D48]"
                     >
                       <ChevronRight className="h-3.5 w-3.5" /> Organizadores

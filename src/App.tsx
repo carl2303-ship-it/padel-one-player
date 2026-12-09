@@ -12,6 +12,9 @@ import { supabase,
 import { useI18n } from './lib/i18nContext'
 import PlayerLandingPage from './components/PlayerLandingPage'
 import ClubLandingPage from './components/ClubLandingPage'
+import OrganizersLandingPage from './components/OrganizersLandingPage'
+import { organizersPath, parseOrganizersPath } from './lib/store'
+import type { Language } from './lib/translations'
 
 // Ecrãs extraídos para ficheiros próprios e carregados sob demanda (code-splitting).
 // Cada um só é descarregado quando o utilizador realmente navega para lá.
@@ -200,8 +203,9 @@ function App() {
   const [showInfoModal, setShowInfoModal] = useState<'help' | 'howItWorks' | 'privacy' | null>(null)
   const [showRegister, setShowRegister] = useState(false)
   const [passwordRecovery, setPasswordRecovery] = useState(false)
-  const [publicPage, setPublicPage] = useState<'landing' | 'clubs' | 'login' | 'register' | 'forgot-password' | 'reset-password'>(() => {
+  const [publicPage, setPublicPage] = useState<'landing' | 'clubs' | 'organizers' | 'login' | 'register' | 'forgot-password' | 'reset-password'>(() => {
     const p = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
+    if (parseOrganizersPath(p)) return 'organizers'
     if (p === '/clubs') return 'clubs'
     if (p === '/login') return 'login'
     if (p === '/register') return 'register'
@@ -285,10 +289,29 @@ function App() {
     if (currentScreen === 'learn' && !canLearn) setCurrentScreen('home')
   }, [canBook, canFindGame, canLearn, currentScreen])
 
+  // /organizers ou /{pt|en|es|fr}/organizers — sincroniza locale da URL
+  useEffect(() => {
+    const parsed = parseOrganizersPath(window.location.pathname)
+    if (!parsed) return
+    if (!parsed.locale) {
+      const next = organizersPath(language)
+      window.history.replaceState({}, '', next)
+      return
+    }
+    if (parsed.locale !== language) {
+      setLanguage(parsed.locale as Language)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- só no mount / deep-link
+
   useEffect(() => {
     const onPopState = () => {
       const p = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
-      if (p === '/clubs') setPublicPage('clubs')
+      const org = parseOrganizersPath(p)
+      if (org) {
+        if (org.locale && org.locale !== language) setLanguage(org.locale as Language)
+        else if (!org.locale) window.history.replaceState({}, '', organizersPath(language))
+        setPublicPage('organizers')
+      } else if (p === '/clubs') setPublicPage('clubs')
       else if (p === '/login') setPublicPage('login')
       else if (p === '/forgot-password') setPublicPage('forgot-password')
       else if (p === '/reset-password') setPublicPage('reset-password')
@@ -297,7 +320,7 @@ function App() {
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
-  }, [])
+  }, [language, setLanguage])
 
   useEffect(() => {
     checkAuth()
@@ -665,9 +688,12 @@ function App() {
     }
   }, [dashboardData, edgeEnrichedData])
 
-  // /clubs é sempre público (B2B) — fora do auth guard, mesmo com sessão activa
+  // /clubs e /{locale}/organizers são sempre públicos (B2B) — fora do auth guard
   if (publicPage === 'clubs') {
     return <ClubLandingPage />
+  }
+  if (publicPage === 'organizers') {
+    return <OrganizersLandingPage />
   }
 
   if (isLoading && !passwordRecovery) {

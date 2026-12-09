@@ -16,7 +16,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useI18n } from '../lib/i18nContext'
-import { PADEL1_ORGANIZERS_URL, PADEL1_STORE_URL } from '../lib/store'
+import { organizersPath, PADEL1_STORE_URL } from '../lib/store'
 import { APP_SHOTS, PhoneMockup } from './landing/PhoneMockup'
 
 const PLAYER_APP_HREF = '/login'
@@ -255,9 +255,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
               Clubes
             </a>
             <a
-              href={PADEL1_ORGANIZERS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={organizersPath(language)}
               className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]"
             >
               Organizadores
@@ -342,9 +340,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 Clubes
               </a>
               <a
-                href={PADEL1_ORGANIZERS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={organizersPath(language)}
                 className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-rose-50"
               >
                 Organizadores
@@ -418,9 +414,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 ·
               </span>
               <a
-                href={PADEL1_ORGANIZERS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={organizersPath(language)}
                 className="inline-flex items-center gap-1.5 transition hover:text-[#E11D48]"
               >
                 <Trophy className="h-4 w-4" />
@@ -528,9 +522,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
           {audience === 'organizers' && (
             <div className="mt-8">
               <a
-                href={PADEL1_ORGANIZERS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={organizersPath(language)}
                 className="inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
               >
                 Planos para organizadores
@@ -669,18 +661,16 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <SectionEyebrow>Organizadores</SectionEyebrow>
               <h3 className="mt-3 text-2xl font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
-                Tour + Manager Lite
+                Tour SaaS · Platinum–Bronze
               </h3>
               <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                Packs e planos para organizadores independentes — na Store Padel1.
+                Planos Tour SaaS para organizadores independentes — em padel1.app.
               </p>
               <a
-                href={PADEL1_ORGANIZERS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={organizersPath(language)}
                 className="mt-6 inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-[#F8FAFC] px-5 py-3 text-sm font-bold text-[#0F172A] transition hover:-translate-y-0.5 hover:border-rose-200 hover:text-[#E11D48]"
               >
-                store.padel1.app/organizers
+                {organizersPath(language)}
                 <ChevronRight className="h-4 w-4" />
               </a>
             </div>
@@ -771,9 +761,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                   </li>
                   <li>
                     <a
-                      href={PADEL1_ORGANIZERS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href={organizersPath(language)}
                       className="inline-flex items-center gap-1 transition hover:text-[#E11D48]"
                     >
                       <ChevronRight className="h-3.5 w-3.5" /> Organizadores
