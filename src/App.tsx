@@ -1485,7 +1485,7 @@ function LoginScreen({ phone, setPhone, password, setPassword, showPassword, set
           <img 
             src="/logo.png" 
             alt="Padel1" 
-            className="h-20 w-auto max-w-[16rem] rounded-2xl shadow-xl"
+            className="h-16 w-auto max-w-[18rem] sm:h-20"
           />
         </div>
 
@@ -2339,9 +2339,9 @@ function HomeScreen({
       >
         <div className="flex items-center gap-3 p-4">
           <img
-            src="/icon.png"
+            src="/logo-dark.jpg"
             alt="Padel1 Store"
-            className="w-12 h-12 rounded-xl flex-shrink-0 shadow-sm ring-1 ring-white/10"
+            className="h-10 w-auto max-w-[7.5rem] flex-shrink-0 rounded-md"
           />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-cyan-300">{t.menu.proStore}</p>

@@ -1,13 +1,11 @@
 // Service Worker for PADEL ONE PWA
-const CACHE_NAME = 'padel1-v7-logo-official';
+const CACHE_NAME = 'padel1-v8-logo-light-dark';
 const urlsToCache = [
   '/',
   '/index.html',
   '/icon.png',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon.png',
   '/logo.png',
+  '/logo-dark.jpg',
   '/manifest.json'
 ];
 

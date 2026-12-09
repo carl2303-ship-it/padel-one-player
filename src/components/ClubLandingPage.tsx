@@ -262,7 +262,7 @@ export default function ClubLandingPage() {
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-lg">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <a href="/clubs" className="flex min-w-0 items-center gap-2">
-            <img src="/logo.png" alt="Padel1" className="h-10 w-auto max-w-[11rem] sm:h-11 sm:max-w-[12.5rem] rounded-md" />
+            <img src="/logo.png" alt="Padel1" className="h-9 w-auto max-w-[11rem] sm:h-10 sm:max-w-[13rem]" />
             <span className="hidden rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#E11D48] sm:inline">
               Clubes
             </span>
@@ -728,7 +728,7 @@ export default function ClubLandingPage() {
           <div className="mb-10 flex flex-col items-start justify-between gap-8 md:flex-row">
             <div>
               <div className="mb-3 flex items-center gap-2">
-                <img src="/logo.png" alt="Padel1" className="h-8 w-auto max-w-[9rem]" />
+                <img src="/logo.png" alt="Padel1" className="h-8 w-auto max-w-[10rem]" />
               </div>
               <p className="max-w-xs text-sm leading-relaxed">
                 Ecossistema B2B para clubes e resorts — Light ou Full / Manager + Smart Courts.

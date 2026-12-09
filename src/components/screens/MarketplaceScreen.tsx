@@ -79,9 +79,9 @@ export default function MarketplaceScreen({
       >
         <div className="flex items-center gap-3 p-3">
           <img
-            src="/icon.png"
+            src="/logo-dark.jpg"
             alt="Padel1 Store"
-            className="w-10 h-10 rounded-lg flex-shrink-0 ring-1 ring-white/10"
+            className="h-9 w-auto max-w-[6.5rem] flex-shrink-0 rounded-md"
           />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-cyan-300 text-sm">{t.menu.proStore}</p>
