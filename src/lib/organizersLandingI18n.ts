@@ -41,8 +41,13 @@ export type OrganizersLandingCopy = {
   shotsTitle: string
   shotsLead: string
   shots: { src: string; alt: string; caption: string }[]
+  modulesEyebrow: string
+  modulesTitle: string
+  modulesLead: string
+  modules: { title: string; text: string }[]
   formatsEyebrow: string
   formatsTitle: string
+  formatsLead: string
   formats: { title: string; text: string; tier: string }[]
   plansEyebrow: string
   plansTitle: string
@@ -87,6 +92,7 @@ export type OrganizersLandingCopy = {
   navOrganizers: string
   navLogin: string
   navHow: string
+  navModules: string
   navPlans: string
   navFaq: string
   footerLinks: string
@@ -175,37 +181,103 @@ const pt: OrganizersLandingCopy = {
   shotsTitle: 'Ecrãs que usas no dia do evento',
   shotsLead: 'Gestão no desktop, resultados e live na app dos jogadores.',
   shots: [...SHOTS_PT],
+  modulesEyebrow: 'Módulos Tour',
+  modulesTitle: 'Tudo o que a app faz',
+  modulesLead:
+    'Não é só o pack Bronze→Platinum: estes são os módulos operacionais que usas no dia-a-dia para criar, gerir e fechar torneios.',
+  modules: [
+    {
+      title: 'Inscrições online',
+      text: 'Link único partilhável (redes, WhatsApp, email). Jogadores inscrevem-se no telemóvel; podes também adicionar jogadores manualmente no backoffice Tour — inclusive fora da categoria, quando fores tu a decidir.',
+    },
+    {
+      title: 'Pagamentos Stripe (inscrições)',
+      text: 'Torneios pagos com checkout Stripe. O dinheiro das inscrições vai para a tua conta Stripe Connect — a Padel1 não fica com comissão sobre as fees dos jogadores.',
+    },
+    {
+      title: 'Scheduling automático',
+      text: 'Define campos, horários e duração dos jogos; o Tour gera a ordem de jogos sem conflitos e ajusta quando há walkovers ou atrasos.',
+    },
+    {
+      title: 'Gestão de campos',
+      text: 'Campos indoor/outdoor, disponibilidade e janelas horárias. Distribuição automática dos jogos pelos campos activos.',
+    },
+    {
+      title: 'Categorias e níveis',
+      text: 'Categorias por torneio com regras de elegibilidade. Os níveis vêm da app jogador (player_accounts); na inscrição manual controlas tu as excepções.',
+    },
+    {
+      title: 'Resultados e classificações',
+      text: 'Introdução rápida de resultados. Tabelas, rankings e estatísticas actualizam em tempo real para staff e jogadores.',
+    },
+    {
+      title: 'Página live pública',
+      text: 'URL pública do torneio para jogadores e espectadores: jogos, resultados e standings no browser, sem instalar app.',
+    },
+    {
+      title: 'Formatos de competição',
+      text: 'Americanos, Grupos + Eliminatórias, Eliminatórias directas, Ligas, Super Teams, Escada e formatos personalizados — conforme o teu plano SaaS.',
+    },
+    {
+      title: 'Marca e URL da organização',
+      text: 'Entrada com marca em tour.padel1.app/{slug}, cores/identidade da organização e login dedicado para a tua equipa.',
+    },
+    {
+      title: 'App jogador Padel1',
+      text: 'Inscrições, níveis ELO, histórico e notificações fluem para padel1.app. Menos WhatsApp manual; o jogador vê o torneio onde já joga.',
+    },
+    {
+      title: 'Finalização e PDFs',
+      text: 'Fecha o torneio com classificações finais e materiais para partilha/arquivo. Ciclo completo: criar → live → finalizar.',
+    },
+    {
+      title: 'Assistente AI (Silver+)',
+      text: 'Módulos AI Light (Silver/Gold) e AI Full (Platinum) para apoio operacional no backoffice — provisionados automaticamente com o plano.',
+    },
+  ],
   formatsEyebrow: 'Formatos',
   formatsTitle: 'Todos os formatos de torneio',
+  formatsLead:
+    'O plano desbloqueia formatos. Bronze cobre Americanos; sobe de tier para brackets, ligas e formatos avançados.',
   formats: [
     {
       title: 'Americano Individual',
-      text: 'Parceiro diferente a cada ronda. O formato mais popular do padel.',
+      text: 'Parceiro diferente a cada ronda. O formato mais popular do padel social e competitivo amador.',
       tier: 'Bronze',
     },
     {
       title: 'Americano por Equipas',
-      text: 'Duplas fixas no formato americano.',
+      text: 'Duplas fixas no scoring americano. Ideal quando os pares já vêm formados.',
       tier: 'Bronze',
     },
     {
       title: 'Grupos + Eliminatórias',
-      text: 'Fase de grupos seguida de brackets.',
+      text: 'Fase de grupos seguida de brackets. Formato clássico com meias e final.',
       tier: 'Silver',
     },
     {
-      title: 'Eliminatórias Diretas',
-      text: 'Quadro de eliminação directa.',
+      title: 'Eliminatórias Directas',
+      text: 'Quadro de eliminação directa (brackets). Perdes e sais — máxima tensão no dia.',
       tier: 'Gold',
     },
     {
       title: 'Ligas',
-      text: 'Jornadas e classificação contínua.',
+      text: 'Jornadas semanais/mensais com classificação contínua ao longo da temporada.',
       tier: 'Gold',
     },
     {
-      title: 'Super Teams · Escada · Personalizados',
-      text: 'Equipas alargadas, ranking dinâmico e regras à medida.',
+      title: 'Super Teams',
+      text: 'Equipas de 4+ jogadores com rotação interna. Formato social de alto volume.',
+      tier: 'Platinum',
+    },
+    {
+      title: 'Escada',
+      text: 'Ranking dinâmico: desafia quem está acima e sobe de posição. Competição contínua.',
+      tier: 'Platinum',
+    },
+    {
+      title: 'Personalizados',
+      text: 'Regras à medida para eventos únicos — flexibilidade total no Platinum.',
       tier: 'Platinum',
     },
   ],
@@ -270,28 +342,44 @@ const pt: OrganizersLandingCopy = {
   faqTitle: 'Perguntas frequentes',
   faq: [
     {
-      q: 'Preciso de ter um clube?',
-      a: 'Não. Tour é para organizadores independentes — clubes parceiros, pavilhões ou outdoor.',
+      q: 'Quais são os pré-requisitos para começar?',
+      a: 'Precisas de: (1) um email válido para a conta Tour e credenciais; (2) nome da organização e slug único (tour.padel1.app/{slug}); (3) cartão para a subscrição SaaS via Stripe nesta página. Não precisas de clube físico nem de conta na app jogador para comprar. Para cobrar inscrições aos jogadores, ligas depois a tua própria conta Stripe no Tour. Browser moderno (desktop recomendado no dia do evento).',
     },
     {
-      q: 'Como compro o plano?',
-      a: 'Nesta página: escolhe o tier, preenche organização + email e avanças para o Stripe. Sem contacto obrigatório.',
+      q: 'Como funciona o pagamento Stripe da subscrição?',
+      a: 'Nesta landing escolhes Bronze/Silver/Gold/Platinum (mensal ou anual −15%), preenches organização + slug + email e avancas para o Checkout Stripe da conta SportsEvents/Padel1. É uma subscrição recorrente. Após pagamento bem-sucedido, o webhook provisiona a licença (organizer + módulos) e envia as credenciais por email. Não é obrigatório contactar WhatsApp para comprar.',
     },
     {
-      q: 'Os jogadores precisam da app?',
-      a: 'Não é obrigatório. Inscrição e live funcionam no browser; a app Padel1 dá níveis, histórico e notificações.',
+      q: 'Como é a activação após pagar?',
+      a: 'Automática via Edge stripe-checkout + provisionTourOrganizer: cria/actualiza o organizador no Tour, aplica organizer_tier e client_modules (tournaments; AI Light a partir de Silver; AI Full no Platinum), e reflecte a licença em boost.organizations. Recebes email com login para tour.padel1.app (e entrada com marca no teu slug). Se o email não chegar em minutos, contacta info@padel1.app ou WhatsApp +351 969 365 059 com o email usado no checkout.',
     },
     {
-      q: 'Posso mudar de plano?',
-      a: 'Sim — upgrade ou downgrade a qualquer momento, proporcional ao ciclo de facturação.',
+      q: 'Quais são os limites por plano?',
+      a: 'Bronze 9,90€/mês — até 4 torneios/mês · Americanos. Silver 19,90€ — até 10/mês · + Grupos+Eliminatórias + AI Light. Gold 29,90€ — até 15/mês · + Eliminatórias directas + Ligas. Platinum 39,90€ — torneios ilimitados · + Super Teams, Escada, formatos personalizados, AI Full, suporte prioritário e onboarding. Anual = −15% (facturação adiantada do ano). Preços sem IVA.',
     },
     {
-      q: 'Para onde vão os pagamentos das inscrições?',
-      a: 'Para a tua conta Stripe. Não cobramos comissão sobre as inscrições dos jogadores.',
+      q: 'Que formatos estão em cada plano?',
+      a: 'Bronze: Americano Individual e por Equipas. Silver: tudo do Bronze + Grupos + Eliminatórias. Gold: tudo do Silver + Eliminatórias Directas + Ligas. Platinum: tudo do Gold + Super Teams + Escada + formatos personalizados. Os módulos de operação (inscrições, scheduling, live, resultados) estão em todos os planos; o tier limita sobretudo volume mensal e formatos avançados.',
     },
     {
-      q: 'Há fidelização?',
-      a: 'Não. Cancela quando quiseres. O anual tem −15% no pagamento adiantado do ano.',
+      q: 'Os pagamentos das inscrições dos jogadores vão para onde?',
+      a: 'Para a tua conta Stripe (Connect no Tour), não para a Padel1. A plataforma só facilita o checkout da inscrição. Não cobramos comissão sobre as fees dos jogadores. A subscrição SaaS (esta página) é um pagamento separado, à Padel1, pela licença da app.',
+    },
+    {
+      q: 'Como cancelo ou mudo de plano?',
+      a: 'Sem fidelização: podes cancelar a qualquer momento; a licença mantém-se até ao fim do período já pago (cancel_at_period_end). Upgrade/downgrade é possível — a diferença é proporcional ao ciclo. No anual, o −15% aplica-se ao pagamento adiantado do ano completo. Gestão também via Hub / manage-saas-subscription para owners autenticados no Tour. Dúvidas: info@padel1.app.',
+    },
+    {
+      q: 'Os jogadores precisam da app Padel1?',
+      a: 'Não é obrigatório para se inscreverem nem para ver a página live (browser). A app padel1.app é recomendada: nível ELO, histórico, notificações e torneios no mesmo sítio onde já jogam. Se o jogador não tiver conta, o fluxo de inscrição pode pedir criação de conta + perguntas de nível base antes de concluir.',
+    },
+    {
+      q: 'Preciso de ter um clube físico?',
+      a: 'Não. Tour é para organizadores independentes: clubes parceiros, pavilhões, outdoor ou eventos itinerantes. Tu defines campos e horários. Clubes com Manager Lite/Full são outro produto (packs Manager) — esta landing é só Tour SaaS.',
+    },
+    {
+      q: 'Que suporte tenho?',
+      a: 'Todos os planos: info@padel1.app e WhatsApp +351 969 365 059; centro de ajuda em padel1.app/help. Platinum inclui suporte prioritário e onboarding personalizado. Para falhas de activação após pagamento, envia o email do checkout e o slug — a equipa valida a licença no Hub.',
     },
   ],
   ctaTitle: 'Pronto a organizar com Padel1 Tour?',
@@ -326,6 +414,7 @@ const pt: OrganizersLandingCopy = {
   navOrganizers: 'Organizadores',
   navLogin: 'Entrar',
   navHow: 'Como funciona',
+  navModules: 'Módulos',
   navPlans: 'Planos',
   navFaq: 'FAQ',
   footerLinks: 'Links',
@@ -412,37 +501,103 @@ const en: OrganizersLandingCopy = {
       caption: 'Matches & live',
     },
   ],
+  modulesEyebrow: 'Tour modules',
+  modulesTitle: 'Everything the app does',
+  modulesLead:
+    'Not just Bronze→Platinum packs: these are the operational modules you use day-to-day to create, run and close tournaments.',
+  modules: [
+    {
+      title: 'Online entries',
+      text: 'Shareable unique link (social, WhatsApp, email). Players enter on mobile; you can also add players manually in Tour — including outside category when you decide.',
+    },
+    {
+      title: 'Stripe payments (entries)',
+      text: 'Paid events with Stripe checkout. Entry fees go to your Stripe Connect account — Padel1 takes no cut of player fees.',
+    },
+    {
+      title: 'Automatic scheduling',
+      text: 'Set courts, time windows and match length; Tour builds the order of play without conflicts and adjusts for walkovers.',
+    },
+    {
+      title: 'Court management',
+      text: 'Indoor/outdoor courts, availability and time slots. Automatic distribution across active courts.',
+    },
+    {
+      title: 'Categories and levels',
+      text: 'Per-tournament categories with eligibility rules. Levels come from the player app; on manual entry you control exceptions.',
+    },
+    {
+      title: 'Results and standings',
+      text: 'Fast result entry. Tables, rankings and stats update live for staff and players.',
+    },
+    {
+      title: 'Public live page',
+      text: 'Public tournament URL for players and spectators: matches, results and standings in the browser — no install.',
+    },
+    {
+      title: 'Competition formats',
+      text: 'Americanos, Groups + Knockouts, Direct knockouts, Leagues, Super Teams, Ladder and custom formats — per your SaaS plan.',
+    },
+    {
+      title: 'Brand and org URL',
+      text: 'Branded entry at tour.padel1.app/{slug}, org colours/identity and dedicated login for your team.',
+    },
+    {
+      title: 'Padel1 player app',
+      text: 'Entries, ELO levels, history and notifications flow into padel1.app. Less manual WhatsApp.',
+    },
+    {
+      title: 'Wrap-up and PDFs',
+      text: 'Close the event with final standings and shareable materials. Full cycle: create → live → finalize.',
+    },
+    {
+      title: 'AI assistant (Silver+)',
+      text: 'AI Light (Silver/Gold) and AI Full (Platinum) modules for back-office ops — provisioned automatically with the plan.',
+    },
+  ],
   formatsEyebrow: 'Formats',
   formatsTitle: 'Every tournament format',
+  formatsLead:
+    'Your plan unlocks formats. Bronze covers Americanos; higher tiers add brackets, leagues and advanced formats.',
   formats: [
     {
       title: 'Individual Americano',
-      text: 'New partner each round. Padel’s most popular format.',
+      text: 'New partner each round. The most popular social and amateur competitive format.',
       tier: 'Bronze',
     },
     {
       title: 'Team Americano',
-      text: 'Fixed pairs in Americano scoring.',
+      text: 'Fixed pairs with Americano scoring. Ideal when pairs arrive already formed.',
       tier: 'Bronze',
     },
     {
       title: 'Groups + Knockouts',
-      text: 'Group stage then brackets.',
+      text: 'Group stage then brackets. Classic path to semis and final.',
       tier: 'Silver',
     },
     {
       title: 'Direct knockouts',
-      text: 'Single-elimination brackets.',
+      text: 'Single-elimination brackets. Lose and you are out.',
       tier: 'Gold',
     },
     {
       title: 'Leagues',
-      text: 'Matchdays and continuous standings.',
+      text: 'Weekly/monthly matchdays with continuous standings across the season.',
       tier: 'Gold',
     },
     {
-      title: 'Super Teams · Ladder · Custom',
-      text: 'Large teams, dynamic ranking and custom rules.',
+      title: 'Super Teams',
+      text: 'Teams of 4+ with internal rotation. High-volume social format.',
+      tier: 'Platinum',
+    },
+    {
+      title: 'Ladder',
+      text: 'Dynamic ranking: challenge the player above and climb. Ongoing competition.',
+      tier: 'Platinum',
+    },
+    {
+      title: 'Custom formats',
+      text: 'Custom rules for one-off events — full flexibility on Platinum.',
       tier: 'Platinum',
     },
   ],
@@ -506,28 +661,44 @@ const en: OrganizersLandingCopy = {
   faqTitle: 'Frequently asked questions',
   faq: [
     {
-      q: 'Do I need a club?',
-      a: 'No. Tour is for independent organizers — partner clubs, halls or outdoor venues.',
+      q: 'What are the prerequisites to start?',
+      a: 'You need: (1) a valid email for the Tour account and credentials; (2) organization name and unique slug (tour.padel1.app/{slug}); (3) a card for the SaaS subscription via Stripe on this page. No physical club or player-app account is required to buy. To charge player entry fees later, connect your own Stripe account in Tour. Modern browser (desktop recommended on event day).',
     },
     {
-      q: 'How do I buy a plan?',
-      a: 'On this page: pick a tier, enter organization + email, then Stripe. No contact required.',
+      q: 'How does Stripe work for the subscription?',
+      a: 'On this landing you pick Bronze/Silver/Gold/Platinum (monthly or yearly −15%), enter organization + slug + email and continue to Stripe Checkout (SportsEvents/Padel1 account). It is a recurring subscription. After successful payment, the webhook provisions the license (organizer + modules) and emails credentials. WhatsApp is not required to purchase.',
     },
     {
-      q: 'Do players need the app?',
-      a: 'Not required. Entry and live work in the browser; the Padel1 app adds levels, history and push.',
+      q: 'How does activation work after payment?',
+      a: 'Automatic via stripe-checkout + provisionTourOrganizer: creates/updates the Tour organizer, applies organizer_tier and client_modules (tournaments; AI Light from Silver; AI Full on Platinum), and mirrors the license in boost.organizations. You get an email with login for tour.padel1.app (and branded entry on your slug). If the email is missing after a few minutes, contact info@padel1.app or WhatsApp +351 969 365 059 with the checkout email.',
     },
     {
-      q: 'Can I change plans?',
-      a: 'Yes — upgrade or downgrade anytime, prorated to the billing cycle.',
+      q: 'What are the plan limits?',
+      a: 'Bronze €9.90/mo — up to 4 tournaments/mo · Americanos. Silver €19.90 — up to 10/mo · + Groups+Knockouts + AI Light. Gold €29.90 — up to 15/mo · + Direct knockouts + Leagues. Platinum €39.90 — unlimited tournaments · + Super Teams, Ladder, custom formats, AI Full, priority support and onboarding. Yearly = −15% (prepaid year). Prices ex-VAT.',
     },
     {
-      q: 'Where do entry fees go?',
-      a: 'Straight to your Stripe account. We take no cut of player entry fees.',
+      q: 'Which formats are on each plan?',
+      a: 'Bronze: Individual and Team Americano. Silver: everything in Bronze + Groups + Knockouts. Gold: everything in Silver + Direct knockouts + Leagues. Platinum: everything in Gold + Super Teams + Ladder + custom formats. Operational modules (entries, scheduling, live, results) ship on every plan; the tier mainly gates monthly volume and advanced formats.',
     },
     {
-      q: 'Is there a lock-in?',
-      a: 'No. Cancel anytime. Yearly billing is −15% prepaid for the full year.',
+      q: 'Where do player entry fees go?',
+      a: 'To your Stripe Connect account in Tour — not to Padel1. We only facilitate entry checkout. We take no commission on player fees. The SaaS subscription on this page is a separate payment to Padel1 for the app license.',
+    },
+    {
+      q: 'How do I cancel or change plans?',
+      a: 'No lock-in: cancel anytime; access lasts until the end of the paid period (cancel_at_period_end). Upgrades/downgrades are prorated to the billing cycle. Yearly −15% applies to the prepaid full year. Owners can also manage via Hub / manage-saas-subscription. Questions: info@padel1.app.',
+    },
+    {
+      q: 'Do players need the Padel1 app?',
+      a: 'Not required to enter or view the live page (browser). The padel1.app app is recommended: ELO level, history, notifications and tournaments where they already play. If a player has no account, entry may require signup + base-level questions before finishing.',
+    },
+    {
+      q: 'Do I need a physical club?',
+      a: 'No. Tour is for independent organizers: partner clubs, halls, outdoor or touring events. You define courts and times. Club Manager Lite/Full is a different product — this landing is Tour SaaS only.',
+    },
+    {
+      q: 'What support do I get?',
+      a: 'All plans: info@padel1.app and WhatsApp +351 969 365 059; help centre at padel1.app/help. Platinum includes priority support and personalised onboarding. For activation issues after payment, send the checkout email and slug — we verify the license in the Hub.',
     },
   ],
   ctaTitle: 'Ready to organize with Padel1 Tour?',
@@ -561,6 +732,7 @@ const en: OrganizersLandingCopy = {
   navOrganizers: 'Organizers',
   navLogin: 'Sign in',
   navHow: 'How it works',
+  navModules: 'Modules',
   navPlans: 'Plans',
   navFaq: 'FAQ',
   footerLinks: 'Links',
@@ -613,6 +785,8 @@ const es: OrganizersLandingCopy = {
   shotsTitle: 'Pantallas del día del evento',
   formatsEyebrow: 'Formatos',
   formatsTitle: 'Todos los formatos de torneo',
+  formatsLead:
+    'El plan desbloquea formatos. Bronze cubre Americanos; sube de tier para brackets, ligas y avanzados.',
   plansEyebrow: 'Tour SaaS',
   plansLead: 'Elige el plan y paga con Stripe. Precios sin IVA.',
   billingMonthly: 'Mensual',
@@ -621,20 +795,45 @@ const es: OrganizersLandingCopy = {
   popular: 'Más popular',
   plansNote:
     'Precios sin IVA. Pago seguro con Stripe. Tras el pago recibes las credenciales Tour por email.',
+  navModules: 'Módulos',
   faqEyebrow: 'FAQ',
   faqTitle: 'Preguntas frecuentes',
   faq: [
     {
-      q: '¿Necesito un club?',
-      a: 'No. Tour es para organizadores independientes.',
+      q: '¿Cuáles son los requisitos previos?',
+      a: 'Email válido, nombre de organización y slug único (tour.padel1.app/{slug}), y tarjeta para la suscripción SaaS en Stripe en esta página. No hace falta club físico. Para cobrar inscripciones a jugadores, conectas después tu Stripe en Tour.',
     },
     {
-      q: '¿Cómo compro el plan?',
-      a: 'En esta página: elige el tier, organización + email y Stripe.',
+      q: '¿Cómo funciona Stripe en la suscripción?',
+      a: 'Eliges el plan (mensual o anual −15%), rellenas organización + slug + email y pasas al Checkout Stripe. Tras el pago, el webhook provisiona la licencia y envía credenciales. WhatsApp no es obligatorio para comprar.',
     },
     {
-      q: '¿Hay permanencia?',
-      a: 'No. Cancela cuando quieras. Anual con −15%.',
+      q: '¿Cómo es la activación?',
+      a: 'Automática: organizer_tier + client_modules (tournaments; AI Light desde Silver; AI Full en Platinum) y email de acceso a tour.padel1.app. Si no llega el email, escribe a info@padel1.app o WhatsApp +351 969 365 059.',
+    },
+    {
+      q: '¿Límites por plan?',
+      a: 'Bronze 9,90€ — hasta 4 torneos/mes. Silver 19,90€ — 10/mes + Grupos+Eliminatorias + AI Light. Gold 29,90€ — 15/mes + eliminatorias directas + Ligas. Platinum 39,90€ — ilimitados + Super Teams, Escalera, personalizados, AI Full. Anual −15%. Sin IVA.',
+    },
+    {
+      q: '¿Formatos por plan?',
+      a: 'Bronze: Americanos. Silver: + Grupos+Eliminatorias. Gold: + Eliminatorias directas + Ligas. Platinum: + Super Teams, Escalera y personalizados. Inscripciones, scheduling, live y resultados en todos los planes.',
+    },
+    {
+      q: '¿A dónde van los pagos de inscripción?',
+      a: 'A tu Stripe Connect en Tour. Padel1 no cobra comisión sobre las fees de jugadores. La suscripción SaaS de esta página es un pago aparte por la licencia.',
+    },
+    {
+      q: '¿Cancelación o cambio de plan?',
+      a: 'Sin permanencia. Cancelas cuando quieras; acceso hasta fin del periodo pagado. Upgrade/downgrade prorrateado. Dudas: info@padel1.app.',
+    },
+    {
+      q: '¿Los jugadores necesitan la app?',
+      a: 'No es obligatorio para inscribirse ni ver el live. La app padel1.app aporta nivel ELO, historial y notificaciones.',
+    },
+    {
+      q: '¿Qué soporte tengo?',
+      a: 'info@padel1.app y WhatsApp +351 969 365 059; ayuda en padel1.app/help. Platinum: soporte prioritario y onboarding.',
     },
   ],
   ctaTitle: '¿Listo para organizar con Padel1 Tour?',
@@ -715,6 +914,8 @@ const fr: OrganizersLandingCopy = {
   shotsTitle: 'Écrans du jour de l’événement',
   formatsEyebrow: 'Formats',
   formatsTitle: 'Tous les formats de tournoi',
+  formatsLead:
+    'Le plan débloque les formats. Bronze couvre les Americanos ; montez de tier pour brackets, ligues et avancés.',
   plansLead: 'Choisissez le plan et payez avec Stripe. Prix HT.',
   billingMonthly: 'Mensuel',
   billingYearly: 'Annuel',
@@ -722,19 +923,45 @@ const fr: OrganizersLandingCopy = {
   popular: 'Le plus populaire',
   plansNote:
     'Prix HT. Paiement Stripe sécurisé. Après paiement, identifiants Tour par email.',
+  navModules: 'Modules',
+  faqEyebrow: 'FAQ',
   faqTitle: 'Questions fréquentes',
   faq: [
     {
-      q: 'Faut-il un club ?',
-      a: 'Non. Tour est pour organisateurs indépendants.',
+      q: 'Quels sont les prérequis ?',
+      a: 'Email valide, nom d’organisation et slug unique (tour.padel1.app/{slug}), et carte pour l’abonnement SaaS Stripe sur cette page. Pas besoin de club physique. Pour encaisser les inscriptions joueurs, connectez ensuite votre Stripe dans Tour.',
     },
     {
-      q: 'Comment acheter ?',
-      a: 'Sur cette page : tier, organisation + email, puis Stripe.',
+      q: 'Comment fonctionne Stripe pour l’abonnement ?',
+      a: 'Choisissez le plan (mensuel ou annuel −15 %), renseignez organisation + slug + email, puis Checkout Stripe. Après paiement, le webhook provisionne la licence et envoie les identifiants. WhatsApp n’est pas obligatoire pour acheter.',
     },
     {
-      q: 'Y a-t-il un engagement ?',
-      a: 'Non. Résiliation libre. Annuel −15%.',
+      q: 'Comment se passe l’activation ?',
+      a: 'Automatique : organizer_tier + client_modules (tournaments ; AI Light dès Silver ; AI Full en Platinum) et email d’accès à tour.padel1.app. Sans email, contactez info@padel1.app ou WhatsApp +351 969 365 059.',
+    },
+    {
+      q: 'Quelles sont les limites par plan ?',
+      a: 'Bronze 9,90€ — jusqu’à 4 tournois/mois. Silver 19,90€ — 10/mois + Groupes+Éliminatoires + AI Light. Gold 29,90€ — 15/mois + éliminatoires directes + Ligues. Platinum 39,90€ — illimités + Super Teams, Échelle, personnalisés, AI Full. Annuel −15 %. HT.',
+    },
+    {
+      q: 'Quels formats par plan ?',
+      a: 'Bronze : Americanos. Silver : + Groupes+Éliminatoires. Gold : + Éliminatoires directes + Ligues. Platinum : + Super Teams, Échelle et personnalisés. Inscriptions, scheduling, live et résultats sur tous les plans.',
+    },
+    {
+      q: 'Où vont les paiements d’inscription ?',
+      a: 'Sur votre Stripe Connect dans Tour. Padel1 ne prend pas de commission sur les frais joueurs. L’abonnement SaaS de cette page est un paiement séparé pour la licence.',
+    },
+    {
+      q: 'Annulation ou changement de plan ?',
+      a: 'Sans engagement. Résiliation libre ; accès jusqu’à la fin de la période payée. Upgrade/downgrade au prorata. Questions : info@padel1.app.',
+    },
+    {
+      q: 'Les joueurs ont-ils besoin de l’app ?',
+      a: 'Pas obligatoire pour s’inscrire ou voir le live. L’app padel1.app apporte niveau ELO, historique et notifications.',
+    },
+    {
+      q: 'Quel support ?',
+      a: 'info@padel1.app et WhatsApp +351 969 365 059 ; aide sur padel1.app/help. Platinum : support prioritaire et onboarding.',
     },
   ],
   ctaTitle: 'Prêt à organiser avec Padel1 Tour ?',

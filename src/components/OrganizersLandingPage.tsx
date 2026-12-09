@@ -188,6 +188,9 @@ export default function OrganizersLandingPage() {
             <a href="#como-funciona" className="whitespace-nowrap px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {t.navHow}
             </a>
+            <a href="#modulos" className="whitespace-nowrap px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+              {t.navModules}
+            </a>
             <a href="#planos" className="whitespace-nowrap px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {t.navPlans}
             </a>
@@ -363,7 +366,33 @@ export default function OrganizersLandingPage() {
           </div>
         </section>
 
-        <section className="border-b border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
+        <section id="modulos" className="scroll-mt-24 border-b border-slate-100 bg-white py-14 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4">
+            <SectionEyebrow>{t.modulesEyebrow}</SectionEyebrow>
+            <h2
+              className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {t.modulesTitle}
+            </h2>
+            <p className="mt-3 max-w-3xl text-slate-600">{t.modulesLead}</p>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {t.modules.map((mod) => (
+                <article
+                  key={mod.title}
+                  className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5"
+                >
+                  <h3 className="text-lg font-bold text-[#E11D48]" style={{ fontFamily: 'var(--font-display)' }}>
+                    {mod.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{mod.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="formatos" className="scroll-mt-24 border-b border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
           <div className="mx-auto max-w-6xl px-4">
             <SectionEyebrow>{t.formatsEyebrow}</SectionEyebrow>
             <h2
@@ -372,7 +401,8 @@ export default function OrganizersLandingPage() {
             >
               {t.formatsTitle}
             </h2>
-            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <p className="mt-3 max-w-2xl text-slate-600">{t.formatsLead}</p>
+            <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {t.formats.map((format) => (
                 <div
                   key={format.title}
@@ -507,10 +537,12 @@ export default function OrganizersLandingPage() {
                   key={item.q}
                   className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 open:shadow-sm"
                 >
-                  <summary className="cursor-pointer list-none text-base font-bold text-[#0F172A] marker:content-none">
+                  <summary className="cursor-pointer list-none text-base font-bold text-[#0F172A] marker:content-none [&::-webkit-details-marker]:hidden">
                     {item.q}
                   </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600">{item.a}</p>
+                  <p className="mt-3 max-w-none text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+                    {item.a}
+                  </p>
                 </details>
               ))}
             </div>
