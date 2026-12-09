@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { getOrCreateConversation, sendDirectMessage } from './directMessages'
+import { PADEL1_STORE_URL } from './store'
 
 export type MarketplaceCategory = 'raquetes' | 'acessorios' | 'nutricao' | 'outros'
 export type MarketplaceCondition = 'novo' | 'usado'
@@ -50,7 +51,7 @@ export interface MarketplaceListingInput {
   price: number
 }
 
-const STORE_FALLBACK_URL = 'https://store.padel1.app/'
+const STORE_FALLBACK_URL = PADEL1_STORE_URL
 
 function mapRow(
   row: any,

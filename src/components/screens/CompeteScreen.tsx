@@ -48,6 +48,7 @@ import {
   PlayerPreviewPopup,
   GameCardPlaytomic,
 } from '../shared/matchUi'
+import StoreGearCallout from '../shared/StoreGearCallout'
 
 export default function CompeteScreen({
   dashboardData,
@@ -956,6 +957,8 @@ export default function CompeteScreen({
                 </div>
               </div>
             </div>
+
+            <StoreGearCallout />
 
             {/* Clube */}
             {td.club_name && (

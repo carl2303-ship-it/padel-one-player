@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react'
 import { useI18n } from '../lib/i18nContext'
+import { PADEL1_STORE_URL } from '../lib/store'
 
 /** Entrada real na PWA: o ecrã de login já usado pelo header («Entrar»). */
 const PLAYER_APP_HREF = '/login'
@@ -715,8 +716,8 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                     </a>
                   </li>
                   <li>
-                    <a href="https://store.padel1.app/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition hover:text-white">
-                      <ChevronRight className="h-3.5 w-3.5" /> {l.footerProStore || 'Pro Store'}
+                    <a href={PADEL1_STORE_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 transition hover:text-white">
+                      <ChevronRight className="h-3.5 w-3.5" /> {l.footerProStore || 'Padel1 Store'}
                     </a>
                   </li>
                   <li>

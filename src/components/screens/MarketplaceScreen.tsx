@@ -12,6 +12,7 @@ import {
   type MarketplaceListing,
 } from '../../lib/marketplace'
 import { useI18n } from '../../lib/i18nContext'
+import { PADEL1_STORE_URL } from '../../lib/store'
 
 export default function MarketplaceScreen({
   userId,
@@ -68,7 +69,7 @@ export default function MarketplaceScreen({
       </div>
 
       <a
-        href="https://store.padel1.app/"
+        href={PADEL1_STORE_URL}
         target="_blank"
         rel="noopener noreferrer"
         className="block w-full rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
@@ -78,8 +79,8 @@ export default function MarketplaceScreen({
       >
         <div className="flex items-center gap-3 p-3">
           <img
-            src="/se-app-icon.jpg"
-            alt="Pro Store"
+            src="/icon.png"
+            alt="Padel1 Store"
             className="w-10 h-10 rounded-lg flex-shrink-0 ring-1 ring-white/10"
           />
           <div className="flex-1 min-w-0">

@@ -57,6 +57,7 @@ import { fetchPlayerAccountByPhone,
   resolvePlayerAccountForUser } from './lib/resolvePlayerAccount'
 import { resolveLoginEmailFromPhone } from './lib/resolveLoginEmail'
 import { prepareEmailRecovery } from './lib/prepareEmailRecovery'
+import { PADEL1_STORE_URL } from './lib/store'
 import { 
   Home,
   Trophy,
@@ -917,13 +918,13 @@ function App() {
                 <span className="font-medium text-gray-900">{t.menu.marketplace}</span>
               </button>
               <a
-                href="https://store.padel1.app/"
+                href={PADEL1_STORE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setMenuOpen(false)}
                 className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-gray-50 text-left"
               >
-                <img src="/se-app-icon.jpg" alt="" className="w-5 h-5 rounded-md flex-shrink-0" />
+                <img src="/icon.png" alt="" className="w-5 h-5 rounded-md flex-shrink-0" />
                 <span className="font-medium text-gray-900">{t.menu.proStore}</span>
                 <ExternalLink className="w-3.5 h-3.5 text-gray-400 ml-auto" />
               </a>
@@ -2301,7 +2302,7 @@ function HomeScreen({
         />
       </div>
 
-      {/* Marketplace + Pro Store (logo sob as bolinhas) */}
+      {/* Marketplace + Padel1 Store (coexistem) */}
       <button
         type="button"
         onClick={onOpenMarketplace}
@@ -2318,7 +2319,7 @@ function HomeScreen({
       </button>
 
       <a
-        href="https://store.padel1.app/"
+        href={PADEL1_STORE_URL}
         target="_blank"
         rel="noopener noreferrer"
         className="block w-full rounded-2xl overflow-hidden shadow-md hover:shadow-lg transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
@@ -2328,8 +2329,8 @@ function HomeScreen({
       >
         <div className="flex items-center gap-3 p-4">
           <img
-            src="/se-app-icon.jpg"
-            alt="Pro Store"
+            src="/icon.png"
+            alt="Padel1 Store"
             className="w-12 h-12 rounded-xl flex-shrink-0 shadow-sm ring-1 ring-white/10"
           />
           <div className="flex-1 min-w-0">

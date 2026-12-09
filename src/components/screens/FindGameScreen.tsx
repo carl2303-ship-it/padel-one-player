@@ -6,6 +6,7 @@ import { supabase, type PlayerAccount } from '../../lib/supabase'
 import { levelColors, searchPlayers, type CommunityPlayer } from '../../lib/communityData'
 import { createPlayerSuggestedClub, fetchAllClubs } from '../../lib/clubAndTournaments'
 import { OpenGameResultScores } from '../shared/matchUi'
+import StoreGearCallout from '../shared/StoreGearCallout'
 
 export default function FindGameScreen({
   player,
@@ -1299,6 +1300,8 @@ export default function FindGameScreen({
           </button>
         ))}
       </div>
+
+      <StoreGearCallout />
 
       {/* Section Tabs */}
       <div className="flex gap-1 bg-gray-100 p-1 rounded-xl">
