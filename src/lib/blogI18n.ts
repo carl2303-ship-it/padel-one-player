@@ -67,8 +67,7 @@ const pt: BlogCopy = {
   searchPlaceholder: 'Pesquisar artigos…',
   searchLabel: 'Pesquisar',
   empty: 'Ainda não há artigos publicados. Volta em breve.',
-  emptyPendingSchema:
-    'O blog está pronto; falta activar o campo site no Supabase SE (SQL HUB-161).',
+  emptyPendingSchema: 'Ainda não há artigos publicados. Volta em breve.',
   readMore: 'Ler artigo →',
   backToBlog: '← Voltar ao blog',
   relatedTitle: 'Mais artigos',
@@ -96,8 +95,7 @@ const en: BlogCopy = {
   searchPlaceholder: 'Search articles…',
   searchLabel: 'Search',
   empty: 'No published articles yet. Check back soon.',
-  emptyPendingSchema:
-    'Blog UI is ready; enable the site column on Supabase SE (HUB-161 SQL).',
+  emptyPendingSchema: 'No published articles yet. Check back soon.',
   readMore: 'Read article →',
   backToBlog: '← Back to blog',
   relatedTitle: 'More articles',
@@ -125,8 +123,7 @@ const es: BlogCopy = {
   searchPlaceholder: 'Buscar artículos…',
   searchLabel: 'Buscar',
   empty: 'Aún no hay artículos publicados. Vuelve pronto.',
-  emptyPendingSchema:
-    'El blog está listo; falta activar la columna site en Supabase SE (SQL HUB-161).',
+  emptyPendingSchema: 'Aún no hay artículos publicados. Vuelve pronto.',
   readMore: 'Leer artículo →',
   backToBlog: '← Volver al blog',
   relatedTitle: 'Más artículos',
@@ -154,8 +151,7 @@ const fr: BlogCopy = {
   searchPlaceholder: 'Rechercher des articles…',
   searchLabel: 'Rechercher',
   empty: 'Pas encore d’articles publiés. Revenez bientôt.',
-  emptyPendingSchema:
-    'Le blog est prêt ; activez la colonne site sur Supabase SE (SQL HUB-161).',
+  emptyPendingSchema: 'Pas encore d’articles publiés. Revenez bientôt.',
   readMore: 'Lire l’article →',
   backToBlog: '← Retour au blog',
   relatedTitle: 'Plus d’articles',
