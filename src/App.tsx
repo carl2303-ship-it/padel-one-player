@@ -13,7 +13,9 @@ import { useI18n } from './lib/i18nContext'
 import PlayerLandingPage from './components/PlayerLandingPage'
 import ClubLandingPage from './components/ClubLandingPage'
 import OrganizersLandingPage from './components/OrganizersLandingPage'
+import PublicTournamentPage, { PublicTournamentsListPage } from './components/PublicTournamentPage'
 import { organizersPath, parseOrganizersPath } from './lib/store'
+import { parseTournamentPath } from './lib/publicTournaments'
 import type { Language } from './lib/translations'
 
 // Ecrãs extraídos para ficheiros próprios e carregados sob demanda (code-splitting).
@@ -203,8 +205,15 @@ function App() {
   const [showInfoModal, setShowInfoModal] = useState<'help' | 'howItWorks' | 'privacy' | null>(null)
   const [showRegister, setShowRegister] = useState(false)
   const [passwordRecovery, setPasswordRecovery] = useState(false)
-  const [publicPage, setPublicPage] = useState<'landing' | 'clubs' | 'organizers' | 'login' | 'register' | 'forgot-password' | 'reset-password'>(() => {
+  const [publicTournamentId, setPublicTournamentId] = useState<string | null>(() => {
+    const parsed = parseTournamentPath(window.location.pathname)
+    return parsed && 'id' in parsed ? parsed.id : null
+  })
+  const [publicPage, setPublicPage] = useState<'landing' | 'clubs' | 'organizers' | 'tournaments' | 'tournament' | 'login' | 'register' | 'forgot-password' | 'reset-password'>(() => {
     const p = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
+    const tour = parseTournamentPath(p)
+    if (tour && 'id' in tour) return 'tournament'
+    if (tour && 'list' in tour) return 'tournaments'
     if (parseOrganizersPath(p)) return 'organizers'
     if (p === '/clubs') return 'clubs'
     if (p === '/login') return 'login'
@@ -306,17 +315,25 @@ function App() {
   useEffect(() => {
     const onPopState = () => {
       const p = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
+      const tour = parseTournamentPath(p)
       const org = parseOrganizersPath(p)
-      if (org) {
+      if (tour && 'id' in tour) {
+        setPublicTournamentId(tour.id)
+        setPublicPage('tournament')
+      } else if (tour && 'list' in tour) {
+        setPublicTournamentId(null)
+        setPublicPage('tournaments')
+      } else if (org) {
+        setPublicTournamentId(null)
         if (org.locale && org.locale !== language) setLanguage(org.locale as Language)
         else if (!org.locale) window.history.replaceState({}, '', organizersPath(language))
         setPublicPage('organizers')
-      } else if (p === '/clubs') setPublicPage('clubs')
-      else if (p === '/login') setPublicPage('login')
-      else if (p === '/forgot-password') setPublicPage('forgot-password')
-      else if (p === '/reset-password') setPublicPage('reset-password')
-      else if (p === '/register') { setPublicPage('register'); setShowRegister(true) }
-      else { setPublicPage('landing'); setShowRegister(false) }
+      } else if (p === '/clubs') { setPublicTournamentId(null); setPublicPage('clubs') }
+      else if (p === '/login') { setPublicTournamentId(null); setPublicPage('login') }
+      else if (p === '/forgot-password') { setPublicTournamentId(null); setPublicPage('forgot-password') }
+      else if (p === '/reset-password') { setPublicTournamentId(null); setPublicPage('reset-password') }
+      else if (p === '/register') { setPublicTournamentId(null); setPublicPage('register'); setShowRegister(true) }
+      else { setPublicTournamentId(null); setPublicPage('landing'); setShowRegister(false) }
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -688,12 +705,29 @@ function App() {
     }
   }, [dashboardData, edgeEnrichedData])
 
-  // /clubs e /{locale}/organizers são sempre públicos (B2B) — fora do auth guard
+  // Páginas públicas (torneios / B2B) — fora do auth guard
   if (publicPage === 'clubs') {
     return <ClubLandingPage />
   }
   if (publicPage === 'organizers') {
     return <OrganizersLandingPage />
+  }
+  if (publicPage === 'tournaments') {
+    return (
+      <PublicTournamentsListPage
+        onLogin={() => { window.history.pushState({}, '', '/login'); setPublicPage('login') }}
+        onRegister={() => { window.history.pushState({}, '', '/register'); setPublicPage('register'); setShowRegister(true) }}
+      />
+    )
+  }
+  if (publicPage === 'tournament' && publicTournamentId) {
+    return (
+      <PublicTournamentPage
+        tournamentId={publicTournamentId}
+        onLogin={() => { window.history.pushState({}, '', '/login'); setPublicPage('login') }}
+        onRegister={() => { window.history.pushState({}, '', '/register'); setPublicPage('register'); setShowRegister(true) }}
+      />
+    )
   }
 
   if (isLoading && !passwordRecovery) {
