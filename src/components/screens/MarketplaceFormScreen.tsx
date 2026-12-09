@@ -308,7 +308,7 @@ export default function MarketplaceFormScreen({
           </label>
           <div className="grid grid-cols-4 gap-2">
             {photos.map((url) => (
-              <div key={url} className="relative aspect-square rounded-lg overflow-hidden bg-gray-100">
+              <div key={url} className="relative aspect-[4/5] rounded-lg overflow-hidden bg-gray-100">
                 <img src={url} alt="" className="w-full h-full object-cover" />
                 <button
                   type="button"
@@ -324,7 +324,7 @@ export default function MarketplaceFormScreen({
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="aspect-square rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 hover:border-red-400 hover:text-red-500"
+                className="aspect-[4/5] rounded-lg border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-gray-400 hover:border-red-400 hover:text-red-500"
               >
                 <Camera className="w-5 h-5 mb-1" />
                 <span className="text-[10px]">{uploading ? '…' : 'Foto'}</span>

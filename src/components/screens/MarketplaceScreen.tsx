@@ -186,7 +186,7 @@ export default function MarketplaceScreen({
                 onClick={() => onOpenListing(listing.id)}
                 className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden text-left hover:shadow-md transition-shadow"
               >
-                <div className="relative aspect-square bg-gray-100">
+                <div className="relative aspect-[4/5] bg-gray-100">
                   {photo ? (
                     <img src={photo} alt="" className="w-full h-full object-cover" />
                   ) : (

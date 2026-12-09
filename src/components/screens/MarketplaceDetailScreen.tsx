@@ -116,7 +116,7 @@ export default function MarketplaceDetailScreen({
       </div>
 
       <div className="-mx-4">
-        <div className="relative aspect-[4/3] bg-gray-100">
+        <div className="relative aspect-[4/5] bg-gray-100">
           {photos.length > 0 ? (
             <img
               src={photos[Math.min(photoIndex, photos.length - 1)]}
@@ -141,7 +141,7 @@ export default function MarketplaceDetailScreen({
                 key={url}
                 type="button"
                 onClick={() => setPhotoIndex(i)}
-                className={`w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 border-2 ${
+                className={`w-14 aspect-[4/5] rounded-lg overflow-hidden flex-shrink-0 border-2 ${
                   i === photoIndex ? 'border-red-600' : 'border-transparent'
                 }`}
               >
