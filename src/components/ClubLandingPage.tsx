@@ -29,7 +29,10 @@ function isAiFeature(feature: string): boolean {
   return /agente\s*ia|\bai\b|inteligência artificial/i.test(feature)
 }
 
-const CONTACT_EMAIL = 'info@sportsevents.app'
+const CONTACT_EMAIL = 'info@padel1.app'
+const WHATSAPP_HREF =
+  'https://wa.me/351969365059?text=' +
+  encodeURIComponent('Olá! Quero agendar uma demonstração Padel One para o meu clube / resort / organização.')
 const DEMO_HREF = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Agendar Demonstração — Clubes, Resorts & Organizadores')}`
 
 const apps = [
@@ -96,10 +99,10 @@ const solutionModules = [
   },
   {
     icon: Trophy,
-    title: 'Torneios & Ligas para Organizadores',
+    title: 'Tournament Management',
     subtitle: 'Padel1 Tour · Quadros automáticos',
     description:
-      'Criação automática de grupos, eliminatórias, distribuição de horários por campo e atualização dinâmica dos resultados — para clubes, resorts e organizadores independentes.',
+      'Gestão completa de torneios e ligas: criação automática de grupos, eliminatórias, horários por campo e resultados em tempo real — para clubes, resorts e organizadores independentes.',
     visual: 'tournaments' as const,
   },
   {
@@ -413,13 +416,21 @@ export default function ClubLandingPage() {
           <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg md:text-xl">
             3 aplicações integradas para digitalizar reservas, torneios, bar, academia e comunidade — em qualquer parte do mundo.
           </p>
-          <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row sm:items-center">
+          <div className="mt-10 flex flex-col justify-center gap-3 sm:flex-row sm:items-center sm:flex-wrap">
             <a
               href={DEMO_HREF}
               className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-300 px-6 py-4 text-base font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:-translate-y-0.5 sm:text-lg"
             >
               <Mail className="h-5 w-5" />
               Agendar Demonstração →
+            </a>
+            <a
+              href={WHATSAPP_HREF}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-[#25D366]/40 bg-[#25D366]/10 px-6 py-4 text-base font-semibold text-[#6ee7a0] transition hover:border-[#25D366]/70 hover:bg-[#25D366]/15 sm:text-lg"
+            >
+              WhatsApp
             </a>
             <a
               href="#solucoes"
@@ -657,12 +668,22 @@ export default function ClubLandingPage() {
                   {' '}e marcamos uma demonstração do Padel One.
                 </p>
               </div>
-              <a
-                href={DEMO_HREF}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-6 py-4 text-center text-base font-bold text-slate-950 transition hover:-translate-y-0.5 hover:bg-cyan-50 sm:w-auto"
-              >
-                Agendar Demonstração →
-              </a>
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                <a
+                  href={DEMO_HREF}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-6 py-4 text-center text-base font-bold text-slate-950 transition hover:-translate-y-0.5 hover:bg-cyan-50 sm:w-auto"
+                >
+                  Agendar Demonstração →
+                </a>
+                <a
+                  href={WHATSAPP_HREF}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-[#25D366]/50 bg-[#25D366]/15 px-6 py-4 text-center text-base font-bold text-[#6ee7a0] transition hover:bg-[#25D366]/25 sm:w-auto"
+                >
+                  WhatsApp
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -698,6 +719,9 @@ export default function ClubLandingPage() {
                     </a>
                   </li>
                   <li>
+                    <a href="https://store.padel1.app/" target="_blank" rel="noopener noreferrer" className="transition hover:text-white">Loja</a>
+                  </li>
+                  <li>
                     <a href="/" className="transition hover:text-white">Sou Jogador</a>
                   </li>
                 </ul>
@@ -709,6 +733,9 @@ export default function ClubLandingPage() {
                     <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1 transition hover:text-white">
                       <Mail className="h-3.5 w-3.5" /> {CONTACT_EMAIL}
                     </a>
+                  </li>
+                  <li>
+                    <a href={WHATSAPP_HREF} target="_blank" rel="noopener noreferrer" className="transition hover:text-white">WhatsApp</a>
                   </li>
                 </ul>
               </div>

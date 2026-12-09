@@ -665,6 +665,11 @@ function App() {
     }
   }, [dashboardData, edgeEnrichedData])
 
+  // /clubs é sempre público (B2B) — fora do auth guard, mesmo com sessão activa
+  if (publicPage === 'clubs') {
+    return <ClubLandingPage />
+  }
+
   if (isLoading && !passwordRecovery) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -709,10 +714,6 @@ function App() {
       setPublicPage(page)
       if (page === 'register') setShowRegister(true)
       else setShowRegister(false)
-    }
-
-    if (publicPage === 'clubs') {
-      return <ClubLandingPage />
     }
 
     if (publicPage === 'register' || showRegister) {
@@ -796,6 +797,15 @@ function App() {
             </div>
           </div>
           <div className="flex items-center gap-2">
+            <a
+              href={PADEL1_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2.5 py-1.5 rounded-full bg-gray-100 text-sm font-semibold text-gray-700 hover:bg-gray-200 transition-colors"
+              aria-label={t.menu.proStore}
+            >
+              {language === 'pt' ? 'Loja' : language === 'es' ? 'Tienda' : language === 'fr' ? 'Boutique' : 'Store'}
+            </a>
             <button className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">
               <Search className="w-5 h-5" />
             </button>

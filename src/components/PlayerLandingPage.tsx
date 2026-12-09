@@ -18,8 +18,16 @@ import { PADEL1_STORE_URL } from '../lib/store'
 
 /** Entrada real na PWA: o ecrã de login já usado pelo header («Entrar»). */
 const PLAYER_APP_HREF = '/login'
+/** Contacto canónico padel1.app (Ajuda, footer, /clubs). */
+const CONTACT_EMAIL = 'info@padel1.app'
 /** Canal de contacto já usado na página de clubes. */
-const CLUB_DEMO_HREF = `mailto:info@sportsevents.app?subject=${encodeURIComponent('Agendar Demonstração para o Clube')}`
+const CLUB_DEMO_HREF = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Agendar Demonstração para o Clube')}`
+const STORE_NAV_LABEL: Record<'pt' | 'en' | 'es' | 'fr', string> = {
+  pt: 'Loja',
+  en: 'Store',
+  es: 'Tienda',
+  fr: 'Boutique',
+}
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -486,6 +494,14 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
             <span className="truncate text-sm font-bold tracking-tight text-white sm:text-lg">PADEL ONE</span>
           </a>
           <nav className="flex items-center gap-1 sm:gap-2" aria-label="Principal">
+            <a
+              href={PADEL1_STORE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-2 py-2 text-sm font-semibold text-slate-200 transition hover:text-white sm:px-3"
+            >
+              {STORE_NAV_LABEL[language] || 'Loja'}
+            </a>
             <div className="relative">
               <button
                 type="button"
@@ -634,6 +650,24 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
               </article>
             ))}
           </div>
+
+          <a
+            href={PADEL1_STORE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-10 flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/60 px-4 py-3.5 transition hover:border-emerald-400/40 hover:bg-slate-900"
+          >
+            <img src="/icon.png" alt="" className="h-10 w-10 flex-shrink-0 rounded-xl opacity-95" />
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-300/90">
+                Essenciais de torneio
+              </p>
+              <p className="mt-0.5 text-sm leading-snug text-slate-300">
+                3K Carbon, Overgrips e Electrólitos — na Padel1 Store
+              </p>
+            </div>
+            <ChevronRight className="h-4 w-4 flex-shrink-0 text-slate-500" />
+          </a>
         </div>
       </section>
 
@@ -677,8 +711,8 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 <h3 className="text-xl font-black text-white">Pronto para digitalizar o teu clube, resort ou organização?</h3>
                 <p className="mt-2 max-w-xl text-sm leading-relaxed text-slate-400">
                   Escreve para{' '}
-                  <a href="mailto:info@sportsevents.app" className="font-medium text-cyan-300 underline-offset-2 hover:underline">
-                    info@sportsevents.app
+                  <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-cyan-300 underline-offset-2 hover:underline">
+                    {CONTACT_EMAIL}
                   </a>
                   {' '}e marcamos uma demonstração do Padel One.
                 </p>
@@ -732,8 +766,8 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 <h4 className="mb-3 text-sm font-semibold text-white">{l.footerContact}</h4>
                 <ul className="space-y-2 text-sm">
                   <li>
-                    <a href="mailto:info@sportsevents.app" className="inline-flex items-center gap-1 transition hover:text-white">
-                      <Mail className="h-3.5 w-3.5" /> info@sportsevents.app
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1 transition hover:text-white">
+                      <Mail className="h-3.5 w-3.5" /> {CONTACT_EMAIL}
                     </a>
                   </li>
                 </ul>
