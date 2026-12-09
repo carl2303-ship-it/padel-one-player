@@ -6,6 +6,7 @@ import {
   HelpCircle,
   Mail,
   MessageCircle,
+  MonitorSmartphone,
   Quote,
 } from 'lucide-react'
 import { useI18n } from '../lib/i18nContext'
@@ -32,6 +33,34 @@ type PlatformPack = {
   compare_price_annual: number | null
   landing_features: string[]
   is_popular: boolean
+}
+
+type PlatformModule = {
+  code: string
+  name: string
+  description: string | null
+  price_monthly: number | null
+  price_annual: number | null
+  landing_features: string[]
+}
+
+const AI_MODULE_CODES = new Set(['ai_light', 'ai_full'])
+
+function stripAiCopy(text: string | null | undefined): string {
+  if (!text) return ''
+  return text
+    .replace(/\s*[—\-–]\s*reserva automática de campos/gi, '')
+    .replace(/\s*via Inteligência Artificial\.?/gi, '.')
+    .replace(/\bIA\b/gi, '')
+    .replace(/\bAgente\b/gi, '')
+    .replace(/TODOS OS MÓDULOS\s*\([^)]*\)/gi, 'Tour + Manager + Bar')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/\s+\./g, '.')
+    .trim()
+}
+
+function isAiFeature(feature: string): boolean {
+  return /agente\s*ia|\bai\b|inteligência artificial/i.test(feature)
 }
 
 const DEFAULT_PACKS: PlatformPack[] = [
@@ -73,6 +102,48 @@ const DEFAULT_PACKS: PlatformPack[] = [
   },
 ]
 
+const DEFAULT_MODULES: PlatformModule[] = [
+  {
+    code: 'tournaments',
+    name: 'Torneios → Manager Lite',
+    description: 'Tour + Manager Lite (jogadores, membros, métricas, sponsors) + app jogador lite',
+    price_monthly: 39.9,
+    price_annual: 399.9,
+    landing_features: [
+      'Americanos, grupos, eliminatórias',
+      'Ligas multi-torneio',
+      'Inscrições online com pagamento',
+      'Manager Lite incluído (clube ou organizador)',
+    ],
+  },
+  {
+    code: 'manager',
+    name: 'Manager Full',
+    description: 'Gestão completa do clube e academia + app jogador completa',
+    price_monthly: 69.9,
+    price_annual: 699.9,
+    landing_features: [
+      'Campos e reservas',
+      'Academia e aulas',
+      'Membros e planos de sócio',
+      'Staff e permissões',
+    ],
+  },
+  {
+    code: 'bar',
+    name: 'Bar QR (add-on)',
+    description: 'Add-on sobre Light ou Full — menu QR, pedidos e contas',
+    price_monthly: 39.9,
+    price_annual: 399.9,
+    landing_features: [
+      'Menu público com QR Code',
+      'Pedidos e contas',
+      'Relatórios de bar',
+      'Integração com recompensas',
+    ],
+  },
+]
+
 function SectionEyebrow({ children }: { children: ReactNode }) {
   return <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#E11D48]">{children}</p>
 }
@@ -104,6 +175,7 @@ export default function ClubLandingPage() {
   const t = getClubsLandingCopy(language)
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly')
   const [packs, setPacks] = useState<PlatformPack[]>(DEFAULT_PACKS)
+  const [modules, setModules] = useState<PlatformModule[]>(DEFAULT_MODULES)
   const [form, setForm] = useState<DemoFormState>(EMPTY_FORM)
   const [formStatus, setFormStatus] = useState<'idle' | 'sending' | 'ok' | 'error'>('idle')
 
@@ -117,15 +189,39 @@ export default function ClubLandingPage() {
     let cancelled = false
     ;(async () => {
       try {
-        const { data } = await supabase.rpc('get_active_packs_public')
-        if (cancelled || !data?.length) return
-        const next = (data as PlatformPack[])
-          .filter((p) => p.code === 'light' || p.code === 'total' || p.code === 'full')
-          .map((p) => ({
-            ...p,
-            landing_features: Array.isArray(p.landing_features) ? p.landing_features : [],
-          }))
-        if (next.length) setPacks(next)
+        const [packsRes, modulesRes] = await Promise.all([
+          supabase.rpc('get_active_packs_public'),
+          supabase.rpc('get_active_modules_public'),
+        ])
+        if (cancelled) return
+
+        if (packsRes.data?.length) {
+          const next = (packsRes.data as PlatformPack[])
+            .filter((p) => p.code === 'light' || p.code === 'total' || p.code === 'full')
+            .map((p) => ({
+              ...p,
+              tagline: stripAiCopy(p.tagline),
+              description: stripAiCopy(p.description),
+              landing_features: (Array.isArray(p.landing_features) ? p.landing_features : [])
+                .map(stripAiCopy)
+                .filter((f) => f && !isAiFeature(f)),
+            }))
+          if (next.length) setPacks(next)
+        }
+
+        if (modulesRes.data?.length) {
+          const nextMods = (modulesRes.data as PlatformModule[])
+            .filter((m) => !AI_MODULE_CODES.has(m.code))
+            .map((m) => ({
+              ...m,
+              name: stripAiCopy(m.name) || m.name,
+              description: stripAiCopy(m.description),
+              landing_features: (Array.isArray(m.landing_features) ? m.landing_features : [])
+                .map(stripAiCopy)
+                .filter((f) => f && !isAiFeature(f)),
+            }))
+          if (nextMods.length) setModules(nextMods)
+        }
       } catch {
         /* keep defaults */
       }
@@ -226,8 +322,14 @@ export default function ClubLandingPage() {
             <a href="#features" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {t.navFeatures}
             </a>
+            <a href="#modulos" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+              {t.navModules}
+            </a>
             <a href="#planos" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {t.navPlans}
+            </a>
+            <a href="#faq" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+              {t.navFaq}
             </a>
           </nav>
 
@@ -413,8 +515,134 @@ export default function ClubLandingPage() {
           </div>
         </section>
 
+        {/* MÓDULOS OPERACIONAIS (completos) */}
+        <section id="modulos" className="scroll-mt-24 border-b border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4">
+            <SectionEyebrow>{t.modulesEyebrow}</SectionEyebrow>
+            <h2
+              className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {t.modulesTitle}
+            </h2>
+            <p className="mt-3 max-w-3xl text-slate-600">{t.modulesLead}</p>
+            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {t.modules.map((mod) => (
+                <article
+                  key={mod.title}
+                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                >
+                  <h3
+                    className="text-lg font-bold text-[#E11D48]"
+                    style={{ fontFamily: 'var(--font-display)' }}
+                  >
+                    {mod.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{mod.text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* MÓDULOS DO HUB (catálogo / preços) */}
+        <section id="modulos-hub" className="scroll-mt-24 border-b border-slate-100 bg-white py-14 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4">
+            <SectionEyebrow>{t.hubModulesEyebrow}</SectionEyebrow>
+            <h2
+              className="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              {t.hubModulesTitle}
+            </h2>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              {t.hubModulesLead}
+            </p>
+            <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-[#E11D48]">
+              {t.hubModulesNote}
+            </p>
+            <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
+              {modules.map((mod) => (
+                <article key={mod.code} className="rounded-3xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-lg font-bold text-[#0F172A]">{mod.name}</h3>
+                    {mod.price_monthly != null && mod.price_monthly > 0 && (
+                      <span className="shrink-0 rounded-lg bg-rose-50 px-2 py-1 text-xs font-bold text-[#E11D48]">
+                        {formatEuro(mod.price_monthly)}€/mês
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 text-sm text-slate-600">{mod.description}</p>
+                  <ul className="mt-4 space-y-2">
+                    {(mod.landing_features || []).slice(0, 6).map((f) => (
+                      <li key={f} className="flex items-start gap-2 text-sm text-slate-700">
+                        <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#E11D48]" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* SMART COURTS */}
+        <section id="smart-courts" className="scroll-mt-24 border-b border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
+          <div className="mx-auto max-w-6xl px-4">
+            <div className="grid items-center gap-10 lg:grid-cols-2">
+              <div>
+                <SectionEyebrow>{t.smartEyebrow}</SectionEyebrow>
+                <h2
+                  className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  {t.smartTitle}
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-slate-600">{t.smartLead}</p>
+                <ul className="mt-6 space-y-3">
+                  {t.smartBullets.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-sm text-slate-700">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48]" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  href="#demo"
+                  className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#E11D48] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626]"
+                >
+                  {t.smartCta}
+                  <ChevronRight className="h-4 w-4" />
+                </a>
+              </div>
+              <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-[#0F172A] to-slate-800 p-6 text-white shadow-lg sm:p-8">
+                <div className="mb-4 flex items-center justify-between">
+                  <p className="text-xs font-bold uppercase tracking-wide text-rose-300">{t.smartLiveLabel}</p>
+                  <MonitorSmartphone className="h-5 w-5 text-rose-300" />
+                </div>
+                <div className="grid grid-cols-2 gap-6 text-center">
+                  <div>
+                    <p className="text-xs text-slate-400">{t.smartTeamA}</p>
+                    <p className="mt-1 text-5xl font-black" style={{ fontFamily: 'var(--font-display)' }}>
+                      6
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs text-slate-400">{t.smartTeamB}</p>
+                    <p className="mt-1 text-5xl font-black" style={{ fontFamily: 'var(--font-display)' }}>
+                      4
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-6 text-center text-sm text-slate-300">{t.smartSetLabel}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* DEMO FORM */}
-        <section id="demo" className="scroll-mt-24 border-b border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
+        <section id="demo" className="scroll-mt-24 border-b border-slate-100 bg-white py-14 sm:py-16">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
             <div>
               <SectionEyebrow>{t.formEyebrow}</SectionEyebrow>
@@ -533,7 +761,7 @@ export default function ClubLandingPage() {
         </section>
 
         {/* PLANS */}
-        <section id="planos" className="scroll-mt-24 border-b border-slate-100 bg-white py-14 sm:py-16">
+        <section id="planos" className="scroll-mt-24 border-b border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
           <div className="mx-auto max-w-6xl px-4">
             <div className="text-center">
               <SectionEyebrow>{t.plansEyebrow}</SectionEyebrow>
@@ -630,7 +858,7 @@ export default function ClubLandingPage() {
         </section>
 
         {/* INSTALL + SUPPORT */}
-        <section className="border-b border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
+        <section className="border-b border-slate-100 bg-white py-14 sm:py-16">
           <div className="mx-auto grid max-w-6xl gap-12 px-4 lg:grid-cols-2">
             <div>
               <SectionEyebrow>{t.installEyebrow}</SectionEyebrow>
@@ -677,7 +905,7 @@ export default function ClubLandingPage() {
         </section>
 
         {/* FAQ */}
-        <section className="border-b border-slate-100 bg-white py-14 sm:py-16">
+        <section id="faq" className="scroll-mt-24 border-b border-slate-100 bg-[#F8FAFC] py-14 sm:py-16">
           <div className="mx-auto max-w-3xl px-4">
             <SectionEyebrow>{t.faqEyebrow}</SectionEyebrow>
             <h2
@@ -686,19 +914,22 @@ export default function ClubLandingPage() {
             >
               {t.faqTitle}
             </h2>
+            <p className="mt-3 text-slate-600">{t.faqLead}</p>
             <div className="mt-8 space-y-3">
               {t.faq.map((item) => (
                 <details
                   key={item.q}
-                  className="group rounded-2xl border border-slate-200 bg-[#F8FAFC] px-5 py-4 open:bg-white open:shadow-sm"
+                  className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 open:shadow-sm"
                 >
-                  <summary className="cursor-pointer list-none text-sm font-bold text-[#0F172A] marker:content-none [&::-webkit-details-marker]:hidden">
+                  <summary className="cursor-pointer list-none text-base font-bold text-[#0F172A] marker:content-none [&::-webkit-details-marker]:hidden">
                     <span className="flex items-start justify-between gap-3">
                       {item.q}
                       <ChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-[#E11D48] transition group-open:rotate-90" />
                     </span>
                   </summary>
-                  <p className="mt-3 text-sm leading-relaxed text-slate-600">{item.a}</p>
+                  <p className="mt-3 max-w-none text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+                    {item.a}
+                  </p>
                 </details>
               ))}
             </div>
