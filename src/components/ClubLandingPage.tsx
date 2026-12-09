@@ -282,7 +282,7 @@ export default function ClubLandingPage() {
             >
               Organizadores
             </a>
-            <a href="/" className="px-2 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48] sm:px-3">
+            <a href="/login" className="px-2 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48] sm:px-3">
               Entrar
             </a>
             <a
@@ -780,7 +780,7 @@ export default function ClubLandingPage() {
                     </a>
                   </li>
                   <li>
-                    <a href="/" className="transition hover:text-[#E11D48]">
+                    <a href="/login" className="transition hover:text-[#E11D48]">
                       Entrar
                     </a>
                   </li>
