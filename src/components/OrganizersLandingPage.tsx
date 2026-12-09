@@ -166,7 +166,7 @@ export default function OrganizersLandingPage() {
               alt="Padel1"
               className="h-9 w-auto max-w-[11rem] sm:h-10 sm:max-w-[13rem]"
             />
-            <span className="hidden rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#E11D48] sm:inline">
+            <span className="rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#E11D48] lg:hidden">
               {t.navOrganizers}
             </span>
           </a>
@@ -227,7 +227,7 @@ export default function OrganizersLandingPage() {
               href="#planos"
               className="whitespace-nowrap rounded-xl bg-[#E11D48] px-3 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626] sm:px-4"
             >
-              {t.navPlans}
+              {t.choosePlan}
             </a>
           </div>
         </div>
