@@ -31,10 +31,11 @@ function stripAiCopy(text: string | null | undefined): string {
   return text
     .replace(/\s*[—\-–]\s*reserva automática de campos/gi, '')
     .replace(/\s*via Inteligência Artificial\.?/gi, '.')
-    .replace(/\s*IA\b/gi, '')
-    .replace(/\s*Agente\s*/gi, '')
+    .replace(/\bIA\b/gi, '')
+    .replace(/\bAgente\b/gi, '')
     .replace(/TODOS OS MÓDULOS\s*\([^)]*\)/gi, 'Tour + Manager + Bar')
     .replace(/\s{2,}/g, ' ')
+    .replace(/\s+\./g, '.')
     .trim()
 }
 
@@ -332,11 +333,21 @@ export default function ClubLandingPage() {
               </a>
             </div>
           </div>
-          <div className="relative flex justify-center">
-            <PhoneMockup src={APP_SHOTS.rankings} alt="Rankings na app Padel1" float="right" caption="App jogadores · Rankings" />
-            <div className="pointer-events-none absolute -bottom-4 -left-4 hidden w-[48%] sm:block">
-              <PhoneMockup src={APP_SHOTS.resultadosTorneios} alt="Resultados de torneios" float="left" className="scale-[0.9]" />
-            </div>
+          <div className="relative flex justify-center gap-4 sm:justify-end">
+            <PhoneMockup
+              src={APP_SHOTS.rankings}
+              alt="Rankings na app Padel1"
+              float="right"
+              caption="App jogadores · Rankings"
+              className="w-[min(100%,230px)]"
+            />
+            <PhoneMockup
+              src={APP_SHOTS.resultadosTorneios}
+              alt="Resultados de torneios"
+              float="left"
+              caption="Torneios · Resultados"
+              className="mt-10 hidden w-[min(100%,210px)] sm:block"
+            />
           </div>
         </div>
       </section>
