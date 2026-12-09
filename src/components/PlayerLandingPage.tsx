@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import { useI18n } from '../lib/i18nContext'
 import { getPlayerLandingCopy } from '../lib/playerLandingI18n'
-import { clubsPath, organizersPath, PADEL1_STORE_URL } from '../lib/store'
+import { blogPath, clubsPath, organizersPath, PADEL1_STORE_URL } from '../lib/store'
 import {
   dateLocaleForLanguage,
   fetchPlatformStats,
@@ -185,6 +185,9 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
             <a href={organizersPath(language)} className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {c.navOrganizers}
             </a>
+            <a href={blogPath(language)} className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+              {c.navBlog}
+            </a>
             <a
               href={PADEL1_STORE_URL}
               target="_blank"
@@ -256,6 +259,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
                 ['#funcoes', c.navFeatures],
                 [clubsPath(language), c.navClubs],
                 [organizersPath(language), c.navOrganizers],
+                [blogPath(language), c.navBlog],
                 [PADEL1_STORE_URL, c.navStore],
               ].map(([href, label]) => (
                 <a

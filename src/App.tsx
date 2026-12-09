@@ -13,8 +13,9 @@ import { useI18n } from './lib/i18nContext'
 import PlayerLandingPage from './components/PlayerLandingPage'
 import ClubLandingPage from './components/ClubLandingPage'
 import OrganizersLandingPage from './components/OrganizersLandingPage'
+import BlogPage from './components/BlogPage'
 import PublicTournamentPage, { PublicTournamentsListPage } from './components/PublicTournamentPage'
-import { clubsPath, organizersPath, parseClubsPath, parseOrganizersPath } from './lib/store'
+import { blogPath, clubsPath, organizersPath, parseBlogPath, parseClubsPath, parseOrganizersPath } from './lib/store'
 import { parseTournamentPath } from './lib/publicTournaments'
 import type { Language } from './lib/translations'
 
@@ -209,11 +210,16 @@ function App() {
     const parsed = parseTournamentPath(window.location.pathname)
     return parsed && 'id' in parsed ? parsed.id : null
   })
-  const [publicPage, setPublicPage] = useState<'landing' | 'clubs' | 'organizers' | 'tournaments' | 'tournament' | 'login' | 'register' | 'forgot-password' | 'reset-password'>(() => {
+  const [publicBlogSlug, setPublicBlogSlug] = useState<string | null>(() => {
+    const parsed = parseBlogPath(window.location.pathname)
+    return parsed?.slug ?? null
+  })
+  const [publicPage, setPublicPage] = useState<'landing' | 'clubs' | 'organizers' | 'blog' | 'tournaments' | 'tournament' | 'login' | 'register' | 'forgot-password' | 'reset-password'>(() => {
     const p = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
     const tour = parseTournamentPath(p)
     if (tour && 'id' in tour) return 'tournament'
     if (tour && 'list' in tour) return 'tournaments'
+    if (parseBlogPath(p)) return 'blog'
     if (parseOrganizersPath(p)) return 'organizers'
     if (parseClubsPath(p)) return 'clubs'
     if (p === '/login') return 'login'
@@ -326,35 +332,62 @@ function App() {
     }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- só no mount / deep-link
 
+  // /blog, /{locale}/blog, /blog/{slug} — sincroniza locale da URL
+  useEffect(() => {
+    const parsed = parseBlogPath(window.location.pathname)
+    if (!parsed) return
+    const canonical = blogPath(parsed.locale, parsed.slug || undefined)
+    const current = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
+    if (current !== canonical) {
+      window.history.replaceState({}, '', canonical)
+    }
+    setPublicBlogSlug(parsed.slug)
+    if (parsed.locale !== language) {
+      setLanguage(parsed.locale as Language)
+    }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps -- só no mount / deep-link
+
   useEffect(() => {
     const onPopState = () => {
       const p = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
       const tour = parseTournamentPath(p)
       const org = parseOrganizersPath(p)
       const clubs = parseClubsPath(p)
+      const blog = parseBlogPath(p)
       if (tour && 'id' in tour) {
         setPublicTournamentId(tour.id)
+        setPublicBlogSlug(null)
         setPublicPage('tournament')
       } else if (tour && 'list' in tour) {
         setPublicTournamentId(null)
+        setPublicBlogSlug(null)
         setPublicPage('tournaments')
+      } else if (blog) {
+        setPublicTournamentId(null)
+        setPublicBlogSlug(blog.slug)
+        if (blog.locale !== language) setLanguage(blog.locale as Language)
+        const canonical = blogPath(blog.locale, blog.slug || undefined)
+        if (p !== canonical) window.history.replaceState({}, '', canonical)
+        setPublicPage('blog')
       } else if (org) {
         setPublicTournamentId(null)
+        setPublicBlogSlug(null)
         if (org.locale && org.locale !== language) setLanguage(org.locale as Language)
         else if (!org.locale) window.history.replaceState({}, '', organizersPath(language))
         setPublicPage('organizers')
       } else if (clubs) {
         setPublicTournamentId(null)
+        setPublicBlogSlug(null)
         if (clubs.locale !== language) setLanguage(clubs.locale as Language)
         const canonical = clubsPath(clubs.locale)
         if (p !== canonical) window.history.replaceState({}, '', canonical)
         setPublicPage('clubs')
       }
-      else if (p === '/login') { setPublicTournamentId(null); setPublicPage('login') }
-      else if (p === '/forgot-password') { setPublicTournamentId(null); setPublicPage('forgot-password') }
-      else if (p === '/reset-password') { setPublicTournamentId(null); setPublicPage('reset-password') }
-      else if (p === '/register') { setPublicTournamentId(null); setPublicPage('register'); setShowRegister(true) }
-      else { setPublicTournamentId(null); setPublicPage('landing'); setShowRegister(false) }
+      else if (p === '/login') { setPublicTournamentId(null); setPublicBlogSlug(null); setPublicPage('login') }
+      else if (p === '/forgot-password') { setPublicTournamentId(null); setPublicBlogSlug(null); setPublicPage('forgot-password') }
+      else if (p === '/reset-password') { setPublicTournamentId(null); setPublicBlogSlug(null); setPublicPage('reset-password') }
+      else if (p === '/register') { setPublicTournamentId(null); setPublicBlogSlug(null); setPublicPage('register'); setShowRegister(true) }
+      else { setPublicTournamentId(null); setPublicBlogSlug(null); setPublicPage('landing'); setShowRegister(false) }
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -726,12 +759,15 @@ function App() {
     }
   }, [dashboardData, edgeEnrichedData])
 
-  // Páginas públicas (torneios / B2B) — fora do auth guard
+  // Páginas públicas (torneios / B2B / blog) — fora do auth guard
   if (publicPage === 'clubs') {
     return <ClubLandingPage />
   }
   if (publicPage === 'organizers') {
     return <OrganizersLandingPage />
+  }
+  if (publicPage === 'blog') {
+    return <BlogPage slug={publicBlogSlug} />
   }
   if (publicPage === 'tournaments') {
     return (

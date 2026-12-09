@@ -12,6 +12,7 @@ export type PlayerLandingCopy = {
   navFeatures: string
   navClubs: string
   navOrganizers: string
+  navBlog: string
   navStore: string
   navAria: string
   menuAria: string
@@ -86,6 +87,7 @@ const pt: PlayerLandingCopy = {
   navFeatures: 'Funções',
   navClubs: 'Clubes',
   navOrganizers: 'Organizadores',
+  navBlog: 'Blog',
   navStore: 'Loja',
   navAria: 'Principal',
   menuAria: 'Menu',
@@ -218,6 +220,7 @@ const en: PlayerLandingCopy = {
   navFeatures: 'Features',
   navClubs: 'Clubs',
   navOrganizers: 'Organizers',
+  navBlog: 'Blog',
   navStore: 'Store',
   navAria: 'Primary',
   menuAria: 'Menu',
@@ -350,6 +353,7 @@ const es: PlayerLandingCopy = {
   navFeatures: 'Funciones',
   navClubs: 'Clubes',
   navOrganizers: 'Organizadores',
+  navBlog: 'Blog',
   navStore: 'Tienda',
   navAria: 'Principal',
   menuAria: 'Menú',
@@ -482,6 +486,7 @@ const fr: PlayerLandingCopy = {
   navFeatures: 'Fonctions',
   navClubs: 'Clubs',
   navOrganizers: 'Organisateurs',
+  navBlog: 'Blog',
   navStore: 'Boutique',
   navAria: 'Principal',
   menuAria: 'Menu',

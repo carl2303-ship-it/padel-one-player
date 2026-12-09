@@ -47,3 +47,31 @@ export function parseClubsPath(
   if (m) return { locale: m[1] }
   return null
 }
+
+const BLOG_LOCALES = ORGANIZERS_LOCALES
+
+/**
+ * Blog público padel1.app:
+ * - índice: `/blog` ou `/{locale}/blog`
+ * - artigo: `/blog/{slug}` ou `/{locale}/blog/{slug}`
+ */
+export function blogPath(lang?: string, slug?: string): string {
+  const locale = lang && BLOG_LOCALES.has(lang) ? lang : 'pt'
+  const base = locale === 'pt' ? '/blog' : `/${locale}/blog`
+  if (!slug) return base
+  return `${base}/${encodeURIComponent(slug)}`
+}
+
+export function parseBlogPath(
+  pathname: string
+): { locale: string; slug: string | null } | null {
+  const p = (pathname || '/').replace(/\/+$/, '') || '/'
+  if (p === '/blog') return { locale: 'pt', slug: null }
+  let m = p.match(/^\/blog\/([^/]+)$/)
+  if (m) return { locale: 'pt', slug: decodeURIComponent(m[1]) }
+  m = p.match(/^\/(pt|en|es|fr)\/blog$/)
+  if (m) return { locale: m[1], slug: null }
+  m = p.match(/^\/(pt|en|es|fr)\/blog\/([^/]+)$/)
+  if (m) return { locale: m[1], slug: decodeURIComponent(m[2]) }
+  return null
+}
