@@ -185,13 +185,13 @@ export default function OrganizersLandingPage() {
             >
               {t.navOrganizers}
             </a>
-            <a href="#como-funciona" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+            <a href="#como-funciona" className="whitespace-nowrap px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {t.navHow}
             </a>
-            <a href="#planos" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+            <a href="#planos" className="whitespace-nowrap px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {t.navPlans}
             </a>
-            <a href="#faq" className="px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
+            <a href="#faq" className="whitespace-nowrap px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-[#E11D48]">
               {t.navFaq}
             </a>
           </nav>
@@ -222,9 +222,9 @@ export default function OrganizersLandingPage() {
             </a>
             <a
               href="#planos"
-              className="rounded-xl bg-[#E11D48] px-3 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626] sm:px-4"
+              className="whitespace-nowrap rounded-xl bg-[#E11D48] px-3 py-2 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#DC2626] sm:px-4"
             >
-              {t.ctaPlans}
+              {t.navPlans}
             </a>
           </div>
         </div>
