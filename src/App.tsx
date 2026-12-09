@@ -201,7 +201,7 @@ function App() {
   const [showRegister, setShowRegister] = useState(false)
   const [passwordRecovery, setPasswordRecovery] = useState(false)
   const [publicPage, setPublicPage] = useState<'landing' | 'clubs' | 'login' | 'register' | 'forgot-password' | 'reset-password'>(() => {
-    const p = window.location.pathname
+    const p = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
     if (p === '/clubs') return 'clubs'
     if (p === '/login') return 'login'
     if (p === '/register') return 'register'
@@ -287,7 +287,7 @@ function App() {
 
   useEffect(() => {
     const onPopState = () => {
-      const p = window.location.pathname
+      const p = (window.location.pathname || '/').replace(/\/+$/, '') || '/'
       if (p === '/clubs') setPublicPage('clubs')
       else if (p === '/login') setPublicPage('login')
       else if (p === '/forgot-password') setPublicPage('forgot-password')
