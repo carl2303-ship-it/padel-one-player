@@ -788,7 +788,7 @@ function App() {
           <div className="flex items-center gap-3">
             <img 
               src="/icon.png" 
-              alt="Padel One" 
+              alt="Padel1" 
               className="w-10 h-10 rounded-xl shadow-sm"
             />
             <div>
@@ -1483,9 +1483,9 @@ function LoginScreen({ phone, setPhone, password, setPassword, showPassword, set
         {/* Logo */}
         <div className="mb-8 animate-fade-in">
           <img 
-            src="/icon.png" 
-            alt="Padel One" 
-            className="w-24 h-24 rounded-3xl shadow-xl"
+            src="/logo.png" 
+            alt="Padel1" 
+            className="h-20 w-auto max-w-[16rem] rounded-2xl shadow-xl"
           />
         </div>
 

@@ -241,13 +241,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-lg">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <a href="/" className="flex min-w-0 items-center gap-2">
-            <img src="/icon.png" alt="Padel1" className="h-9 w-9 rounded-xl" />
-            <span
-              className="truncate text-xl font-extrabold tracking-tight text-[#0F172A] sm:text-2xl"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              Padel1
-            </span>
+            <img src="/logo.png" alt="Padel1" className="h-9 w-auto max-w-[9.5rem] sm:h-10 sm:max-w-[11rem]" />
           </a>
 
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
@@ -725,10 +719,7 @@ export default function PlayerLandingPage({ onLogin, onRegister }: { onLogin: ()
           <div className="mb-10 flex flex-col items-start justify-between gap-8 md:flex-row">
             <div>
               <div className="mb-3 flex items-center gap-2">
-                <img src="/icon.png" alt="Padel1" className="h-8 w-8 rounded-lg" />
-                <span className="text-lg font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
-                  Padel1
-                </span>
+                <img src="/logo.png" alt="Padel1" className="h-8 w-auto max-w-[9rem]" />
               </div>
               <p className="max-w-xs text-sm leading-relaxed">
                 Padel sem WhatsApp — Elo real, jogos certos e Store oficial.

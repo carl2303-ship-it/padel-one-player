@@ -262,10 +262,7 @@ export default function ClubLandingPage() {
       <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-lg">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <a href="/clubs" className="flex min-w-0 items-center gap-2">
-            <img src="/icon.png" alt="Padel1" className="h-9 w-9 rounded-xl" />
-            <span className="truncate text-xl font-extrabold tracking-tight sm:text-2xl" style={{ fontFamily: 'var(--font-display)' }}>
-              Padel1
-            </span>
+            <img src="/logo.png" alt="Padel1" className="h-9 w-auto max-w-[9.5rem] sm:h-10 sm:max-w-[11rem]" />
             <span className="hidden rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#E11D48] sm:inline">
               Clubes
             </span>
@@ -731,10 +728,7 @@ export default function ClubLandingPage() {
           <div className="mb-10 flex flex-col items-start justify-between gap-8 md:flex-row">
             <div>
               <div className="mb-3 flex items-center gap-2">
-                <img src="/icon.png" alt="Padel1" className="h-8 w-8 rounded-lg" />
-                <span className="text-lg font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
-                  Padel1
-                </span>
+                <img src="/logo.png" alt="Padel1" className="h-8 w-auto max-w-[9rem]" />
               </div>
               <p className="max-w-xs text-sm leading-relaxed">
                 Ecossistema B2B para clubes e resorts — Light ou Full / Manager + Smart Courts.
