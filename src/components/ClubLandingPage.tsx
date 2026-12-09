@@ -175,6 +175,7 @@ export default function ClubLandingPage() {
       user_agent: typeof navigator !== 'undefined' ? navigator.userAgent.slice(0, 280) : null,
       meta: { path: window.location.pathname },
     }
+    // Sem .select(): RETURNING exigiria policy SELECT (lead não é público).
     const { error } = await supabase.from('club_demo_leads').insert(payload)
     if (error) {
       setFormStatus('error')
