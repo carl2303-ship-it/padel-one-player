@@ -143,6 +143,7 @@ import {
   type PartnerInvite,
   } from './lib/partnerMatch'
 import { fetchClientModules,
+  fetchAnyClubHasManager,
   derivePlayerFeatures,
   EMPTY_MODULES,
   type ClientModulesResult } from './lib/useClientModules'
@@ -230,6 +231,8 @@ function App() {
   })
   const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false)
   const [clientModules, setClientModules] = useState<ClientModulesResult>(EMPTY_MODULES)
+  /** Bolinha Reservar: ≥1 clube com pack manager/total — não só o favorito. */
+  const [canBook, setCanBook] = useState(false)
   const playerFeatures = useMemo(() => {
     if (!player?.favorite_club_id) {
       return {
@@ -242,7 +245,7 @@ function App() {
     }
     return derivePlayerFeatures(clientModules)
   }, [clientModules, player?.favorite_club_id])
-  const { isLiteMode, canBook, canFindGame, canLearn, canRewards } = playerFeatures
+  const { isLiteMode, canFindGame, canLearn, canRewards } = playerFeatures
 
   const clearDashboardSession = () => {
     setDashboardData(null)
@@ -283,6 +286,18 @@ function App() {
     })
     return () => { cancelled = true }
   }, [player?.favorite_club_id])
+
+  useEffect(() => {
+    if (!isAuthenticated || !player?.id) {
+      setCanBook(false)
+      return
+    }
+    let cancelled = false
+    fetchAnyClubHasManager().then((ok) => {
+      if (!cancelled) setCanBook(ok)
+    })
+    return () => { cancelled = true }
+  }, [isAuthenticated, player?.id])
 
   // GPS pontual: actualiza lat/lng do jogador (descoberta zona 50 km)
   useEffect(() => {
@@ -2414,8 +2429,11 @@ function HomeScreen({
         </div>
       )}
 
-      {/* Quick Actions — Resultado Rápido + Marketplace após Rankings */}
-      <div className="grid grid-cols-6 gap-1 sm:gap-2">
+      {/* Quick Actions — Reservar 1º à esquerda se ≥1 clube com manager */}
+      <div className={`grid ${canBook ? 'grid-cols-7' : 'grid-cols-6'} gap-1 sm:gap-2`}>
+        {canBook && (
+          <ActionButton icon={Calendar} label={t.home.book} color="lime" onClick={onOpenBooking} />
+        )}
         <ActionButton icon={Trophy} label={t.home.tournaments} color="amber" onClick={onOpenCompete} />
         <ActionButton icon={Gamepad2} label={t.home.findGame} color="purple" emoji="🎾" onClick={onOpenFindGame} />
         <ActionButton icon={Target} label="Resultados" color="rose" emoji="📊" onClick={onOpenMyResults} />

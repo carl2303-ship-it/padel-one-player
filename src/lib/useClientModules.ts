@@ -108,3 +108,28 @@ export async function fetchClientModules(
   if (error || !data) return EMPTY_MODULES;
   return parseModules(data);
 }
+
+/**
+ * True se ≥1 clube activo tiver o módulo `manager` (pack manager / pack total).
+ * Não depende do clube favorito — usado para a bolinha «Reservar» na home.
+ */
+export async function fetchAnyClubHasManager(): Promise<boolean> {
+  const { data: clubs, error } = await supabase
+    .from('clubs')
+    .select('id')
+    .eq('is_active', true)
+    .not('owner_id', 'is', null)
+    .order('name');
+
+  if (error || !clubs?.length) return false;
+
+  const BATCH = 8;
+  for (let i = 0; i < clubs.length; i += BATCH) {
+    const slice = clubs.slice(i, i + BATCH);
+    const flags = await Promise.all(
+      slice.map(async (c) => (await fetchClientModules('club', c.id)).hasManager)
+    );
+    if (flags.some(Boolean)) return true;
+  }
+  return false;
+}
