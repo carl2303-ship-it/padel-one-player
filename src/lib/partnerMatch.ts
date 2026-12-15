@@ -34,6 +34,28 @@ export type PartnerMatchRequesterSummary = {
   acceptedInviteeName?: string | null;
 };
 
+/** Pedidos que eu enviei (ainda abertos / à espera de confirmação). */
+export type OutgoingPartnerItem = {
+  requestId: string;
+  status: string;
+  tournament_id: string;
+  tournament_name?: string;
+  category_name?: string | null;
+  created_at: string;
+  invitationsTotal: number;
+  pending: number;
+  accepted: number;
+  acceptedInviteId?: string | null;
+  acceptedInviteeName?: string | null;
+  acceptedInviteeUserId?: string | null;
+  acceptedInviteeAvatarUrl?: string | null;
+};
+
+export type PartnerMatchInbox = {
+  incoming: PartnerInvite[];
+  outgoing: OutgoingPartnerItem[];
+};
+
 async function callFn<T = any>(name: string, payload: any): Promise<T> {
   async function getAccessToken(): Promise<string | null> {
     const { data: sessionData } = await supabase.auth.getSession();
@@ -97,7 +119,11 @@ export async function acceptPartnerInvite(inviteId: string): Promise<{
   return callFn("accept-partner-invite", { inviteId });
 }
 
-export async function confirmPartnerMatch(inviteId: string): Promise<{ checkoutUrl?: string | null; teamId?: string }> {
+export async function confirmPartnerMatch(inviteId: string): Promise<{
+  checkoutUrl?: string | null;
+  teamId?: string;
+  payAtClub?: boolean;
+}> {
   return callFn("confirm-partner-match", { inviteId });
 }
 
@@ -226,6 +252,160 @@ export async function fetchPendingPartnerInvites(playerAccountId: string): Promi
     tournament_name: row.tournament?.name,
     category_name: row.category?.name,
   }));
+}
+
+/** Contas (player_accounts.id) ligadas ao auth actual + conta activa. */
+async function resolveMyAccountIds(playerAccountId: string): Promise<{ userId: string | null; accountIds: string[] }> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  const userId = sessionData.session?.user?.id ?? null;
+  let accountIds = playerAccountId ? [playerAccountId] : [];
+  if (userId) {
+    const { data: accRows } = await supabase.from("player_accounts").select("id").eq("user_id", userId);
+    const ids = (accRows ?? []).map((r: { id: string }) => r.id).filter(Boolean);
+    accountIds = [...new Set([...ids, ...accountIds])];
+  }
+  return { userId, accountIds };
+}
+
+/**
+ * Pedidos de parceiro que eu enviei e ainda precisam de atenção
+ * (open com convites, ou awaiting_confirmation para confirmar inscrição).
+ */
+export async function fetchOutgoingPartnerRequests(playerAccountId: string): Promise<OutgoingPartnerItem[]> {
+  const { userId, accountIds } = await resolveMyAccountIds(playerAccountId);
+  if (!userId && accountIds.length === 0) return [];
+
+  let reqQuery = supabase
+    .from("partner_match_requests")
+    .select("id, status, tournament_id, category_id, created_at, requester_player_account_id")
+    .in("status", ["open", "awaiting_confirmation"])
+    .order("created_at", { ascending: false });
+
+  if (userId) {
+    reqQuery = reqQuery.eq("requester_user_id", userId);
+  } else {
+    reqQuery = reqQuery.in("requester_player_account_id", accountIds);
+  }
+
+  const { data: requests, error: reqErr } = await reqQuery;
+  if (reqErr || !requests?.length) return [];
+
+  const requestIds = requests.map((r: { id: string }) => r.id);
+  const tournamentIds = [...new Set(requests.map((r: { tournament_id: string }) => r.tournament_id).filter(Boolean))];
+  const categoryIds = [...new Set(requests.map((r: { category_id: string | null }) => r.category_id).filter(Boolean))] as string[];
+
+  const [{ data: inviteRows }, { data: tournaments }, { data: categories }] = await Promise.all([
+    supabase
+      .from("partner_match_invites")
+      .select("id, request_id, status, invitee_player_account_id")
+      .in("request_id", requestIds),
+    tournamentIds.length
+      ? supabase.from("tournaments").select("id, name").in("id", tournamentIds)
+      : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+    categoryIds.length
+      ? supabase.from("tournament_categories").select("id, name").in("id", categoryIds)
+      : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+  ]);
+
+  const tourNameById = new Map((tournaments ?? []).map((t: { id: string; name: string }) => [t.id, t.name]));
+  const catNameById = new Map((categories ?? []).map((c: { id: string; name: string }) => [c.id, c.name]));
+
+  const invitesByRequest = new Map<string, { id: string; status: string; invitee_player_account_id: string }[]>();
+  for (const row of inviteRows ?? []) {
+    const r = row as { id: string; request_id: string; status: string; invitee_player_account_id: string };
+    if (!invitesByRequest.has(r.request_id)) invitesByRequest.set(r.request_id, []);
+    invitesByRequest.get(r.request_id)!.push(r);
+  }
+
+  const acceptedInviteeIds = new Set<string>();
+  for (const rows of invitesByRequest.values()) {
+    for (const inv of rows) {
+      if (inv.status === "accepted") acceptedInviteeIds.add(inv.invitee_player_account_id);
+    }
+  }
+
+  const { data: inviteeProfiles } = acceptedInviteeIds.size
+    ? await supabase
+        .from("player_accounts")
+        .select("id, name, avatar_url, user_id")
+        .in("id", [...acceptedInviteeIds])
+    : { data: [] as { id: string; name: string | null; avatar_url: string | null; user_id: string | null }[] };
+  const profileById = new Map((inviteeProfiles ?? []).map((p) => [p.id, p]));
+
+  // Já inscrito neste torneio → não mostrar no inbox (já concluiu)
+  let enrolledTournamentIds = new Set<string>();
+  if (tournamentIds.length > 0 && accountIds.length > 0) {
+    const { data: enrolledPlayers } = await supabase
+      .from("players")
+      .select("tournament_id")
+      .in("player_account_id", accountIds)
+      .in("tournament_id", tournamentIds);
+    for (const p of enrolledPlayers ?? []) enrolledTournamentIds.add((p as { tournament_id: string }).tournament_id);
+  }
+
+  const out: OutgoingPartnerItem[] = [];
+  for (const req of requests as {
+    id: string;
+    status: string;
+    tournament_id: string;
+    category_id: string | null;
+    created_at: string;
+  }[]) {
+    if (enrolledTournamentIds.has(req.tournament_id)) continue;
+    const rows = invitesByRequest.get(req.id) ?? [];
+    let pending = 0;
+    let accepted = 0;
+    let acceptedInviteId: string | null = null;
+    let acceptedInviteeAccountId: string | null = null;
+    for (const inv of rows) {
+      if (inv.status === "pending") pending++;
+      if (inv.status === "accepted") {
+        accepted++;
+        acceptedInviteId = inv.id;
+        acceptedInviteeAccountId = inv.invitee_player_account_id;
+      }
+    }
+    // Pedido open sem ninguém a responder e sem convites — ainda útil mostrar
+    if (req.status === "open" && pending === 0 && accepted === 0 && rows.length === 0) {
+      // manter: utilizador pode querer cancelar / reenviar
+    }
+    const profile = acceptedInviteeAccountId ? profileById.get(acceptedInviteeAccountId) : null;
+    out.push({
+      requestId: req.id,
+      status: req.status,
+      tournament_id: req.tournament_id,
+      tournament_name: tourNameById.get(req.tournament_id),
+      category_name: req.category_id ? catNameById.get(req.category_id) ?? null : null,
+      created_at: req.created_at,
+      invitationsTotal: rows.length,
+      pending,
+      accepted,
+      acceptedInviteId,
+      acceptedInviteeName: profile?.name ?? null,
+      acceptedInviteeUserId: profile?.user_id ?? null,
+      acceptedInviteeAvatarUrl: profile?.avatar_url ?? null,
+    });
+  }
+
+  // Aceites primeiro (acção necessária), depois abertos
+  out.sort((a, b) => {
+    const score = (x: OutgoingPartnerItem) =>
+      x.status === "awaiting_confirmation" || x.accepted > 0 ? 0 : 1;
+    const s = score(a) - score(b);
+    if (s !== 0) return s;
+    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+  });
+
+  return out;
+}
+
+/** Inbox completo: pedidos que me fizeram + pedidos que eu fiz. */
+export async function fetchPartnerMatchInbox(playerAccountId: string): Promise<PartnerMatchInbox> {
+  const [incoming, outgoing] = await Promise.all([
+    fetchPendingPartnerInvites(playerAccountId),
+    fetchOutgoingPartnerRequests(playerAccountId),
+  ]);
+  return { incoming, outgoing };
 }
 
 export async function fetchPartnerMatchRequesterSummary(tournamentId: string): Promise<PartnerMatchRequesterSummary | null> {

@@ -183,11 +183,11 @@ export default function FindGameScreen({
         }
         if (onRefresh) onRefresh()
       } else {
-        alert(result.error || 'Erro ao registar resultado')
+        alert(result.error || t.games.registerResultError || 'Erro ao registar resultado')
       }
     } catch (err) {
       console.error('[QuickResult] Error:', err)
-      alert('Erro ao registar resultado')
+      alert(t.games.registerResultError || 'Erro ao registar resultado')
     }
     setQrSubmitting(false)
   }
@@ -568,18 +568,18 @@ export default function FindGameScreen({
         } catch (_) { /* ignore */ }
       }
     } else {
-      alert(result.error || 'Erro ao criar jogo')
+      alert(result.error || t.booking.createError || 'Erro ao criar jogo')
     }
   }
 
   // Create a game at any club (with or without reserved court)
   const handleCreateFreeGame = async () => {
     if (!userId || !createSelectedClub) {
-      alert('Escolhe um clube')
+      alert(t.games.chooseClubAlert || 'Escolhe um clube')
       return
     }
     if (!createDate || !createTime) {
-      alert('Indica a data e hora')
+      alert(t.games.indicateDateTime || 'Indica a data e hora')
       return
     }
     setCreating(true)
@@ -618,9 +618,9 @@ export default function FindGameScreen({
           })
         } catch (_) { /* ignore */ }
       }
-      alert('Jogo criado! Aparece em Jogos Abertos e os jogadores do teu nível recebem alerta.')
+      alert(t.games.gameCreatedAlert || 'Jogo criado!')
     } else {
-      alert(result.error || 'Erro ao criar jogo')
+      alert(result.error || t.booking.createError || 'Erro ao criar jogo')
     }
   }
 
@@ -650,7 +650,7 @@ export default function FindGameScreen({
 
   const handleAddClub = async () => {
     if (!newClubName.trim()) {
-      alert('Indica o nome do clube')
+      alert(t.games.indicateClubName || 'Indica o nome do clube')
       return
     }
     setAddingClub(true)
@@ -660,7 +660,7 @@ export default function FindGameScreen({
     })
     setAddingClub(false)
     if (!result.success || !result.club) {
-      alert(result.error || 'Erro ao adicionar clube')
+      alert(result.error || t.games.addClubError || 'Erro ao adicionar clube')
       return
     }
     const club = {
@@ -819,7 +819,7 @@ export default function FindGameScreen({
             <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
               game.court_reserved ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'
             }`}>
-              {game.court_reserved ? 'Campo reservado' : 'Sem reserva de campo'}
+              {game.court_reserved ? (t.home.courtReserved || 'Campo reservado') : (t.home.noCourtReservation || 'Sem reserva de campo')}
             </span>
             {game.court_name && (
               <span className="flex items-center gap-1">
@@ -1488,36 +1488,36 @@ export default function FindGameScreen({
 
               {/* Court reserved toggle */}
               <div className="card p-4 space-y-3">
-                <h3 className="text-sm font-semibold text-gray-900">Campo reservado?</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{t.games.courtReservedQuestion || 'Campo reservado?'}</h3>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setCreateCourtReserved(false)}
                     className={`py-2.5 rounded-xl text-sm font-semibold border ${!createCourtReserved ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-700 border-gray-200'}`}
                   >
-                    Não
+                    {t.common.no || 'Não'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setCreateCourtReserved(true)}
                     className={`py-2.5 rounded-xl text-sm font-semibold border ${createCourtReserved ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-700 border-gray-200'}`}
                   >
-                    Sim
+                    {t.common.yes || 'Sim'}
                   </button>
                 </div>
                 <p className="text-xs text-gray-500">
                   {createCourtReserved
-                    ? 'Os jogadores já têm (ou vão ter) campo reservado fora da app. Horários livres só aparecem para clubes com gestão integral (módulo manager).'
-                    : 'Jogo social sem reserva de campo no clube — ideal para qualquer clube.'}
+                    ? (t.games.courtReservedYesHint || 'Campo reservado fora da app.')
+                    : (t.games.courtReservedNoHint || 'Jogo social sem reserva de campo.')}
                 </p>
               </div>
 
               {/* Date / time / duration / gender */}
               <div className="card p-4 space-y-3">
-                <h3 className="text-sm font-semibold text-gray-900">Quando</h3>
+                <h3 className="text-sm font-semibold text-gray-900">{t.games.whenLabel || 'Quando'}</h3>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">Data</label>
+                    <label className="text-xs text-gray-500 mb-1 block">{t.common.date || 'Data'}</label>
                     <input
                       type="date"
                       value={createDate}
@@ -1527,7 +1527,7 @@ export default function FindGameScreen({
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-gray-500 mb-1 block">Hora</label>
+                    <label className="text-xs text-gray-500 mb-1 block">{t.common.time || 'Hora'}</label>
                     <input
                       type="time"
                       value={createTime}
@@ -1537,7 +1537,7 @@ export default function FindGameScreen({
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Duração</label>
+                  <label className="text-xs text-gray-500 mb-1 block">{t.games.duration || 'Duração'}</label>
                   <div className="flex gap-2">
                     {[60, 90, 120].map(d => (
                       <button
@@ -1552,13 +1552,13 @@ export default function FindGameScreen({
                   </div>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Género</label>
+                  <label className="text-xs text-gray-500 mb-1 block">{t.booking.gender || 'Género'}</label>
                   <div className="grid grid-cols-4 gap-1.5">
                     {([
-                      ['all', 'Todos'],
-                      ['male', 'Masc'],
-                      ['female', 'Fem'],
-                      ['mixed', 'Misto'],
+                      ['all', t.games.all],
+                      ['male', t.games.male],
+                      ['female', t.games.female],
+                      ['mixed', t.games.mixed],
                     ] as const).map(([value, label]) => (
                       <button
                         key={value}
@@ -1572,7 +1572,7 @@ export default function FindGameScreen({
                   </div>
                 </div>
                 <p className="text-xs text-gray-500">
-                  Nível do jogo: {(Math.max(0.5, playerLevel - 0.5)).toFixed(1)} – {(playerLevel + 0.5).toFixed(1)} (baseado no teu nível)
+                  {(t.games.gameLevelRange || 'Nível do jogo: {min} – {max}').replace('{min}', (Math.max(0.5, playerLevel - 0.5)).toFixed(1)).replace('{max}', (playerLevel + 0.5).toFixed(1))}
                 </p>
               </div>
 
@@ -1582,8 +1582,8 @@ export default function FindGameScreen({
                   <h3 className="text-sm font-semibold text-gray-900">{t.common.gameType || 'Tipo de jogo'}</h3>
                   <p className="text-xs text-gray-500">
                     {createGameType === 'competitive'
-                      ? 'Competitivo conta para o teu nível.'
-                      : 'Amigável não altera o nível.'}
+                      ? (t.games.competitiveLevelHint || 'Competitivo conta para o teu nível.')
+                      : (t.games.friendlyLevelHint || 'Amigável não altera o nível.')}
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -1611,7 +1611,7 @@ export default function FindGameScreen({
               {/* Lineup: 4 bolinhas */}
               <div className="card p-4 space-y-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-900">Jogadores</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{t.games.playersLabel || t.games.players || 'Jogadores'}</h3>
                   <p className="text-xs text-gray-500">Tu ficas na posição 1. Podes adicionar jogadores Padel1 nos outros lugares.</p>
                 </div>
                 <div className="flex items-start gap-4">
@@ -1735,7 +1735,7 @@ export default function FindGameScreen({
                   disabled={creating || !createSelectedClub}
                   className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-gray-300 text-white font-semibold"
                 >
-                  {creating ? 'A criar...' : 'Criar jogo e alertar nível'}
+                  {creating ? (t.booking.creating || 'A criar...') : (t.games.createAndAlertLevel || 'Criar jogo e alertar nível')}
                 </button>
               </div>
 
@@ -1838,7 +1838,7 @@ export default function FindGameScreen({
                   disabled={addingClub || !newClubName.trim()}
                   className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-gray-300 text-white font-semibold"
                 >
-                  {addingClub ? 'A guardar...' : 'Guardar clube'}
+                  {addingClub ? (t.games.savingClub || 'A guardar...') : (t.games.saveClub || 'Guardar clube')}
                 </button>
               </div>
             </div>
@@ -1946,7 +1946,7 @@ export default function FindGameScreen({
                         </div>
                       </div>
                       {swapSelected?.gameId === game.id && (
-                        <p className="text-[10px] text-blue-500 text-center mb-2 animate-pulse">Toca num jogador da outra equipa para trocar</p>
+                        <p className="text-[10px] text-blue-500 text-center mb-2 animate-pulse">{t.games.tapSwapOtherTeam || 'Toca num jogador da outra equipa para trocar'}</p>
                       )}
                       
                       {/* Club info */}
@@ -2100,7 +2100,7 @@ export default function FindGameScreen({
                     </div>
                   </div>
                   {swapSelected?.gameId === resultModal.game.id && (
-                    <p className="text-[10px] text-blue-500 text-center animate-pulse">Toca num jogador da outra equipa para trocar</p>
+                    <p className="text-[10px] text-blue-500 text-center animate-pulse">{t.games.tapSwapOtherTeam || 'Toca num jogador da outra equipa para trocar'}</p>
                   )}
                   </>
                 )
@@ -2271,7 +2271,7 @@ export default function FindGameScreen({
                   {/* Swap hint */}
                   {qrPlayers.length === 4 && (
                     <p className="text-[10px] text-blue-500 text-center animate-pulse">
-                      {qrSwapPosition !== null ? 'Toca num jogador da outra equipa para trocar' : 'Toca num jogador para trocar de equipa'}
+                      {qrSwapPosition !== null ? (t.games.tapSwapOtherTeam || 'Toca num jogador da outra equipa para trocar') : (t.games.tapSwapTeam || 'Toca num jogador para trocar de equipa')}
                     </p>
                   )}
 
@@ -2804,8 +2804,8 @@ export default function FindGameScreen({
                 </div>
                 <p className="text-xs text-gray-500 mt-1.5">
                   {createGameType === 'competitive'
-                    ? 'Competitivo conta para o teu nível.'
-                    : 'Amigável não altera o nível.'}
+                    ? (t.games.competitiveLevelHint || 'Competitivo conta para o teu nível.')
+                    : (t.games.friendlyLevelHint || 'Amigável não altera o nível.')}
                 </p>
               </div>
 

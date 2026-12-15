@@ -138,10 +138,12 @@ import {
 import { isLikelyTeamLabel } from './lib/matchPlayerNames'
 import { getQuizPages } from './lib/levelQuiz'
 import {
-  fetchPendingPartnerInvites,
+  fetchPartnerMatchInbox,
   acceptPartnerInvite,
+  confirmPartnerMatch,
   declinePartnerInvite,
   type PartnerInvite,
+  type OutgoingPartnerItem,
   } from './lib/partnerMatch'
 import { fetchClientModules,
   fetchAnyClubHasManager,
@@ -2482,19 +2484,24 @@ function HomeScreen({
   const rewardPoints = rewardData?.totalPoints ?? player?.total_reward_points ?? 0
 
   const [homePartnerInvites, setHomePartnerInvites] = useState<PartnerInvite[]>([])
+  const [homeOutgoingPartner, setHomeOutgoingPartner] = useState<OutgoingPartnerItem[]>([])
   const [homePartnerInvitesLoading, setHomePartnerInvitesLoading] = useState(false)
+  const homePartnerActionCount = homePartnerInvites.length + homeOutgoingPartner.length
 
   const loadHomePartnerInvites = useCallback(async () => {
     if (!player?.id) {
       setHomePartnerInvites([])
+      setHomeOutgoingPartner([])
       return
     }
     setHomePartnerInvitesLoading(true)
     try {
-      const list = await fetchPendingPartnerInvites(player.id)
-      setHomePartnerInvites(list)
+      const inbox = await fetchPartnerMatchInbox(player.id)
+      setHomePartnerInvites(inbox.incoming)
+      setHomeOutgoingPartner(inbox.outgoing)
     } catch {
       setHomePartnerInvites([])
+      setHomeOutgoingPartner([])
     } finally {
       setHomePartnerInvitesLoading(false)
     }
@@ -2508,9 +2515,12 @@ function HomeScreen({
       if (document.visibilityState === 'visible') void loadHomePartnerInvites()
     }
     document.addEventListener('visibilitychange', onVis)
-    const rtFilter = userId
+    const inviteeFilter = userId
       ? `invitee_user_id=eq.${userId}`
       : `invitee_player_account_id=eq.${player.id}`
+    const requesterFilter = userId
+      ? `requester_user_id=eq.${userId}`
+      : `requester_player_account_id=eq.${player.id}`
     const channel = supabase
       .channel(`home-partner-invites-${userId ?? player.id}`)
       .on(
@@ -2519,7 +2529,17 @@ function HomeScreen({
           event: '*',
           schema: 'public',
           table: 'partner_match_invites',
-          filter: rtFilter,
+          filter: inviteeFilter,
+        },
+        () => void loadHomePartnerInvites(),
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'partner_match_invites',
+          filter: requesterFilter,
         },
         () => void loadHomePartnerInvites(),
       )
@@ -2553,6 +2573,27 @@ function HomeScreen({
       await onRefresh()
     } catch (error: any) {
       alert(error?.message || (t as any).partner?.declineError || 'Não foi possível recusar o convite.')
+    }
+  }
+
+  const handleHomeConfirmPartnerMatch = async (inviteId: string) => {
+    try {
+      const result = await confirmPartnerMatch(inviteId)
+      await loadHomePartnerInvites()
+      await onRefresh()
+      const checkoutUrl = result?.checkoutUrl && !/boostpadel|boospadel/i.test(result.checkoutUrl)
+        ? result.checkoutUrl
+        : null
+      if (checkoutUrl && !result?.payAtClub) {
+        window.open(checkoutUrl, '_blank', 'noopener,noreferrer')
+      }
+      alert(
+        result?.payAtClub || !checkoutUrl
+          ? ((t as any).partner?.pairCreatedPayAtClub || 'Inscrição da dupla confirmada! Paga no clube.')
+          : ((t as any).partner?.pairCreatedPayment || 'Inscrição criada. Completa o pagamento para confirmar.'),
+      )
+    } catch (error: any) {
+      alert(error?.message || 'Não foi possível confirmar a inscrição.')
     }
   }
 
@@ -2910,30 +2951,33 @@ function HomeScreen({
         </div>
       )}
 
-      {/* Convites de parceiro (torneios) — visível na home para resposta rápida */}
+      {/* Convites de parceiro (torneios) — recebidos + enviados */}
       <div
-        className={`card p-4 ${homePartnerInvites.length > 0 ? 'border-2 border-blue-200 bg-blue-50/40' : 'border border-gray-100'}`}
+        className={`card p-4 ${homePartnerActionCount > 0 ? 'border-2 border-blue-200 bg-blue-50/40' : 'border border-gray-100'}`}
       >
         <div className="flex items-center justify-between gap-2 mb-2">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
             <UserPlus className="w-5 h-5 text-blue-600" />
             {t.home.partnerInvites}
           </h2>
-          {homePartnerInvites.length > 0 && (
+          {homePartnerActionCount > 0 && (
             <span className="shrink-0 bg-blue-600 text-white text-xs font-bold px-2 py-0.5 rounded-full">
-              {homePartnerInvites.length}
+              {homePartnerActionCount}
             </span>
           )}
         </div>
         {homePartnerInvitesLoading ? (
           <p className="text-sm text-gray-500">{t.home.loadingInvites}</p>
-        ) : homePartnerInvites.length === 0 ? (
+        ) : homePartnerActionCount === 0 ? (
           <p className="text-sm text-gray-600">{t.home.noPartnerInvites}</p>
         ) : (
           <div className="space-y-3">
             <p className="text-xs text-gray-600">{t.home.pendingInvitesHint}</p>
-            {homePartnerInvites.slice(0, 5).map((inv) => (
-              <div key={inv.id} className="rounded-xl border border-blue-100 bg-white/80 p-3">
+            {homePartnerInvites.slice(0, 3).map((inv) => (
+              <div key={inv.id} className="rounded-xl border border-amber-100 bg-white/80 p-3">
+                <p className="text-[10px] font-semibold uppercase tracking-wide text-amber-700 mb-1">
+                  {(t as any).partner?.receivedRequests || 'Pedidos que te fizeram'}
+                </p>
                 <div className="flex items-start gap-3">
                   <button
                     type="button"
@@ -2979,8 +3023,40 @@ function HomeScreen({
                 </div>
               </div>
             ))}
-            {homePartnerInvites.length > 5 && (
-              <p className="text-xs text-gray-500 text-center">+{homePartnerInvites.length - 5} mais em Competir</p>
+            {homeOutgoingPartner.slice(0, 3).map((item) => {
+              const awaiting = item.status === 'awaiting_confirmation' || item.accepted > 0
+              return (
+                <div
+                  key={item.requestId}
+                  className={`rounded-xl border p-3 ${awaiting ? 'border-green-200 bg-green-50/60' : 'border-blue-100 bg-white/80'}`}
+                >
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-700 mb-1">
+                    {(t as any).partner?.sentRequests || 'Pedidos que enviaste'}
+                  </p>
+                  <p className="text-sm text-gray-800 font-semibold">{item.tournament_name || 'Torneio'}</p>
+                  <p className="text-xs text-gray-600 mt-1">
+                    {awaiting
+                      ? ((t as any).partner?.someoneAccepted || '{name} aceitou — confirma a inscrição.')
+                          .replace('{name}', item.acceptedInviteeName || ((t as any).partner?.aPlayer || 'Um jogador'))
+                      : ((t as any).partner?.waitingResponses || '{pending} em espera · {total} convidados')
+                          .replace('{pending}', String(item.pending))
+                          .replace('{total}', String(item.invitationsTotal))}
+                  </p>
+                  {awaiting && item.acceptedInviteId && (
+                    <button
+                      type="button"
+                      onClick={() => void handleHomeConfirmPartnerMatch(item.acceptedInviteId!)}
+                      className="mt-3 w-full py-2 rounded-lg bg-green-600 text-white text-xs font-semibold hover:bg-green-700"
+                    >
+                      {(t as any).partner?.confirmRegistration || 'Confirmar inscrição'}
+                      {item.acceptedInviteeName ? ` · ${item.acceptedInviteeName}` : ''}
+                    </button>
+                  )}
+                </div>
+              )
+            })}
+            {homePartnerActionCount > 5 && (
+              <p className="text-xs text-gray-500 text-center">+{homePartnerActionCount - 5} mais em Competir</p>
             )}
           </div>
         )}

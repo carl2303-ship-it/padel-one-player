@@ -20,13 +20,14 @@ import {
 } from '../../lib/clubAndTournaments'
 import {
   requestPartnerMatch,
-  fetchPendingPartnerInvites,
+  fetchPartnerMatchInbox,
   fetchPartnerMatchRequesterSummary,
   acceptPartnerInvite,
   confirmPartnerMatch,
   declinePartnerInvite,
   cancelPartnerRequest,
   type PartnerInvite,
+  type OutgoingPartnerItem,
   type PartnerMatchRequesterSummary,
 } from '../../lib/partnerMatch'
 import { getCachedPlayerData } from '../../lib/playerDataCache'
@@ -124,6 +125,7 @@ export default function CompeteScreen({
   const [partnerMaxLevel, setPartnerMaxLevel] = useState<number>(7.0)
   const [partnerLoading, setPartnerLoading] = useState(false)
   const [pendingPartnerInvites, setPendingPartnerInvites] = useState<PartnerInvite[]>([])
+  const [outgoingPartnerItems, setOutgoingPartnerItems] = useState<OutgoingPartnerItem[]>([])
   const [partnerInvitesLoading, setPartnerInvitesLoading] = useState(false)
   const [partnerRequestSummary, setPartnerRequestSummary] = useState<PartnerMatchRequesterSummary | null>(null)
   const [partnerSummaryRefreshing, setPartnerSummaryRefreshing] = useState(false)
@@ -566,8 +568,9 @@ export default function CompeteScreen({
     if (!player?.id) return
     setPartnerInvitesLoading(true)
     try {
-      const invites = await fetchPendingPartnerInvites(player.id)
-      setPendingPartnerInvites(invites)
+      const inbox = await fetchPartnerMatchInbox(player.id)
+      setPendingPartnerInvites(inbox.incoming)
+      setOutgoingPartnerItems(inbox.outgoing)
     } finally {
       setPartnerInvitesLoading(false)
     }
@@ -581,9 +584,12 @@ export default function CompeteScreen({
       if (document.visibilityState === 'visible') void fetchPartnerInvites()
     }
     document.addEventListener('visibilitychange', onVis)
-    const rtFilter = userId
+    const inviteeFilter = userId
       ? `invitee_user_id=eq.${userId}`
       : `invitee_player_account_id=eq.${player.id}`
+    const requesterFilter = userId
+      ? `requester_user_id=eq.${userId}`
+      : `requester_player_account_id=eq.${player.id}`
     const channel = supabase
       .channel(`compete-partner-invites-${userId ?? player.id}`)
       .on(
@@ -592,7 +598,27 @@ export default function CompeteScreen({
           event: '*',
           schema: 'public',
           table: 'partner_match_invites',
-          filter: rtFilter,
+          filter: inviteeFilter,
+        },
+        () => void fetchPartnerInvites(),
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'partner_match_invites',
+          filter: requesterFilter,
+        },
+        () => void fetchPartnerInvites(),
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'partner_match_requests',
+          filter: userId ? `requester_user_id=eq.${userId}` : `requester_player_account_id=eq.${player.id}`,
         },
         () => void fetchPartnerInvites(),
       )
@@ -754,6 +780,7 @@ export default function CompeteScreen({
   const handleConfirmPartnerMatch = async (inviteId: string) => {
     try {
       const result = await confirmPartnerMatch(inviteId)
+      await fetchPartnerInvites()
       if (selectedTournamentDetail?.id) {
         await loadPartnerRequestSummary(selectedTournamentDetail.id)
         const refreshed = await fetchTournamentFullDetail(selectedTournamentDetail.id, player?.id, {
@@ -762,11 +789,16 @@ export default function CompeteScreen({
         })
         if (refreshed) setSelectedTournamentDetail(refreshed)
       }
-      if (result?.checkoutUrl) window.open(result.checkoutUrl, '_blank', 'noopener,noreferrer')
+      const checkoutUrl = result?.checkoutUrl && !/boostpadel|boospadel/i.test(result.checkoutUrl)
+        ? result.checkoutUrl
+        : null
+      if (checkoutUrl && !result?.payAtClub) {
+        window.open(checkoutUrl, '_blank', 'noopener,noreferrer')
+      }
       alert(
-        result?.checkoutUrl
-          ? 'Inscrição criada. Completa o pagamento para confirmar.'
-          : 'Inscrição da dupla confirmada com sucesso!',
+        result?.payAtClub || !checkoutUrl
+          ? ((t as any).partner?.pairCreatedPayAtClub || 'Inscrição da dupla confirmada! Paga no clube.')
+          : ((t as any).partner?.pairCreatedPayment || 'Inscrição criada. Completa o pagamento para confirmar.'),
       )
     } catch (error: any) {
       alert(error?.message || 'Não foi possível confirmar a inscrição.')
@@ -1509,24 +1541,80 @@ export default function CompeteScreen({
         <div className="space-y-4">
           <div className="card p-4">
             <h3 className="text-sm font-semibold text-gray-900 mb-1">{(t as any).partner?.partnerInvites || 'Convites de Parceiro'}</h3>
-            <p className="text-xs text-gray-500 mb-3">{(t as any).partner?.partnerInvitesHint || 'Aparecem aqui mesmo sem notificações push ativadas — abre a app para veres e responderes.'}</p>
+            <p className="text-xs text-gray-500 mb-3">{(t as any).partner?.partnerInvitesHint || 'Pedidos que te fizeram e pedidos que enviaste (pendentes ou aceites).'}</p>
             {partnerInvitesLoading ? (
               <p className="text-sm text-gray-500">{(t as any).partner?.loading || 'A carregar...'}</p>
-            ) : pendingPartnerInvites.length === 0 ? (
+            ) : pendingPartnerInvites.length === 0 && outgoingPartnerItems.length === 0 ? (
               <p className="text-sm text-gray-500">{(t as any).partner?.noPending || 'Sem convites pendentes.'}</p>
             ) : (
-              <div className="space-y-2">
-                {pendingPartnerInvites.map((inv) => (
-                  <div key={inv.id} className="border border-gray-200 rounded-lg p-3">
-                    <p className="text-sm text-gray-800">
-                      <span className="font-semibold">{inv.requester_name || 'Jogador'}</span> {(t as any).partner?.invitedYouTo || 'convidou-o para o torneio'} <span className="font-semibold">{inv.tournament_name || 'Torneio'}</span>.
+              <div className="space-y-4">
+                {pendingPartnerInvites.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      {(t as any).partner?.receivedRequests || 'Pedidos que te fizeram'}
                     </p>
-                    <div className="flex gap-2 mt-3">
-                      <button onClick={() => handleAcceptInvite(inv)} className="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold">{t.home.accept}</button>
-                      <button onClick={() => handleDeclineInvite(inv)} className="px-3 py-1.5 rounded-lg bg-gray-200 text-gray-700 text-xs font-semibold">{t.home.decline}</button>
-                    </div>
+                    {pendingPartnerInvites.map((inv) => (
+                      <div key={inv.id} className="border border-amber-200 bg-amber-50/40 rounded-lg p-3">
+                        <p className="text-sm text-gray-800">
+                          <span className="font-semibold">{inv.requester_name || 'Jogador'}</span> {(t as any).partner?.invitedYouTo || 'convidou-te para o torneio'} <span className="font-semibold">{inv.tournament_name || 'Torneio'}</span>
+                          {inv.category_name ? <span className="text-gray-600"> · {inv.category_name}</span> : null}.
+                        </p>
+                        <div className="flex gap-2 mt-3">
+                          <button onClick={() => handleAcceptInvite(inv)} className="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold">{t.home.accept}</button>
+                          <button onClick={() => handleDeclineInvite(inv)} className="px-3 py-1.5 rounded-lg bg-gray-200 text-gray-700 text-xs font-semibold">{t.home.decline}</button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
+                {outgoingPartnerItems.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      {(t as any).partner?.sentRequests || 'Pedidos que enviaste'}
+                    </p>
+                    {outgoingPartnerItems.map((item) => {
+                      const awaiting = item.status === 'awaiting_confirmation' || item.accepted > 0
+                      return (
+                        <div
+                          key={item.requestId}
+                          className={`border rounded-lg p-3 ${awaiting ? 'border-green-200 bg-green-50/50' : 'border-blue-100 bg-blue-50/40'}`}
+                        >
+                          <p className="text-sm text-gray-800">
+                            <span className="font-semibold">{item.tournament_name || 'Torneio'}</span>
+                            {item.category_name ? <span className="text-gray-600"> · {item.category_name}</span> : null}
+                          </p>
+                          <p className="text-xs text-gray-600 mt-1">
+                            {awaiting
+                              ? ((t as any).partner?.someoneAccepted || '{name} aceitou — confirma a inscrição.')
+                                  .replace('{name}', item.acceptedInviteeName || ((t as any).partner?.aPlayer || 'Um jogador'))
+                              : ((t as any).partner?.waitingResponses || '{pending} em espera · {total} convidados')
+                                  .replace('{pending}', String(item.pending))
+                                  .replace('{total}', String(item.invitationsTotal))}
+                          </p>
+                          <div className="flex flex-wrap gap-2 mt-3">
+                            {awaiting && item.acceptedInviteId && (
+                              <button
+                                type="button"
+                                onClick={() => void handleConfirmPartnerMatch(item.acceptedInviteId!)}
+                                className="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold"
+                              >
+                                {(t as any).partner?.confirmRegistration || 'Confirmar inscrição'}
+                                {item.acceptedInviteeName ? ` · ${item.acceptedInviteeName}` : ''}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => openTournamentDetail(item.tournament_id)}
+                              className="px-3 py-1.5 rounded-lg bg-white border border-gray-200 text-gray-700 text-xs font-semibold"
+                            >
+                              {(t as any).partner?.openTournament || 'Ver torneio'}
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
             )}
           </div>

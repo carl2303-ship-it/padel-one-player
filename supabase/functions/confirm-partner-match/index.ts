@@ -1,0 +1,247 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { isPlayerEligibleForCategory } from "../_shared/categoryEligibility.ts";
+import { resolveRegistrationRedirectUrl } from "../_shared/registrationRedirect.ts";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
+};
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+    const authHeader = req.headers.get("Authorization") ?? "";
+    const token = authHeader.replace("Bearer ", "").trim();
+    if (!token) throw new Error("Missing auth token");
+
+    const admin = createClient(supabaseUrl, serviceKey);
+    const { data: authData } = await admin.auth.getUser(token);
+    const userId = authData.user?.id;
+    if (!userId) throw new Error("Unauthorized");
+
+    const { inviteId } = await req.json();
+    if (!inviteId) throw new Error("Missing inviteId");
+
+    const { data: invite, error: inviteError } = await admin
+      .from("partner_match_invites")
+      .select(`
+        *,
+        request:partner_match_requests(*),
+        tournament:tournaments(id, name, registration_fee, member_price, non_member_price, user_id, registration_redirect_url, allow_club_payment),
+        category:tournament_categories(id, name, registration_fee, member_price, non_member_price, accepted_levels, min_level, max_level)
+      `)
+      .eq("id", inviteId)
+      .maybeSingle();
+    if (inviteError || !invite) throw new Error("Invite not found");
+
+    if (invite.requester_user_id !== userId) throw new Error("Forbidden");
+    if (invite.status !== "accepted") throw new Error("Invite is not awaiting confirmation");
+    if (invite.request?.status !== "awaiting_confirmation") {
+      throw new Error("Request is not awaiting confirmation");
+    }
+
+    const requesterId = invite.requester_player_account_id;
+    const inviteeId = invite.invitee_player_account_id;
+    const tournamentId = invite.tournament_id;
+    const categoryId = invite.category_id;
+
+    const { data: existingPlayers } = await admin
+      .from("players")
+      .select("id, player_account_id")
+      .eq("tournament_id", tournamentId)
+      .in("player_account_id", [requesterId, inviteeId]);
+    if ((existingPlayers || []).length > 0) throw new Error("One of players is already registered");
+
+    const { data: requesterAccount } = await admin
+      .from("player_accounts")
+      .select("id, name, email, phone_number, player_category, level")
+      .eq("id", requesterId)
+      .maybeSingle();
+    const { data: inviteeAccount } = await admin
+      .from("player_accounts")
+      .select("id, name, email, phone_number, user_id, player_category, level")
+      .eq("id", inviteeId)
+      .maybeSingle();
+    if (!requesterAccount || !inviteeAccount) throw new Error("Player account not found");
+
+    const categoryEligibility = invite.category as {
+      name?: string;
+      accepted_levels?: string[] | null;
+      min_level?: number | null;
+      max_level?: number | null;
+    } | null;
+    if (categoryEligibility?.name) {
+      if (!isPlayerEligibleForCategory(categoryEligibility as any, {
+        player_category: requesterAccount.player_category,
+        level: requesterAccount.level,
+      })) {
+        throw new Error(`${requesterAccount.name} não é elegível para esta categoria do torneio.`);
+      }
+      if (!isPlayerEligibleForCategory(categoryEligibility as any, {
+        player_category: inviteeAccount.player_category,
+        level: inviteeAccount.level,
+      })) {
+        throw new Error(`${inviteeAccount.name} não é elegível para esta categoria do torneio.`);
+      }
+    }
+
+    const { data: inviteePa } = await admin
+      .from("player_accounts")
+      .select("user_id")
+      .eq("id", inviteeId)
+      .maybeSingle();
+    const effectiveInviteeUserId = inviteePa?.user_id ?? invite.invitee_user_id;
+
+    const { data: p1, error: p1Err } = await admin
+      .from("players")
+      .insert({
+        tournament_id: tournamentId,
+        category_id: categoryId,
+        player_account_id: requesterId,
+        user_id: invite.requester_user_id,
+        name: requesterAccount.name,
+        phone_number: requesterAccount.phone_number || "",
+      })
+      .select("id")
+      .single();
+    if (p1Err || !p1) throw p1Err || new Error("Failed creating player 1");
+
+    const { data: p2, error: p2Err } = await admin
+      .from("players")
+      .insert({
+        tournament_id: tournamentId,
+        category_id: categoryId,
+        player_account_id: inviteeId,
+        user_id: effectiveInviteeUserId,
+        name: inviteeAccount.name,
+        phone_number: inviteeAccount.phone_number || "",
+      })
+      .select("id")
+      .single();
+    if (p2Err || !p2) throw p2Err || new Error("Failed creating player 2");
+
+    const teamName = `${requesterAccount.name} / ${inviteeAccount.name}`;
+    const { data: team, error: teamError } = await admin
+      .from("teams")
+      .insert({
+        tournament_id: tournamentId,
+        category_id: categoryId,
+        name: teamName,
+        player1_id: p1.id,
+        player2_id: p2.id,
+        registration_source: "partner_match",
+      })
+      .select("id")
+      .single();
+    if (teamError || !team) throw teamError || new Error("Failed creating team");
+
+    const nowIso = new Date().toISOString();
+    await admin
+      .from("partner_match_requests")
+      .update({ status: "matched", updated_at: nowIso })
+      .eq("id", invite.request_id);
+
+    const cat = invite.category as any;
+    const tour = invite.tournament as any;
+    const allowClubPayment = tour?.allow_club_payment === true;
+    const mp = Number(cat?.member_price) || Number(tour?.member_price) || 0;
+    const nmp = Number(cat?.non_member_price) || Number(tour?.non_member_price) || 0;
+    const regFee = Number(cat?.registration_fee) || Number(tour?.registration_fee) || 0;
+    const effectiveFee = nmp || mp || regFee || 0;
+
+    // Pagamento no clube: nunca forçar Stripe / Boost / store checkout
+    let checkoutUrl: string | null = null;
+    let payAtClub = false;
+    if (allowClubPayment) {
+      payAtClub = true;
+    } else if (effectiveFee > 0) {
+      const checkoutResp = await fetch(`${supabaseUrl}/functions/v1/create-checkout-session`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${serviceKey}`,
+          apikey: anonKey || serviceKey,
+        },
+        body: JSON.stringify({
+          tournamentId,
+          categoryId,
+          isIndividual: false,
+          teamName,
+          player1: {
+            name: requesterAccount.name,
+            email: requesterAccount.email || `${requesterAccount.id}@padel1.app`,
+            phone: requesterAccount.phone_number || "",
+          },
+          player2: {
+            name: inviteeAccount.name,
+            email: inviteeAccount.email || `${inviteeAccount.id}@padel1.app`,
+            phone: inviteeAccount.phone_number || "",
+          },
+          organizerUserId: tour?.user_id,
+        }),
+      });
+      if (checkoutResp.ok) {
+        const checkoutJson = await checkoutResp.json();
+        if (checkoutJson?.payAtClub) {
+          payAtClub = true;
+          checkoutUrl = null;
+        } else {
+          checkoutUrl = checkoutJson?.url || null;
+          // Nunca devolver URLs Boost mesmo se o Stripe success_url estiver errado
+          if (checkoutUrl && /boostpadel|boospadel/i.test(checkoutUrl)) {
+            checkoutUrl = null;
+            payAtClub = allowClubPayment;
+          }
+        }
+      }
+    }
+
+    const tournamentName = tour?.name || "torneio";
+    const safeAppUrl = resolveRegistrationRedirectUrl(tour?.registration_redirect_url) || "https://padel1.app";
+    const payload = {
+      title: "Inscrição confirmada",
+      body: payAtClub
+        ? `A equipa ${teamName} foi inscrita em ${tournamentName}. Paga no clube.`
+        : `A equipa ${teamName} foi inscrita em ${tournamentName}.`,
+      url: `/?screen=compete&tournament=${tournamentId}`,
+      tag: `partner-confirmed-${invite.request_id}`,
+    };
+
+    for (const target of [
+      { playerAccountId: requesterId, userId: invite.requester_user_id as string | null },
+      { playerAccountId: inviteeId, userId: invite.invitee_user_id as string | null },
+    ]) {
+      for (const body of [
+        target.userId ? { userId: target.userId, payload, appSource: "player" } : null,
+        { playerAccountId: target.playerAccountId, payload, appSource: "player" },
+      ].filter(Boolean)) {
+        await fetch(`${supabaseUrl}/functions/v1/send-push-notification`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${serviceKey}`,
+            apikey: anonKey || serviceKey,
+          },
+          body: JSON.stringify(body),
+        }).catch(() => undefined);
+      }
+    }
+
+    void safeAppUrl;
+
+    return new Response(
+      JSON.stringify({ success: true, teamId: team.id, checkoutUrl, payAtClub }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+    );
+  } catch (error) {
+    return new Response(JSON.stringify({ success: false, error: (error as Error).message }), {
+      status: 400,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+});
