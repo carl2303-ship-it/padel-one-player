@@ -121,6 +121,7 @@ import { fetchClubById,
   } from './lib/clubAndTournaments'
 import { schedulePreloadAllPlayerData, getCachedPlayerData } from './lib/playerDataCache'
 import { isPushSupported,
+  getPermission,
   checkIsSubscribed,
   subscribeToPush,
   unsubscribeFromPush } from './lib/pushNotifications'
@@ -202,6 +203,7 @@ function App() {
   const [pushSupported] = useState(isPushSupported())
   const [pushSubscribed, setPushSubscribed] = useState(false)
   const [pushLoading, setPushLoading] = useState(false)
+  const [showPushEnablePrompt, setShowPushEnablePrompt] = useState(false)
   const [showInfoModal, setShowInfoModal] = useState<'help' | 'howItWorks' | 'privacy' | null>(null)
   const [showRegister, setShowRegister] = useState(false)
   const [passwordRecovery, setPasswordRecovery] = useState(false)
@@ -506,11 +508,33 @@ function App() {
     setCurrentScreen('group-detail')
   }, [player?.user_id])
 
-  // Check push subscription status when player is loaded
+  // Check push subscription status when player is loaded.
+  // Popup cada entrada se não activas; sem spam se permission já granted.
   useEffect(() => {
-    if (player?.id && pushSupported) {
-      checkIsSubscribed(player.id).then(setPushSubscribed)
-    }
+    if (!player?.id || !pushSupported) return
+    let cancelled = false
+    ;(async () => {
+      const subscribed = await checkIsSubscribed(player.id)
+      if (cancelled) return
+      if (subscribed) {
+        setPushSubscribed(true)
+        setShowPushEnablePrompt(false)
+        return
+      }
+      setPushSubscribed(false)
+      if (getPermission() === 'granted') {
+        // Já granted: repara subscription em silêncio — não mostrar popup
+        const ok = await subscribeToPush(player.id)
+        if (cancelled) return
+        if (ok) {
+          setPushSubscribed(true)
+          setShowPushEnablePrompt(false)
+          return
+        }
+      }
+      if (!cancelled) setShowPushEnablePrompt(true)
+    })()
+    return () => { cancelled = true }
   }, [player?.id, pushSupported])
 
   const handleTogglePush = async () => {
@@ -522,7 +546,24 @@ function App() {
         if (ok) setPushSubscribed(false)
       } else {
         const ok = await subscribeToPush(player.id)
-        if (ok) setPushSubscribed(true)
+        if (ok) {
+          setPushSubscribed(true)
+          setShowPushEnablePrompt(false)
+        }
+      }
+    } finally {
+      setPushLoading(false)
+    }
+  }
+
+  const handleEnablePushFromPrompt = async () => {
+    if (!player?.id) return
+    setPushLoading(true)
+    try {
+      const ok = await subscribeToPush(player.id)
+      if (ok) {
+        setPushSubscribed(true)
+        setShowPushEnablePrompt(false)
       }
     } finally {
       setPushLoading(false)
@@ -1083,6 +1124,51 @@ function App() {
 
       {/* Modal: Informações (Ajuda, Como funciona, Privacidade) */}
       {showInfoModal && <InfoModal type={showInfoModal} onClose={() => setShowInfoModal(null)} />}
+
+      {/* Popup: activar notificações (cada entrada se ainda não activas) */}
+      {showPushEnablePrompt && pushSupported && !pushSubscribed && (
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-[200] p-4"
+          onClick={() => setShowPushEnablePrompt(false)}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden animate-fade-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="p-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+                  <Bell className="w-5 h-5 text-red-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-gray-900">{t.menu.enableNotificationsPromptTitle}</h3>
+                </div>
+              </div>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                {t.menu.enableNotificationsPromptBody}
+              </p>
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  onClick={handleEnablePushFromPrompt}
+                  disabled={pushLoading}
+                  className="w-full py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 disabled:opacity-60"
+                >
+                  {pushLoading ? t.menu.notificationsLoading : t.menu.enableNotificationsPromptCta}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowPushEnablePrompt(false)}
+                  disabled={pushLoading}
+                  className="w-full py-3 rounded-xl border border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-60"
+                >
+                  {t.menu.enableNotificationsPromptLater}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Content */}
       <main className="px-4 py-4">

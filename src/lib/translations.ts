@@ -31,6 +31,10 @@ export const translations = {
       notificationsAllow: 'Permitir',
       notificationsNotSupportedBadge: 'Não suportado',
       notificationsLoading: 'A carregar...',
+      enableNotificationsPromptTitle: 'Activa as notificações',
+      enableNotificationsPromptBody: 'Para não perderes nenhum jogo nem nenhum torneio novo, activa as notificações push.',
+      enableNotificationsPromptCta: 'Ativar notificações',
+      enableNotificationsPromptLater: 'Agora não',
     },
     help: {
       title: 'Ajuda',
@@ -1002,6 +1006,10 @@ export const translations = {
       notificationsAllow: 'Allow',
       notificationsNotSupportedBadge: 'Not supported',
       notificationsLoading: 'Loading...',
+      enableNotificationsPromptTitle: 'Enable notifications',
+      enableNotificationsPromptBody: 'Turn on push notifications so you never miss a game or a new tournament.',
+      enableNotificationsPromptCta: 'Enable notifications',
+      enableNotificationsPromptLater: 'Not now',
     },
     help: {
       title: 'Help',
@@ -1957,6 +1965,10 @@ export const translations = {
       notificationsAllow: 'Permitir',
       notificationsNotSupportedBadge: 'No compatible',
       notificationsLoading: 'Cargando...',
+      enableNotificationsPromptTitle: 'Activa las notificaciones',
+      enableNotificationsPromptBody: 'Activa las notificaciones push para no perderte ningún partido ni ningún torneo nuevo.',
+      enableNotificationsPromptCta: 'Activar notificaciones',
+      enableNotificationsPromptLater: 'Ahora no',
     },
     help: {
       title: 'Ayuda',
@@ -2912,6 +2924,10 @@ export const translations = {
       notificationsAllow: 'Autoriser',
       notificationsNotSupportedBadge: 'Non pris en charge',
       notificationsLoading: 'Chargement...',
+      enableNotificationsPromptTitle: 'Active les notifications',
+      enableNotificationsPromptBody: 'Active les notifications push pour ne manquer aucun match ni aucun nouveau tournoi.',
+      enableNotificationsPromptCta: 'Activer les notifications',
+      enableNotificationsPromptLater: 'Pas maintenant',
     },
     help: {
       title: 'Aide',
