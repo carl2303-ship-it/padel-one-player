@@ -15,6 +15,7 @@ import { fetchLevelHistory, type LevelHistoryEntry } from '../../lib/levelHistor
 import { isLikelyTeamLabel } from '../../lib/matchPlayerNames'
 import { fetchTopPartnersForAccount, type TopPartner } from '../../lib/topPartners'
 import { GameCardPlaytomic, OpenGameCard, shortPlayerLabel } from '../shared/matchUi'
+import RewardRuleModal from '../shared/RewardRuleModal'
 
 export default function ProfileViewScreen({
   player,
@@ -33,7 +34,7 @@ export default function ProfileViewScreen({
   onOpenPlayerProfile: (userId: string, opts?: { accountId?: string | null; nameHint?: string | null }) => void
   onRefresh?: () => Promise<void>
 }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const d = dashboardData
   const totalMatches = d?.stats?.totalMatches ?? 0
   const wins = d?.stats?.wins ?? 0
@@ -44,6 +45,7 @@ export default function ProfileViewScreen({
   const [followingCount, setFollowingCount] = useState(0)
   const [followersCount, setFollowersCount] = useState(0)
   const [myBadges, setMyBadges] = useState<import('../../lib/gamification').PlayerBadge[]>([])
+  const [ruleModal, setRuleModal] = useState<import('../../lib/gamificationRules').RuleExplainContent | null>(null)
   useEffect(() => {
     if (!userId) return
     getFollowingCount(userId).then(setFollowingCount)
@@ -307,14 +309,23 @@ export default function ProfileViewScreen({
             {myBadges.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {myBadges.map((b) => (
-                  <span
+                  <button
+                    type="button"
                     key={b.id}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium bg-amber-50 text-amber-900 border border-amber-200 rounded-lg px-2 py-0.5"
-                    title={b.badge?.description || b.badge_id}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium bg-amber-50 text-amber-900 border border-amber-200 rounded-lg px-2 py-0.5 hover:border-amber-400 active:scale-[0.98] transition-colors"
+                    onClick={() => {
+                      import('../../lib/gamificationRules').then(({ getBadgeRuleExplain }) => {
+                        setRuleModal(
+                          getBadgeRuleExplain(b.badge_id, language, {
+                            descriptionOverride: b.badge?.description,
+                          }),
+                        )
+                      })
+                    }}
                   >
                     <span>{b.badge?.icon || '🏅'}</span>
-                    {b.badge?.name_pt || b.badge_id}
-                  </span>
+                    {language === 'en' ? b.badge?.name_en || b.badge?.name_pt : b.badge?.name_pt || b.badge_id}
+                  </button>
                 ))}
               </div>
             )}
@@ -659,6 +670,8 @@ export default function ProfileViewScreen({
           </div>
         )}
       </div>
+
+      <RewardRuleModal content={ruleModal} onClose={() => setRuleModal(null)} />
     </div>
   )
 }

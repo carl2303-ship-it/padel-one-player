@@ -13,6 +13,7 @@ import {
 import { getCachedPlayerData } from '../../lib/playerDataCache'
 import { isLikelyTeamLabel } from '../../lib/matchPlayerNames'
 import { GameCardPlaytomic, shortPlayerLabel } from '../shared/matchUi'
+import RewardRuleModal from '../shared/RewardRuleModal'
 
 export default function OtherPlayerProfileScreen({
   targetUserId,
@@ -33,13 +34,14 @@ export default function OtherPlayerProfileScreen({
   onOpenPlayerProfile: (userId: string, opts?: { accountId?: string | null; nameHint?: string | null }) => void
   onOpenDirectMessage: (otherUserId: string) => void
 }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const [profile, setProfile] = useState<PlayerProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [isFollowing, setIsFollowing] = useState(false)
   const [myAvatar, setMyAvatar] = useState<string | null>(null)
   const [myName, setMyName] = useState<string | null>(null)
   const [profileBadges, setProfileBadges] = useState<import('../../lib/gamification').PlayerBadge[]>([])
+  const [ruleModal, setRuleModal] = useState<import('../../lib/gamificationRules').RuleExplainContent | null>(null)
 
   useEffect(() => {
     setLoading(true)
@@ -217,14 +219,23 @@ export default function OtherPlayerProfileScreen({
             {profileBadges.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {profileBadges.map((b) => (
-                  <span
+                  <button
+                    type="button"
                     key={b.id}
-                    className="inline-flex items-center gap-1 text-[11px] font-medium bg-amber-50 text-amber-900 border border-amber-200 rounded-lg px-2 py-0.5"
-                    title={b.badge?.description || b.badge_id}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium bg-amber-50 text-amber-900 border border-amber-200 rounded-lg px-2 py-0.5 hover:border-amber-400 active:scale-[0.98] transition-colors"
+                    onClick={() => {
+                      import('../../lib/gamificationRules').then(({ getBadgeRuleExplain }) => {
+                        setRuleModal(
+                          getBadgeRuleExplain(b.badge_id, language, {
+                            descriptionOverride: b.badge?.description,
+                          }),
+                        )
+                      })
+                    }}
                   >
                     <span>{b.badge?.icon || '🏅'}</span>
-                    {b.badge?.name_pt || b.badge_id}
-                  </span>
+                    {language === 'en' ? b.badge?.name_en || b.badge?.name_pt : b.badge?.name_pt || b.badge_id}
+                  </button>
                 ))}
               </div>
             )}
@@ -451,6 +462,8 @@ export default function OtherPlayerProfileScreen({
           </div>
         </div>
       )}
+
+      <RewardRuleModal content={ruleModal} onClose={() => setRuleModal(null)} />
     </div>
   )
 }

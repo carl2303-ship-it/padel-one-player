@@ -2,6 +2,12 @@ import { useState, useEffect } from 'react'
 import { ArrowLeft, Gift, ShoppingBag, CheckCircle, AlertCircle, Star, X, Building2 } from 'lucide-react'
 import type { PlayerAccount } from '../../lib/supabase'
 import { useI18n } from '../../lib/i18nContext'
+import RewardRuleModal from '../shared/RewardRuleModal'
+import {
+  getBadgeRuleExplain,
+  getEarnRuleExplain,
+  type RuleExplainContent,
+} from '../../lib/gamificationRules'
 
 const EARN_ACTION_META: Record<string, { emoji: string; action: string; fallbackDesc: string }> = {
   create_game: { emoji: '🎾', action: 'Criar um jogo aberto', fallbackDesc: 'Organiza um jogo e convida outros jogadores' },
@@ -22,7 +28,7 @@ const EARN_ACTION_META: Record<string, { emoji: string; action: string; fallback
 }
 
 export default function RewardsScreen({ player, onBack }: { player: PlayerAccount; onBack: () => void }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const [activeTab, setActiveTab] = useState<'catalog' | 'history' | 'ledger'>('catalog')
   const [catalogItems, setCatalogItems] = useState<import('../../lib/openGames').CatalogItem[]>([])
   const [pointsByClub, setPointsByClub] = useState<Map<string, number>>(new Map())
@@ -37,6 +43,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [filterCategory, setFilterCategory] = useState<string>('all')
   const [showHowToEarn, setShowHowToEarn] = useState(false)
+  const [ruleModal, setRuleModal] = useState<RuleExplainContent | null>(null)
 
   // Total points across all clubs
   const totalPoints = Array.from(pointsByClub.values()).reduce((s, p) => s + p, 0)
@@ -215,7 +222,20 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                         : `+${rule.points}–${rule.pointsMax} pts`
 
                     return (
-                      <div key={rule.actionType} className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors">
+                      <button
+                        type="button"
+                        key={rule.actionType}
+                        className="w-full text-left flex items-start gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors"
+                        onClick={() =>
+                          setRuleModal(
+                            getEarnRuleExplain(rule.actionType, language, {
+                              pointsLabel,
+                              descriptionOverride: rule.description,
+                              spendThreshold: rule.spendThreshold,
+                            }),
+                          )
+                        }
+                      >
                         <span className="text-2xl mt-0.5">{meta.emoji}</span>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2">
@@ -225,8 +245,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                             </span>
                           </div>
                           <p className="text-[11px] text-gray-500 mt-0.5">{desc}</p>
+                          <p className="text-[10px] text-red-500 font-medium mt-1">Ver regras →</p>
                         </div>
-                      </div>
+                      </button>
                     )
                   })}
 
@@ -275,15 +296,28 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           <p className="text-xs font-semibold text-amber-800 mb-2">Badges activos</p>
           <div className="flex flex-wrap gap-2">
             {myBadges.map((b) => (
-              <div key={b.id} className="flex items-center gap-1.5 bg-white rounded-lg px-2.5 py-1.5 border border-amber-100">
+              <button
+                type="button"
+                key={b.id}
+                className="flex items-center gap-1.5 bg-white rounded-lg px-2.5 py-1.5 border border-amber-100 hover:border-amber-300 transition-colors"
+                onClick={() =>
+                  setRuleModal(
+                    getBadgeRuleExplain(b.badge_id, language, {
+                      descriptionOverride: b.badge?.description,
+                    }),
+                  )
+                }
+              >
                 <span className="text-lg">{b.badge?.icon || '🏅'}</span>
-                <div>
-                  <p className="text-xs font-semibold text-gray-900">{b.badge?.name_pt || b.badge_id}</p>
+                <div className="text-left">
+                  <p className="text-xs font-semibold text-gray-900">
+                    {language === 'en' ? b.badge?.name_en || b.badge?.name_pt : b.badge?.name_pt || b.badge_id}
+                  </p>
                   {b.expires_at && (
                     <p className="text-[10px] text-gray-400">até {new Date(b.expires_at).toLocaleDateString('pt-PT')}</p>
                   )}
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -493,16 +527,29 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             ) : (
               <div className="space-y-2">
                 {badgeEvents.map((ev) => (
-                  <div key={ev.id} className="rounded-xl border border-gray-200 bg-white p-3 flex items-center gap-3">
+                  <button
+                    type="button"
+                    key={ev.id}
+                    className="w-full text-left rounded-xl border border-gray-200 bg-white p-3 flex items-center gap-3 hover:border-amber-300 transition-colors"
+                    onClick={() =>
+                      setRuleModal(
+                        getBadgeRuleExplain(ev.badge_id, language, {
+                          descriptionOverride: ev.badge?.description,
+                        }),
+                      )
+                    }
+                  >
                     <span className="text-xl">{ev.badge?.icon || '🏅'}</span>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900">{ev.badge?.name_pt || ev.badge_id}</p>
+                      <p className="text-sm font-medium text-gray-900">
+                        {language === 'en' ? ev.badge?.name_en || ev.badge?.name_pt : ev.badge?.name_pt || ev.badge_id}
+                      </p>
                       <p className="text-[11px] text-gray-500">
                         {ev.event_type} · {new Date(ev.created_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}
                         {ev.source_type ? ` · ${ev.source_type}` : ''}
                       </p>
                     </div>
-                  </div>
+                  </button>
                 ))}
               </div>
             )}
@@ -607,6 +654,8 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           </div>
         </div>
       )}
+
+      <RewardRuleModal content={ruleModal} onClose={() => setRuleModal(null)} />
     </div>
   )
 }
