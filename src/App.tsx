@@ -62,6 +62,7 @@ import { fetchPlayerAccountByPhone,
   resolvePlayerAccountForUser } from './lib/resolvePlayerAccount'
 import { resolveLoginEmailFromPhone } from './lib/resolveLoginEmail'
 import { phoneDirectLogin } from './lib/phoneDirectLogin'
+import { loginSecretCandidates, toAuthPassword, validateNewAccessPin } from './lib/accessPin'
 import { prepareEmailRecovery } from './lib/prepareEmailRecovery'
 import { PADEL1_STORE_URL } from './lib/store'
 import { 
@@ -809,8 +810,8 @@ function App() {
         return
       }
 
-      // 2) Fallback clássico: telemóvel + password (resolve email Auth + signInWithPassword)
-      // Mantém contas antigas a funcionar se a Edge falhar ou exigir password.
+      // 2) Fallback clássico: telemóvel + PIN/password (nunca só telemóvel aqui)
+      // Aceita PIN 4 dígitos (P1pin:XXXX) OU password longa antiga.
       if (!password.trim()) {
         setAuthError(t.login.passwordRequiredHint)
         setIsAuthLoading(false)
@@ -831,10 +832,17 @@ function App() {
       }
 
       const { email: emailToUse } = emailLookup
-      const { error: authError, data: authData } = await supabase.auth.signInWithPassword({
-        email: emailToUse,
-        password: password,
-      })
+      let authData: { user: { id: string } | null } | null = null
+      let authError: { message: string } | null = null
+      for (const secret of loginSecretCandidates(password)) {
+        const result = await supabase.auth.signInWithPassword({
+          email: emailToUse,
+          password: secret,
+        })
+        authError = result.error
+        authData = result.data
+        if (!result.error) break
+      }
 
       if (authError) {
         if (authError.message.includes('Invalid login')) {
@@ -2085,7 +2093,7 @@ function ResetPasswordScreen({
 
   const handleSave = async () => {
     setError('')
-    if (newPassword.length < 6) {
+    if (!validateNewAccessPin(newPassword)) {
       setError(t.register.passwordMin)
       return
     }
@@ -2095,7 +2103,9 @@ function ResetPasswordScreen({
     }
     setSaving(true)
     try {
-      const { error: updateError, data: updated } = await supabase.auth.updateUser({ password: newPassword })
+      const { error: updateError, data: updated } = await supabase.auth.updateUser({
+        password: toAuthPassword(newPassword),
+      })
       if (updateError) throw updateError
       const uid = updated?.user?.id
       if (uid) {
@@ -2155,8 +2165,10 @@ function ResetPasswordScreen({
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type={showPassword ? 'text' : 'password'}
+              inputMode="numeric"
+              maxLength={4}
               value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              onChange={(e) => setNewPassword(e.target.value.replace(/\D/g, '').slice(0, 4))}
               placeholder={t.login.newPasswordPlaceholder}
               autoComplete="new-password"
               className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
@@ -2174,10 +2186,12 @@ function ResetPasswordScreen({
             <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
             <input
               type={showPassword ? 'text' : 'password'}
+              inputMode="numeric"
+              maxLength={4}
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              onChange={(e) => setConfirmPassword(e.target.value.replace(/\D/g, '').slice(0, 4))}
               onKeyDown={(e) => e.key === 'Enter' && handleSave()}
-              placeholder={t.common.repeatPassword}
+              placeholder={t.register.confirmPassword}
               autoComplete="new-password"
               className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
             />
@@ -3153,8 +3167,9 @@ function RegisterScreen({ onBack, onSuccess, returnTo, initialPhone, notice }: {
         return 
       }
       if (!email.trim() || !email.includes('@')) { setError(t.auth.invalidEmail); setSaving(false); return }
-      if (regPassword.length < 6) { setError(t.register.passwordMin); setSaving(false); return }
+      if (!validateNewAccessPin(regPassword)) { setError(t.register.passwordMin); setSaving(false); return }
       if (regPassword !== confirmPwd) { setError(t.register.passwordsMismatch); setSaving(false); return }
+      const authPassword = toAuthPassword(regPassword)
 
       // Verificar se telefone ou email já existem
       const phoneCandidates = phoneLookupCandidates(fullPhone)
@@ -3175,7 +3190,7 @@ function RegisterScreen({ onBack, onSuccess, returnTo, initialPhone, notice }: {
 
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: email.trim(),
-        password: regPassword,
+        password: authPassword,
       })
 
       if (authError) {
@@ -3183,7 +3198,7 @@ function RegisterScreen({ onBack, onSuccess, returnTo, initialPhone, notice }: {
           // Auth user exists but player_account may not (orphan from failed registration)
           const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
             email: email.trim(),
-            password: regPassword,
+            password: authPassword,
           })
           if (signInError) {
             setError(t.register.emailAlreadyRegistered)
@@ -3245,7 +3260,7 @@ function RegisterScreen({ onBack, onSuccess, returnTo, initialPhone, notice }: {
       }
 
       // 4. Fazer login automático
-      await supabase.auth.signInWithPassword({ email: email.trim(), password: regPassword })
+      await supabase.auth.signInWithPassword({ email: email.trim(), password: authPassword })
 
       // Sucesso!
       onSuccess(pa)
@@ -3415,14 +3430,32 @@ function RegisterScreen({ onBack, onSuccess, returnTo, initialPhone, notice }: {
               <label className="text-sm font-medium text-gray-700 mb-1 block">{t.register.password}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input value={regPassword} onChange={e => setRegPassword(e.target.value)} placeholder={t.register.passwordPlaceholder} type="password" className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500" />
+                <input
+                  value={regPassword}
+                  onChange={e => setRegPassword(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  placeholder={t.register.passwordPlaceholder}
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="new-password"
+                  maxLength={4}
+                  className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500"
+                />
               </div>
             </div>
             <div>
               <label className="text-sm font-medium text-gray-700 mb-1 block">{t.register.confirmPassword}</label>
               <div className="relative">
                 <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input value={confirmPwd} onChange={e => setConfirmPwd(e.target.value)} placeholder={t.register.confirmPassword} type="password" className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500" />
+                <input
+                  value={confirmPwd}
+                  onChange={e => setConfirmPwd(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                  placeholder={t.register.confirmPassword}
+                  type="password"
+                  inputMode="numeric"
+                  autoComplete="new-password"
+                  maxLength={4}
+                  className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500/20 focus:border-red-500"
+                />
               </div>
             </div>
 
@@ -3435,7 +3468,7 @@ function RegisterScreen({ onBack, onSuccess, returnTo, initialPhone, notice }: {
                 const fullPhone = parsePhoneWithDialCode(regPhone)
                 if (!isValidPhone(fullPhone)) { setError(t.register.addCountryCode); return }
                 if (!email.trim()) { setError(t.register.emailRequired); return }
-                if (regPassword.length < 6) { setError(t.register.passwordMin); return }
+                if (!validateNewAccessPin(regPassword)) { setError(t.register.passwordMin); return }
                 if (regPassword !== confirmPwd) { setError(t.register.passwordsMismatch); return }
 
                 const checkPhone = formatPhoneDisplay(fullPhone) || normalizePhone(fullPhone)
@@ -3683,18 +3716,20 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState('')
 
   const handleChangePassword = async () => {
-    if (newPassword.length < 6) {
-      setMessage('A password deve ter pelo menos 6 caracteres.')
+    if (!validateNewAccessPin(newPassword)) {
+      setMessage(t.register.passwordMin)
       return
     }
     if (newPassword !== confirmPassword) {
-      setMessage('As passwords não coincidem.')
+      setMessage(t.register.passwordsMismatch)
       return
     }
     setSaving(true)
     setMessage('')
     try {
-      const { error, data } = await supabase.auth.updateUser({ password: newPassword })
+      const { error, data } = await supabase.auth.updateUser({
+        password: toAuthPassword(newPassword),
+      })
       if (error) throw error
       const uid = data?.user?.id
       if (uid) {
@@ -3703,7 +3738,7 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
           .update({ has_custom_password: true })
           .eq('user_id', uid)
       }
-      setMessage('Password alterada com sucesso!')
+      setMessage(t.login.passwordUpdated)
       setTimeout(onClose, 1500)
     } catch (err: any) {
       setMessage(`Erro: ${err.message}`)
@@ -3716,39 +3751,43 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-gray-900">Mudar Password</h3>
+          <h3 className="text-lg font-bold text-gray-900">{t.login.changePinTitle || 'PIN de acesso'}</h3>
           <button onClick={onClose} className="p-1 rounded-lg hover:bg-gray-100"><X className="w-5 h-5" /></button>
         </div>
         <div className="space-y-3">
           <div>
-            <label className="text-sm font-medium text-gray-700">Nova password</label>
+            <label className="text-sm font-medium text-gray-700">{t.register.password}</label>
             <input
               type="password"
+              inputMode="numeric"
+              maxLength={4}
               value={newPassword}
-              onChange={e => setNewPassword(e.target.value)}
+              onChange={e => setNewPassword(e.target.value.replace(/\D/g, '').slice(0, 4))}
               className="w-full mt-1 px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              placeholder="Mínimo 6 caracteres"
+              placeholder={t.login.newPasswordPlaceholder}
             />
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-700">Confirmar password</label>
+            <label className="text-sm font-medium text-gray-700">{t.register.confirmPassword}</label>
             <input
               type="password"
+              inputMode="numeric"
+              maxLength={4}
               value={confirmPassword}
-              onChange={e => setConfirmPassword(e.target.value)}
+              onChange={e => setConfirmPassword(e.target.value.replace(/\D/g, '').slice(0, 4))}
               className="w-full mt-1 px-3 py-2 border rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-transparent"
-              placeholder={t.common.repeatPassword}
+              placeholder={t.register.confirmPassword}
             />
           </div>
           {message && (
-            <p className={`text-sm ${message.startsWith('Erro') ? 'text-red-600' : message.includes('sucesso') ? 'text-green-600' : 'text-amber-600'}`}>{message}</p>
+            <p className={`text-sm ${message.startsWith('Erro') ? 'text-red-600' : message.includes('sucesso') || message.includes('success') || message.includes('PIN') ? 'text-green-600' : 'text-amber-600'}`}>{message}</p>
           )}
           <button
             onClick={handleChangePassword}
             disabled={saving}
             className="w-full py-2.5 bg-red-600 text-white rounded-lg font-semibold text-sm hover:bg-red-700 disabled:bg-gray-300 transition-colors"
           >
-            {saving ? 'A alterar...' : 'Alterar Password'}
+            {saving ? '…' : (t.login.changePinSave || t.login.savePassword)}
           </button>
         </div>
       </div>

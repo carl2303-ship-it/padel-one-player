@@ -9,6 +9,7 @@ import {
   isProtectedAuthUser,
 } from '../_shared/protectedAuthUsers.ts'
 import { defaultPlayerPassword } from '../_shared/playerPassword.ts'
+import { isAccessPin, loginSecretCandidates, toAuthPassword } from '../_shared/accessPin.ts'
 
 /**
  * Login directo por telemóvel (+ PIN/password opcional).
@@ -197,7 +198,17 @@ Deno.serve(async (req: Request) => {
 
     const accountPhone =
       toE164(playerAccount.phone_number) || e164 || String(playerAccount.phone_number || '')
-    const hasCustom = playerAccount.has_custom_password !== false
+    // Só has_custom_password === false pode entrar só com telemóvel.
+    // true / null → exige PIN ou password existente.
+    const allowsPhoneOnly = playerAccount.has_custom_password === false
+
+    if (!pin && !allowsPhoneOnly) {
+      return json({
+        success: false,
+        error: 'password_required',
+        has_custom_password: true,
+      }, 401)
+    }
 
     if (playerAccount.user_id) {
       const protection = await isProtectedAuthUser(admin, playerAccount.user_id)
@@ -264,7 +275,7 @@ Deno.serve(async (req: Request) => {
           .eq('id', playerAccount.id)
         playerAccount.user_id = existingUser.id
         // Only reset to default when account is marked as platform-default password
-        if (!hasCustom) {
+        if (allowsPhoneOnly) {
           await admin.auth.admin.updateUserById(existingUser.id, { password: defaultPassword })
         }
       } else {
@@ -276,9 +287,12 @@ Deno.serve(async (req: Request) => {
             .eq('id', playerAccount.id)
         }
 
+        // PIN 4 dígitos → P1pin:XXXX; sem PIN só em phone-only (já gated acima)
+        const bootstrapPassword = pin ? toAuthPassword(pin) : defaultPassword
+
         const { data: newUser, error: createError } = await admin.auth.admin.createUser({
           email: playerEmail,
-          password: pin || defaultPassword,
+          password: bootstrapPassword,
           email_confirm: true,
           user_metadata: {
             display_name: playerAccount.name || 'Player',
@@ -297,16 +311,16 @@ Deno.serve(async (req: Request) => {
           )
         }
 
+        const customFlag = Boolean(pin) || !allowsPhoneOnly
         await admin
           .from('player_accounts')
           .update({
             user_id: newUser.user.id,
-            // New lazy auth with default password → direct login allowed
-            has_custom_password: pin ? true : false,
+            has_custom_password: customFlag,
           })
           .eq('id', playerAccount.id)
         playerAccount.user_id = newUser.user.id
-        playerAccount.has_custom_password = pin ? true : false
+        playerAccount.has_custom_password = customFlag
 
         await admin
           .from('user_logo_settings')
@@ -316,57 +330,37 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Decide password to try
-    let passwordToTry: string | null = null
+    // Secrets: PIN 4 → P1pin:XXXX (+ raw); password longa antiga → tal qual; phone-only → default
+    const secretsToTry: string[] = []
     if (pin) {
-      passwordToTry = pin
-    } else if (playerAccount.has_custom_password === false) {
-      passwordToTry = defaultPassword
+      for (const s of loginSecretCandidates(pin)) secretsToTry.push(s)
     } else {
-      // has_custom_password true (or unexpected) without PIN
-      // Fallback for contas antigas: tentar password por defeito uma vez
-      const fallback = await signInWithPassword(supabaseUrl, anonKey, playerEmail!, defaultPassword)
-      if (!('error' in fallback)) {
-        // Conta antiga ainda na password de plataforma — marcar e seguir
-        await admin
-          .from('player_accounts')
-          .update({ has_custom_password: false })
-          .eq('id', playerAccount.id)
-        return json({
-          success: true,
-          access_token: fallback.access_token,
-          refresh_token: fallback.refresh_token,
-          phone_number: accountPhone,
-          has_custom_password: false,
-          used_default_password: true,
-        })
-      }
-      return json({
-        success: false,
-        error: 'password_required',
-        has_custom_password: true,
-      }, 401)
+      // allowsPhoneOnly já garantido acima
+      secretsToTry.push(defaultPassword)
     }
 
-    let session = await signInWithPassword(supabaseUrl, anonKey, playerEmail!, passwordToTry)
+    let session: Awaited<ReturnType<typeof signInWithPassword>> | null = null
+    for (const secret of secretsToTry) {
+      session = await signInWithPassword(supabaseUrl, anonKey, playerEmail!, secret)
+      if (!('error' in session)) break
+    }
 
-    // If PIN failed and account allows default, try default as secondary fallback
-    if ('error' in session && pin && playerAccount.has_custom_password === false) {
+    // PIN errado em conta phone-only: ainda pode usar password de plataforma
+    if (session && 'error' in session && pin && allowsPhoneOnly) {
       session = await signInWithPassword(supabaseUrl, anonKey, playerEmail!, defaultPassword)
     }
 
-    // Contas antigas: PIN/password custom enviado mas falhou — erro claro
-    if ('error' in session) {
+    if (!session || 'error' in session) {
       return json({
         success: false,
         error: pin ? 'invalid_credentials' : 'password_required',
-        has_custom_password: hasCustom,
-        details: session.error,
+        has_custom_password: !allowsPhoneOnly,
+        details: session && 'error' in session ? session.error : undefined,
       }, 401)
     }
 
-    // Se entrou com PIN e a conta estava marcada sem custom, promover flag
-    if (pin && playerAccount.has_custom_password === false && pin !== defaultPassword) {
+    const usedCustomSecret = Boolean(pin) && pin !== defaultPassword
+    if (usedCustomSecret && allowsPhoneOnly) {
       await admin
         .from('player_accounts')
         .update({ has_custom_password: true })
@@ -378,10 +372,9 @@ Deno.serve(async (req: Request) => {
       access_token: session.access_token,
       refresh_token: session.refresh_token,
       phone_number: accountPhone,
-      has_custom_password: pin && pin !== defaultPassword
-        ? true
-        : playerAccount.has_custom_password !== false,
+      has_custom_password: usedCustomSecret ? true : !allowsPhoneOnly,
       used_default_password: !pin || pin === defaultPassword,
+      pin_format: pin ? (isAccessPin(pin) ? 'digit4' : 'legacy_password') : 'none',
     })
   } catch (error) {
     console.error('[phone-direct-login]', error)
