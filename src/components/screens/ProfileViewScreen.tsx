@@ -581,7 +581,7 @@ export default function ProfileViewScreen({
                       <span className="text-white font-bold text-sm">{getInitials(name)}</span>
                     )}
                   </div>
-                  <p className="font-semibold text-gray-900 text-xs leading-tight">{display}</p>
+                  <p className="font-semibold text-gray-900 text-xs leading-tight line-clamp-2 break-words" title={name}>{display}</p>
                   <p className="text-[10px] text-gray-500 mt-1">{count} jogos</p>
                 </div>
                 )

@@ -43,22 +43,27 @@ export function initialFor(name: string): string {
   return primary.slice(0, 2).toUpperCase()
 }
 
-/** Short label under bubble — avoid showing "Carlos/Padel1/BoostPadel" as if it were 3 players */
+/**
+ * Label under player bubble on cards.
+ * Show the full account name (incl. "Carlos / Padel1 / SportsEvents") —
+ * CSS on the card uses line-clamp-2; do not strip to first name / first segment.
+ */
 export function shortPlayerLabel(name: string): string {
   const t = (name || '').trim()
   if (!t || t === '?') return t || '?'
-  const primary = t.split(/\s*\/\s*/)[0]?.trim() || t
-  const words = primary.split(/\s+/).filter(Boolean)
-  if (words.length <= 2) return primary
-  return `${words[0]} ${words[words.length - 1][0]}.`
+  return t
 }
 
-/** Full display name under game-card bubbles (no first-name-only / middle truncation). */
+/** Full display name under game-card bubbles — keep slashes (e.g. Carlos / Padel1 / SportsEvents). */
 export function fullPlayerLabel(name: string): string {
   const t = (name || '').trim()
   if (!t || t === '?') return t || '?'
-  return t.split(/\s*\/\s*/)[0]?.trim() || t
+  return t
 }
+
+/** Shared class for player name under avatar on match/open-game cards (2 lines, no ellipsis truncate). */
+export const cardPlayerNameClass =
+  'text-[10px] sm:text-[11px] text-gray-700 font-medium mt-1.5 line-clamp-2 max-w-[110px] w-full text-center leading-tight break-words'
 
 // Tipos para os dados integrados do Tour (PlayerMatch = formato do dashboardData)
 export function OpenGameResultScores({ result }: { result: import('../../lib/openGames').OpenGameResult }) {
@@ -253,7 +258,7 @@ export function EnrolledItemRow({
                 type="button"
                 disabled={!canOpen}
                 onClick={openProfile}
-                className={`text-[11px] text-gray-700 font-medium truncate max-w-[90px] mt-1.5 text-center leading-tight ${canOpen ? 'hover:text-red-600 cursor-pointer' : ''}`}
+                className={`${cardPlayerNameClass} ${canOpen ? 'hover:text-red-600 cursor-pointer' : ''}`}
                 title={isPlaceholder ? undefined : p.name}
               >
                 {isPlaceholder ? '—' : shortPlayerLabel(p.name)}
@@ -465,7 +470,7 @@ export function GameCardPlaytomic({
           currentPlayerName={currentPlayerName}
           onClick={canOpenProfile ? () => onPlayerClick!(name) : undefined}
         />
-        <span className="text-[11px] text-gray-700 font-medium mt-1.5 text-center leading-tight max-w-[110px] break-words whitespace-normal" title={isPlaceholder ? undefined : name}>
+        <span className={cardPlayerNameClass} title={isPlaceholder ? undefined : name}>
           {isPlaceholder ? '—' : fullPlayerLabel(name)}
         </span>
         {level !== undefined && (
@@ -955,7 +960,7 @@ export function OpenGameCard({
               ✕
             </button>
           )}
-          <span className="text-[11px] text-gray-700 font-medium mt-1.5 text-center leading-tight max-w-full break-words whitespace-normal px-0.5" title={label}>{label}</span>
+          <span className={`${cardPlayerNameClass} max-w-full px-0.5`} title={p.name || undefined}>{label}</span>
           {p.level != null && (
             <div className="mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style={{ backgroundColor: pColors?.hex || '#9ca3af' }}>
               {p.level.toFixed(2)}
