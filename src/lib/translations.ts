@@ -223,6 +223,12 @@ export const translations = {
       noEnrolled: 'Ainda sem inscritos.',
       description: 'Descrição',
       tournamentNotFound: 'Torneio não encontrado.',
+      outOfLevelTitle: 'Fora da tua categoria / nível',
+      outOfLevelBody:
+        'Podes ver este torneio, mas a inscrição online no Tour só aceita jogadores elegíveis. Se quiseres entrar na mesma, contacta o organizador no WhatsApp para te adicionar manualmente.',
+      contactOrganizerWhatsApp: 'Contactar organizador no WhatsApp',
+      outOfLevelWhatsAppMessage:
+        'Olá! Sou {playerName} (nível {playerLevel}). Queria inscrever-me no torneio "{tournamentName}" mas estou fora da categoria/nível. Podes adicionar-me manualmente?',
     },
     // Games
     games: {
@@ -1232,6 +1238,12 @@ export const translations = {
       noEnrolled: 'No enrolments yet.',
       description: 'Description',
       tournamentNotFound: 'Tournament not found.',
+      outOfLevelTitle: 'Outside your category / level',
+      outOfLevelBody:
+        'You can view this tournament, but online registration on Tour only accepts eligible players. If you still want to join, contact the organizer on WhatsApp to be added manually.',
+      contactOrganizerWhatsApp: 'Contact organizer on WhatsApp',
+      outOfLevelWhatsAppMessage:
+        'Hi! I\'m {playerName} (level {playerLevel}). I\'d like to join the tournament "{tournamentName}" but I\'m outside the category/level. Can you add me manually?',
     },
     games: {
       title: 'Games',
@@ -2226,6 +2238,12 @@ export const translations = {
       noEnrolled: 'Aún sin inscritos.',
       description: 'Descripción',
       tournamentNotFound: 'Torneo no encontrado.',
+      outOfLevelTitle: 'Fuera de tu categoría / nivel',
+      outOfLevelBody:
+        'Puedes ver este torneo, pero la inscripción online en Tour solo acepta jugadores elegibles. Si quieres entrar igual, contacta al organizador por WhatsApp para que te añada manualmente.',
+      contactOrganizerWhatsApp: 'Contactar organizador por WhatsApp',
+      outOfLevelWhatsAppMessage:
+        '¡Hola! Soy {playerName} (nivel {playerLevel}). Quería inscribirme en el torneo "{tournamentName}" pero estoy fuera de la categoría/nivel. ¿Puedes añadirme manualmente?',
     },
     games: {
       title: 'Juegos',
@@ -3220,6 +3238,12 @@ export const translations = {
       noEnrolled: 'Pas encore d\'inscrits.',
       description: 'Description',
       tournamentNotFound: 'Tournoi introuvable.',
+      outOfLevelTitle: 'Hors de votre catégorie / niveau',
+      outOfLevelBody:
+        'Vous pouvez voir ce tournoi, mais l\'inscription en ligne sur Tour n\'accepte que les joueurs éligibles. Si vous voulez quand même entrer, contactez l\'organisateur sur WhatsApp pour être ajouté manuellement.',
+      contactOrganizerWhatsApp: 'Contacter l\'organisateur sur WhatsApp',
+      outOfLevelWhatsAppMessage:
+        'Bonjour ! Je suis {playerName} (niveau {playerLevel}). Je voudrais m\'inscrire au tournoi "{tournamentName}" mais je suis hors catégorie/niveau. Pouvez-vous m\'ajouter manuellement ?',
     },
     games: {
       title: 'Matchs',

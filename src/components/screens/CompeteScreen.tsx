@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef, Fragment } from 'react'
-import { ArrowLeft, Calendar, Check, ChevronDown, ChevronRight, ExternalLink, MapPin, RefreshCw, Trophy, Users, X } from 'lucide-react'
+import { ArrowLeft, Calendar, Check, ChevronDown, ChevronRight, ExternalLink, MapPin, MessageCircle, RefreshCw, Trophy, Users, X } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
 import { supabase, type PlayerAccount } from '../../lib/supabase'
 import type { PlayerDashboardData } from '../../lib/playerDashboardData'
@@ -10,6 +10,7 @@ import {
   fetchEnrolledByCategory,
   fetchTournamentFullDetail,
   getTournamentRegistrationUrl,
+  getOrganizerWhatsAppUrl,
   fetchMyTournamentInvites,
   updateTournamentInviteStatus,
   type UpcomingTournamentFromTour,
@@ -1106,28 +1107,48 @@ export default function CompeteScreen({
                   <>
                     {td.player_eligible === false && (
                       <div className="card p-3 border border-amber-200 bg-amber-50/50">
-                        <p className="text-sm text-amber-900 font-medium">Fora da tua categoria / nível</p>
+                        <p className="text-sm text-amber-900 font-medium">
+                          {(t as any).partner?.outOfLevelTitle || 'Fora da tua categoria / nível'}
+                        </p>
                         <p className="text-xs text-amber-800/90 mt-1 leading-relaxed">
-                          Podes ver este torneio, mas a inscrição online no Tour só aceita jogadores elegíveis.
-                          Se quiseres entrar na mesma, pede ao organizador para te adicionar manualmente.
+                          {(t as any).partner?.outOfLevelBody ||
+                            'Podes ver este torneio, mas a inscrição online no Tour só aceita jogadores elegíveis. Se quiseres entrar na mesma, contacta o organizador no WhatsApp para te adicionar manualmente.'}
                         </p>
                       </div>
                     )}
-                    <a
-                      href={getTournamentRegistrationUrl(td.id, player?.phone_number || undefined)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`flex items-center justify-center gap-2 w-full py-3.5 font-semibold rounded-xl transition-colors ${
-                        td.player_eligible === false
-                          ? 'bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200'
-                          : 'bg-red-600 hover:bg-red-700 text-white'
-                      }`}
-                    >
-                      {td.player_eligible === false
-                        ? 'Tentar inscrição no Tour'
-                        : ((t as any).partner?.registerMe || 'Inscrever-me')}
-                      <ExternalLink className="w-4 h-4" />
-                    </a>
+                    {td.player_eligible === false ? (
+                      <a
+                        href={getOrganizerWhatsAppUrl(
+                          td.organizer_phone,
+                          ((t as any).partner?.outOfLevelWhatsAppMessage ||
+                            'Olá! Sou {playerName} (nível {playerLevel}). Queria inscrever-me no torneio "{tournamentName}" mas estou fora da categoria/nível. Podes adicionar-me manualmente?')
+                            .replace('{playerName}', player?.name || 'jogador')
+                            .replace(
+                              '{playerLevel}',
+                              player?.level != null
+                                ? Number(player.level).toFixed(2)
+                                : (player?.player_category || '—'),
+                            )
+                            .replace('{tournamentName}', td.name),
+                        )}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-2 w-full py-3.5 font-semibold rounded-xl transition-colors bg-[#25D366] hover:bg-[#1DA851] text-white"
+                      >
+                        {(t as any).partner?.contactOrganizerWhatsApp || 'Contactar organizador no WhatsApp'}
+                        <MessageCircle className="w-4 h-4" />
+                      </a>
+                    ) : (
+                      <a
+                        href={getTournamentRegistrationUrl(td.id, player?.phone_number || undefined)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-center gap-2 w-full py-3.5 font-semibold rounded-xl transition-colors bg-red-600 hover:bg-red-700 text-white"
+                      >
+                        {(t as any).partner?.registerMe || 'Inscrever-me'}
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    )}
                     {td.player_eligible !== false && isPartnerMatchingEligible(td.format, (td as any).round_robin_type || null) && (
                       <button
                         onClick={() => {

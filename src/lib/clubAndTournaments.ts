@@ -269,6 +269,29 @@ async function enrichTournamentsWithHostClubLabels(
 /** URL base da app Padel One Tour (para link de inscrição). Configurar VITE_TOUR_APP_URL no .env */
 const TOUR_APP_URL = import.meta.env.VITE_TOUR_APP_URL || 'https://padel-one-tour.netlify.app'
 
+/** WhatsApp do Carlos Coelho (Sports Events / Padel1) — fallback quando o organizador do torneio não tem phone. */
+export const CARLOS_ORGANIZER_WHATSAPP_DIGITS = '351969365059'
+
+/** Normaliza telefone para dígitos wa.me (sem + nem espaços). */
+export function phoneToWhatsAppDigits(phone: string | null | undefined): string {
+  const digits = (phone || '').replace(/\D/g, '')
+  if (!digits) return ''
+  if (digits.startsWith('351') && digits.length >= 12) return digits
+  if (/^9[1236]\d{7}$/.test(digits)) return `351${digits}`
+  return digits
+}
+
+/** Link wa.me com texto pré-preenchido. Preferir phone do organizador; senão Carlos. */
+export function getOrganizerWhatsAppUrl(
+  organizerPhone: string | null | undefined,
+  prefilledText: string,
+): string {
+  const digits =
+    phoneToWhatsAppDigits(organizerPhone) || CARLOS_ORGANIZER_WHATSAPP_DIGITS
+  const text = encodeURIComponent(prefilledText.trim())
+  return `https://wa.me/${digits}?text=${text}`
+}
+
 /** Gera o link de inscrição para um torneio na Padel One Tour */
 export function getTournamentRegistrationUrl(tournamentId: string, phone?: string): string {
   let url = `${TOUR_APP_URL}/?register=${tournamentId}`
@@ -513,6 +536,8 @@ export interface TournamentFullDetail {
   is_full: boolean
   /** Elegível por categoria/nível (só UX de inscrição; detalhe mostra o torneio na mesma). */
   player_eligible?: boolean
+  /** Telefone do organizador (Tour) para WhatsApp; pode ser null → fallback Carlos. */
+  organizer_phone?: string | null
 }
 
 /** Busca todos os detalhes de um torneio, incluindo clube, categorias e inscritos. */
@@ -628,6 +653,18 @@ export async function fetchTournamentFullDetail(
     )
   }
 
+  let organizer_phone: string | null = null
+  try {
+    const { data: orgPhone } = await supabase.rpc('get_tournament_organizer_phone', {
+      p_tournament_id: tournamentId,
+    })
+    if (typeof orgPhone === 'string' && orgPhone.trim()) {
+      organizer_phone = orgPhone.trim()
+    }
+  } catch (e) {
+    console.warn('[fetchTournamentFullDetail] organizer phone lookup failed:', e)
+  }
+
   return {
     id: t.id,
     name: t.name,
@@ -649,6 +686,7 @@ export async function fetchTournamentFullDetail(
     total_enrolled,
     is_full,
     player_eligible,
+    organizer_phone,
   }
 }
 
