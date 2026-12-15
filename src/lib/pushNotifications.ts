@@ -135,6 +135,14 @@ export async function subscribeToPush(playerAccountId: string): Promise<boolean>
       }
     }
 
+    // Welcome Pack / referral: sync flags + tentar créditos (trigger DB também corre)
+    try {
+      const { evaluateWelcomeAndReferral } = await import('./welcomeReferral')
+      await evaluateWelcomeAndReferral(playerAccountId)
+    } catch (evalErr) {
+      console.warn('[Push] evaluateWelcomeAndReferral', evalErr)
+    }
+
     return true
   } catch (err) {
     console.error('[Push] Subscribe error:', err)

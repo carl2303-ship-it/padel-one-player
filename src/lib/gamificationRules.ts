@@ -307,6 +307,102 @@ const EARN_RULES: Record<string, LangMap> = {
       ],
     },
   },
+  welcome_pack: {
+    pt: {
+      icon: '🎁',
+      title: 'Welcome Pack',
+      pointsLabel: '+100 pts',
+      howTo: [
+        'Verifica um email real (não temporário/fictício) na tua conta.',
+        'Activa as notificações push na app.',
+        'Quando as duas condições estiverem cumpridas, recebes +100 créditos automaticamente (1 vez).',
+      ],
+      notes: [
+        'Emails @temp.player.com e similares não contam.',
+        'Créditos válidos 12 meses desde a atribuição.',
+        'O banner na Home mostra o checklist até reclamares.',
+      ],
+    },
+    en: {
+      icon: '🎁',
+      title: 'Welcome Pack',
+      pointsLabel: '+100 pts',
+      howTo: [
+        'Verify a real email (not temporary/fake) on your account.',
+        'Enable push notifications in the app.',
+        'When both are done, you get +100 credits automatically (once).',
+      ],
+      notes: ['Temp emails do not count.', 'Credits expire 12 months after award.'],
+    },
+    es: {
+      icon: '🎁',
+      title: 'Welcome Pack',
+      pointsLabel: '+100 pts',
+      howTo: [
+        'Verifica un email real (no temporal/ficticio).',
+        'Activa las notificaciones push.',
+        'Al cumplir ambas, recibes +100 créditos (1 vez).',
+      ],
+    },
+    fr: {
+      icon: '🎁',
+      title: 'Welcome Pack',
+      pointsLabel: '+100 pts',
+      howTo: [
+        'Vérifie un email réel (pas temporaire/fictif).',
+        'Active les notifications push.',
+        'Les deux conditions remplies → +100 crédits (1 fois).',
+      ],
+    },
+  },
+  referral_bonus: {
+    pt: {
+      icon: '🤝',
+      title: 'Convidar amigo',
+      pointsLabel: '+75 pts',
+      howTo: [
+        'Partilha o teu link de convite (WhatsApp) com ?ref= o teu código.',
+        'O amigo cria conta nova (anti auto-convite / mesmo telefone).',
+        'Quando o amigo verifica email real + push E joga o 1.º jogo validado (aberto ou torneio), recebes +75.',
+        'Podes convidar vários amigos — +75 por cada um que complete (1x por amigo).',
+      ],
+      notes: [
+        'O bónus é creditado a ti (referrer), não ao amigo.',
+        'Créditos válidos 12 meses.',
+        'Vê o estado em Rewards → Convites.',
+      ],
+    },
+    en: {
+      icon: '🤝',
+      title: 'Invite a friend',
+      pointsLabel: '+75 pts',
+      howTo: [
+        'Share your invite link (WhatsApp) with ?ref= your code.',
+        'Your friend creates a new account (no self-invite / same phone).',
+        'When they verify real email + push AND play a first validated match (open or tournament), you get +75.',
+        '+75 per friend who completes (once each).',
+      ],
+      notes: ['Credits go to you (referrer).', 'Credits expire 12 months after award.'],
+    },
+    es: {
+      icon: '🤝',
+      title: 'Invitar amigo',
+      pointsLabel: '+75 pts',
+      howTo: [
+        'Comparte tu enlace con ?ref= tu código.',
+        'El amigo crea cuenta, verifica email+push y juega su 1.er partido validado → +75 para ti.',
+      ],
+    },
+    fr: {
+      icon: '🤝',
+      title: 'Inviter un ami',
+      pointsLabel: '+75 pts',
+      howTo: [
+        'Partage ton lien avec ?ref= ton code.',
+        'L’ami crée un compte, vérifie email+push et joue son 1er match validé → +75 pour toi.',
+      ],
+    },
+  },
   full_month: {
     pt: {
       icon: '📅',

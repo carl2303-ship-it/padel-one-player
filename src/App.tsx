@@ -419,6 +419,13 @@ function App() {
     checkAuth()
   }, [])
 
+  // Capturar ?ref= para convite (signup / apply após login)
+  useEffect(() => {
+    import('./lib/welcomeReferral').then(({ captureReferralFromUrl }) => {
+      captureReferralFromUrl()
+    }).catch(() => null)
+  }, [])
+
   // Link de recuperação Supabase → sessão com evento PASSWORD_RECOVERY
   useEffect(() => {
     const enterRecovery = () => {
@@ -543,6 +550,33 @@ function App() {
     })()
     return () => { cancelled = true }
   }, [player?.id, pushSupported])
+
+  // Welcome Pack + referral: sync email, aplicar ?ref=, avaliar créditos
+  useEffect(() => {
+    if (!player?.id) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const {
+          peekStoredReferralCode,
+          applyReferralCode,
+          syncEmailVerified,
+          evaluateWelcomeAndReferral,
+          ensureReferralCode,
+        } = await import('./lib/welcomeReferral')
+        await syncEmailVerified(player.id)
+        const code = peekStoredReferralCode()
+        if (code && !player.referred_by_user_id) {
+          await applyReferralCode(code, player.id)
+        }
+        await ensureReferralCode(player.id)
+        if (!cancelled) await evaluateWelcomeAndReferral(player.id)
+      } catch (err) {
+        console.warn('[WelcomeReferral] bootstrap', err)
+      }
+    })()
+    return () => { cancelled = true }
+  }, [player?.id, player?.referred_by_user_id])
 
   const handleTogglePush = async () => {
     if (!player?.id) return
@@ -2481,6 +2515,14 @@ function HomeScreen({
 
   // Reward points - fetch from player_rewards
   const [rewardData, setRewardData] = useState<{ totalPoints: number; tier: string } | null>(null)
+  const [welcomeStatus, setWelcomeStatus] = useState<{
+    welcomePackClaimed: boolean
+    emailVerified: boolean
+    pushOk: boolean
+  } | null>(null)
+  const [welcomeBusy, setWelcomeBusy] = useState<'email' | 'push' | null>(null)
+  const [welcomeMsg, setWelcomeMsg] = useState<string | null>(null)
+
   useEffect(() => {
     if (player?.id) {
       import('./lib/openGames').then(({ fetchPlayerRewards, retroactivelyAwardMissingRewards }) => {
@@ -2490,10 +2532,81 @@ function HomeScreen({
           .then(data => setRewardData(data))
           .catch(err => console.error('[Rewards] Error loading rewards:', err))
       })
+      import('./lib/welcomeReferral').then(({ fetchWelcomeStatus, evaluateWelcomeAndReferral }) => {
+        evaluateWelcomeAndReferral(player.id)
+          .then(() => fetchWelcomeStatus(player.id))
+          .then((s) => {
+            if (s) setWelcomeStatus({
+              welcomePackClaimed: s.welcomePackClaimed,
+              emailVerified: s.emailVerified,
+              pushOk: s.pushOk,
+            })
+          })
+          .catch(() => null)
+      })
     }
   }, [player?.id])
 
   const rewardPoints = rewardData?.totalPoints ?? player?.total_reward_points ?? 0
+
+  const refreshWelcomeStatus = async () => {
+    if (!player?.id) return
+    const { fetchWelcomeStatus, evaluateWelcomeAndReferral } = await import('./lib/welcomeReferral')
+    const evalResult = await evaluateWelcomeAndReferral(player.id)
+    const s = await fetchWelcomeStatus(player.id)
+    if (s) {
+      setWelcomeStatus({
+        welcomePackClaimed: s.welcomePackClaimed,
+        emailVerified: s.emailVerified,
+        pushOk: s.pushOk,
+      })
+    }
+    if (evalResult.welcome?.success && evalResult.welcome.claimed) {
+      setWelcomeMsg(`Welcome Pack activado! +${evalResult.welcome.points || 100} créditos`)
+      const { fetchPlayerRewards } = await import('./lib/openGames')
+      const data = await fetchPlayerRewards(player.id)
+      setRewardData(data)
+    }
+  }
+
+  const handleWelcomeVerifyEmail = async () => {
+    if (!player?.email) {
+      setWelcomeMsg('Adiciona um email real nas Definições do perfil')
+      return
+    }
+    setWelcomeBusy('email')
+    setWelcomeMsg(null)
+    try {
+      const { resendEmailVerification, syncEmailVerified } = await import('./lib/welcomeReferral')
+      const resend = await resendEmailVerification(player.email)
+      await syncEmailVerified(player.id)
+      await refreshWelcomeStatus()
+      setWelcomeMsg(
+        resend.ok
+          ? 'Enviámos o email de verificação. Abre o link e volta à app.'
+          : (resend.error || 'Não foi possível reenviar. Confirma o email nas Definições.'),
+      )
+    } finally {
+      setWelcomeBusy(null)
+    }
+  }
+
+  const handleWelcomeEnablePush = async () => {
+    if (!player?.id) return
+    setWelcomeBusy('push')
+    setWelcomeMsg(null)
+    try {
+      const ok = await subscribeToPush(player.id)
+      if (ok) {
+        await refreshWelcomeStatus()
+        setWelcomeMsg('Notificações activas')
+      } else {
+        setWelcomeMsg('Não foi possível activar. Verifica as permissões do browser.')
+      }
+    } finally {
+      setWelcomeBusy(null)
+    }
+  }
 
   const [homePartnerInvites, setHomePartnerInvites] = useState<PartnerInvite[]>([])
   const [homeOutgoingPartner, setHomeOutgoingPartner] = useState<OutgoingPartnerItem[]>([])
@@ -2820,6 +2933,64 @@ function HomeScreen({
           <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Seguidores</p>
         </div>
       </div>
+
+      {/* Welcome Pack banner — só se ainda não claimed */}
+      {canRewards && welcomeStatus && !welcomeStatus.welcomePackClaimed && (
+        <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-4 space-y-3 shadow-sm">
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+                <span>🎁</span> Welcome Pack · +100 créditos
+              </p>
+              <p className="text-xs text-gray-500 mt-0.5">
+                Completa o checklist para activar (1 vez). Créditos válidos 12 meses.
+              </p>
+            </div>
+          </div>
+          <ul className="space-y-2">
+            <li className="flex items-center justify-between gap-2">
+              <span className={`text-xs font-medium ${welcomeStatus.emailVerified ? 'text-green-700' : 'text-gray-700'}`}>
+                {welcomeStatus.emailVerified ? '✓' : '○'} Email verificado (real)
+              </span>
+              {!welcomeStatus.emailVerified && (
+                <button
+                  type="button"
+                  disabled={welcomeBusy === 'email'}
+                  onClick={handleWelcomeVerifyEmail}
+                  className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-800 hover:bg-amber-50 disabled:opacity-60"
+                >
+                  {welcomeBusy === 'email' ? '…' : 'Verificar'}
+                </button>
+              )}
+            </li>
+            <li className="flex items-center justify-between gap-2">
+              <span className={`text-xs font-medium ${welcomeStatus.pushOk ? 'text-green-700' : 'text-gray-700'}`}>
+                {welcomeStatus.pushOk ? '✓' : '○'} Notificações push activas
+              </span>
+              {!welcomeStatus.pushOk && (
+                <button
+                  type="button"
+                  disabled={welcomeBusy === 'push'}
+                  onClick={handleWelcomeEnablePush}
+                  className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-60"
+                >
+                  {welcomeBusy === 'push' ? '…' : 'Activar'}
+                </button>
+              )}
+            </li>
+          </ul>
+          {welcomeMsg && (
+            <p className="text-[11px] text-amber-800 bg-amber-100/60 rounded-lg px-2.5 py-1.5">{welcomeMsg}</p>
+          )}
+          <button
+            type="button"
+            onClick={onOpenRewards}
+            className="w-full text-[11px] font-semibold text-red-600 underline"
+          >
+            Ver regras e convites →
+          </button>
+        </div>
+      )}
 
       {/* Pontos Reward + Medalhas */}
       {canRewards && (!isLiteMode || !canBook) && (
@@ -3347,6 +3518,17 @@ function RegisterScreen({ onBack, onSuccess, returnTo, initialPhone, notice }: {
 
       // 4. Fazer login automático
       await supabase.auth.signInWithPassword({ email: email.trim(), password: authPassword })
+
+      // 5. Aplicar código de convite (?ref=) se existir
+      try {
+        const { peekStoredReferralCode, applyReferralCode } = await import('./lib/welcomeReferral')
+        const refCode = peekStoredReferralCode()
+        if (refCode && pa?.id) {
+          await applyReferralCode(refCode, pa.id)
+        }
+      } catch (refErr) {
+        console.warn('[Register] referral apply', refErr)
+      }
 
       // Sucesso!
       onSuccess(pa)

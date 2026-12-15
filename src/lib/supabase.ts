@@ -39,6 +39,13 @@ export interface PlayerAccount {
   lng?: number | null
   level_reliability_percent?: number | null
   total_reward_points?: number
+  welcome_pack_claimed?: boolean
+  referral_code?: string | null
+  referred_by_user_id?: string | null
+  referral_reward_paid?: boolean
+  push_notifications_enabled?: boolean
+  push_token?: string | null
+  email_verified?: boolean
   created_at: string
 }
 
