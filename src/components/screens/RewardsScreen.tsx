@@ -3,12 +3,26 @@ import { ArrowLeft, Gift, ShoppingBag, CheckCircle, AlertCircle, Star, X, Buildi
 import type { PlayerAccount } from '../../lib/supabase'
 import { useI18n } from '../../lib/i18nContext'
 
+const EARN_ACTION_META: Record<string, { emoji: string; action: string; fallbackDesc: string }> = {
+  create_game: { emoji: '🎾', action: 'Criar um jogo aberto', fallbackDesc: 'Organiza um jogo e convida outros jogadores' },
+  join_game: { emoji: '🤝', action: 'Entrar num jogo', fallbackDesc: 'Junta-te a um jogo criado por outro jogador' },
+  submit_result: { emoji: '📝', action: 'Submeter resultado', fallbackDesc: 'Regista o resultado do jogo após terminar' },
+  confirm_result: { emoji: '✅', action: 'Confirmar resultado', fallbackDesc: 'Confirma o resultado submetido pela outra equipa' },
+  tournament_played: { emoji: '🏆', action: 'Participar num torneio', fallbackDesc: 'Inscreve-te e participa num torneio' },
+  bar_spend: { emoji: '🍺', action: 'Consumo no bar', fallbackDesc: 'Pontos por consumo no bar do clube' },
+  first_game: { emoji: '⭐', action: 'Primeiro jogo', fallbackDesc: 'Bónus pelo teu primeiro jogo na plataforma' },
+  streak_3: { emoji: '🔥', action: '3 jogos seguidos', fallbackDesc: 'Joga 3 jogos consecutivos numa semana' },
+  streak_7: { emoji: '💪', action: '7 jogos seguidos', fallbackDesc: 'Joga 7 jogos consecutivos' },
+  custom: { emoji: '🎁', action: 'Personalizado', fallbackDesc: 'Regra personalizada do clube' },
+}
+
 export default function RewardsScreen({ player, onBack }: { player: PlayerAccount; onBack: () => void }) {
   const { t } = useI18n()
   const [activeTab, setActiveTab] = useState<'catalog' | 'history'>('catalog')
   const [catalogItems, setCatalogItems] = useState<import('../../lib/openGames').CatalogItem[]>([])
   const [pointsByClub, setPointsByClub] = useState<Map<string, number>>(new Map())
   const [redemptions, setRedemptions] = useState<import('../../lib/openGames').RedemptionEntry[]>([])
+  const [earnRules, setEarnRules] = useState<import('../../lib/openGames').ActiveRewardRule[]>([])
   const [loading, setLoading] = useState(true)
   const [redeeming, setRedeeming] = useState<string | null>(null) // catalog item id being redeemed
   const [confirmItem, setConfirmItem] = useState<import('../../lib/openGames').CatalogItem | null>(null)
@@ -44,14 +58,16 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   const loadData = async () => {
     setLoading(true)
     try {
-      const { fetchRewardCatalog, fetchMyRedemptions } = await import('../../lib/openGames')
-      const [catalogResult, redemptionResult] = await Promise.all([
+      const { fetchRewardCatalog, fetchMyRedemptions, fetchActiveRewardRules } = await import('../../lib/openGames')
+      const [catalogResult, redemptionResult, activeRules] = await Promise.all([
         fetchRewardCatalog(player.id),
         fetchMyRedemptions(player.id),
+        fetchActiveRewardRules(),
       ])
       setCatalogItems(catalogResult.items)
       setPointsByClub(catalogResult.pointsByClub)
       setRedemptions(redemptionResult)
+      setEarnRules(activeRules)
     } catch (err) {
       console.error('[Rewards] Error loading data:', err)
     }
@@ -157,53 +173,71 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               </button>
             </div>
             <div className="p-5 space-y-3">
-              {[
-                { emoji: '🎾', action: 'Criar um jogo aberto', points: 15, desc: 'Organiza um jogo e convida outros jogadores' },
-                { emoji: '🤝', action: 'Entrar num jogo', points: 10, desc: 'Junta-te a um jogo criado por outro jogador' },
-                { emoji: '📝', action: 'Submeter resultado', points: 5, desc: 'Regista o resultado do jogo após terminar' },
-                { emoji: '✅', action: 'Disputar resultado', points: 0, desc: 'Contestação de um resultado incorreto pela equipa adversária' },
-                { emoji: '🏆', action: 'Participar num torneio', points: 20, desc: 'Inscreve-te e participa num torneio' },
-                { emoji: '🍺', action: 'Consumo no bar', points: 5, desc: 'Por cada 10€ gastos no bar do clube' },
-                { emoji: '⭐', action: 'Primeiro jogo', points: 25, desc: 'Bónus pelo teu primeiro jogo na plataforma' },
-                { emoji: '🔥', action: '3 jogos seguidos', points: 15, desc: 'Joga 3 jogos consecutivos numa semana' },
-                { emoji: '💪', action: '7 jogos seguidos', points: 30, desc: 'Joga 7 jogos consecutivos' },
-              ].map((rule, idx) => (
-                <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors">
-                  <span className="text-2xl mt-0.5">{rule.emoji}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-gray-900">{rule.action}</p>
-                      <span className="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full whitespace-nowrap">
-                        +{rule.points} pts
-                      </span>
+              {earnRules.length === 0 ? (
+                <div className="text-center py-10 px-2">
+                  <Gift className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                  <p className="text-sm font-medium text-gray-700">Nenhuma forma activa de ganhar pontos</p>
+                  <p className="text-xs text-gray-400 mt-2 leading-relaxed">
+                    O programa de recompensas é definido pelo clube no Manager. Quando houver regras activas, aparecem aqui.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  {earnRules.map((rule) => {
+                    const meta = EARN_ACTION_META[rule.actionType] || {
+                      emoji: '🎁',
+                      action: rule.actionType,
+                      fallbackDesc: 'Regra do clube',
+                    }
+                    const desc =
+                      rule.description ||
+                      (rule.actionType === 'bar_spend' && rule.spendThreshold
+                        ? `Por cada ${rule.spendThreshold}€ gastos no bar do clube`
+                        : meta.fallbackDesc)
+                    const pointsLabel =
+                      rule.points === rule.pointsMax
+                        ? `+${rule.points} pts`
+                        : `+${rule.points}–${rule.pointsMax} pts`
+
+                    return (
+                      <div key={rule.actionType} className="flex items-start gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors">
+                        <span className="text-2xl mt-0.5">{meta.emoji}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-semibold text-gray-900">{meta.action}</p>
+                            <span className="text-xs font-bold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                              {pointsLabel}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-gray-500 mt-0.5">{desc}</p>
+                        </div>
+                      </div>
+                    )
+                  })}
+
+                  <div className="mt-4 pt-4 border-t border-gray-200">
+                    <p className="text-sm font-bold text-gray-800 mb-3">🏅 Níveis de Recompensa</p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {[
+                        { name: 'Silver', emoji: '🥈', min: 0, color: 'bg-gray-100 text-gray-700' },
+                        { name: 'Gold', emoji: '🥇', min: 200, color: 'bg-amber-50 text-amber-700' },
+                        { name: 'Platinum', emoji: '🏅', min: 500, color: 'bg-purple-50 text-purple-700' },
+                        { name: 'Diamond', emoji: '💎', min: 1000, color: 'bg-cyan-50 text-cyan-700' },
+                      ].map(tierRow => (
+                        <div key={tierRow.name} className={`p-3 rounded-xl ${tierRow.color} text-center`}>
+                          <span className="text-xl">{tierRow.emoji}</span>
+                          <p className="text-xs font-bold mt-1">{tierRow.name}</p>
+                          <p className="text-[10px] opacity-70">{tierRow.min}+ pontos</p>
+                        </div>
+                      ))}
                     </div>
-                    <p className="text-[11px] text-gray-500 mt-0.5">{rule.desc}</p>
                   </div>
-                </div>
-              ))}
 
-              {/* Tiers info */}
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                <p className="text-sm font-bold text-gray-800 mb-3">🏅 Níveis de Recompensa</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {[
-                    { name: 'Silver', emoji: '🥈', min: 0, color: 'bg-gray-100 text-gray-700' },
-                    { name: 'Gold', emoji: '🥇', min: 200, color: 'bg-amber-50 text-amber-700' },
-                    { name: 'Platinum', emoji: '🏅', min: 500, color: 'bg-purple-50 text-purple-700' },
-                    { name: 'Diamond', emoji: '💎', min: 1000, color: 'bg-cyan-50 text-cyan-700' },
-                  ].map(t => (
-                    <div key={t.name} className={`p-3 rounded-xl ${t.color} text-center`}>
-                      <span className="text-xl">{t.emoji}</span>
-                      <p className="text-xs font-bold mt-1">{t.name}</p>
-                      <p className="text-[10px] opacity-70">{t.min}+ pontos</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <p className="text-[10px] text-gray-400 text-center mt-3">
-                Os pontos por ação podem variar conforme o clube. Valores acima são os valores padrão.
-              </p>
+                  <p className="text-[10px] text-gray-400 text-center mt-3">
+                    Os pontos por acção vêm das regras activas no Manager e podem variar por clube.
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </div>
