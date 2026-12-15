@@ -258,12 +258,21 @@ export default function CommunityScreen({
 
   return (
     <div className="animate-fade-in pb-4">
-      {/* Header */}
-      <div className="mb-3">
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-          <Users className="w-7 h-7 text-red-600" />
-          Comunidade
+      {/* Header + Publicar sticky no topo (antes o FAB fixed ia para o fim do scroll por causa do transform do animate-fade-in) */}
+      <div className="sticky top-0 z-30 -mx-4 px-4 py-2 mb-3 bg-white/95 backdrop-blur-sm border-b border-gray-100 flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2 min-w-0">
+          <Users className="w-7 h-7 text-red-600 flex-shrink-0" />
+          <span className="truncate">Comunidade</span>
         </h1>
+        <button
+          type="button"
+          onClick={() => setShowNewPost(true)}
+          aria-label="Nova publicação"
+          className="flex items-center gap-1.5 px-3 py-2 bg-red-600 text-white rounded-full shadow-sm hover:bg-red-700 transition-colors text-sm font-semibold flex-shrink-0"
+        >
+          <Plus className="w-5 h-5" />
+          <span>Publicar</span>
+        </button>
       </div>
 
       {/* Atalhos: mensagens + a seguir/seguidores */}
@@ -670,21 +679,13 @@ export default function CommunityScreen({
             </>
           )}
 
-          {/* Floating + button */}
-          <button
-            onClick={() => setShowNewPost(true)}
-            className="fixed bottom-20 right-4 w-14 h-14 bg-red-600 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-red-700 transition-colors z-40"
-          >
-            <Plus className="w-7 h-7" />
-          </button>
-
-          {/* New Post Modal */}
-          {showNewPost && (
-            <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center animate-fade-in">
-              <div className="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[80vh] overflow-y-auto">
+          {/* New Post Modal — portal para body (animate-fade-in no pai parte position:fixed) */}
+          {showNewPost && createPortal(
+            <div className="fixed inset-0 bg-black/50 z-[9999] flex items-end sm:items-center justify-center" onClick={() => { setShowNewPost(false); setNewPostText(''); setNewPostImage(null); setNewPostVideo(null) }}>
+              <div className="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-bold text-gray-900">Nova Publicação</h3>
-                  <button onClick={() => { setShowNewPost(false); setNewPostText(''); setNewPostImage(null); setNewPostVideo(null) }}>
+                  <button type="button" onClick={() => { setShowNewPost(false); setNewPostText(''); setNewPostImage(null); setNewPostVideo(null) }}>
                     <X className="w-5 h-5 text-gray-400" />
                   </button>
                 </div>
@@ -710,17 +711,18 @@ export default function CommunityScreen({
                 {newPostImage && (
                   <div className="mt-2 relative">
                     <img src={URL.createObjectURL(newPostImage)} className="w-full h-40 object-cover rounded-lg" />
-                    <button onClick={() => setNewPostImage(null)} className="absolute top-1 right-1 bg-black/50 text-white rounded-full p-1"><X className="w-3 h-3" /></button>
+                    <button type="button" onClick={() => setNewPostImage(null)} className="absolute top-1 right-1 bg-black/50 text-white rounded-full p-1"><X className="w-3 h-3" /></button>
                   </div>
                 )}
                 {newPostVideo && (
                   <div className="mt-2 flex items-center gap-2 text-sm text-gray-600 bg-gray-50 p-2 rounded-lg">
                     <Video className="w-4 h-4" />
                     <span className="truncate">{newPostVideo.name}</span>
-                    <button onClick={() => setNewPostVideo(null)} className="text-red-500"><X className="w-4 h-4" /></button>
+                    <button type="button" onClick={() => setNewPostVideo(null)} className="text-red-500"><X className="w-4 h-4" /></button>
                   </div>
                 )}
                 <button
+                  type="button"
                   onClick={handleCreatePost}
                   disabled={postingLoading || (!newPostText.trim() && !newPostImage && !newPostVideo)}
                   className="mt-4 w-full py-2.5 bg-red-600 text-white rounded-xl font-semibold disabled:opacity-40 hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
@@ -728,7 +730,8 @@ export default function CommunityScreen({
                   {postingLoading ? 'A publicar...' : <><Send className="w-4 h-4" /> Publicar</>}
                 </button>
               </div>
-            </div>
+            </div>,
+            document.body
           )}
         </div>
     </div>
