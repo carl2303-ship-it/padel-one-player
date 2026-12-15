@@ -1539,6 +1539,17 @@ function App() {
             <ProfileEditScreen
               player={player}
               onLogout={handleLogout}
+              onSaveFavoriteClub={handleSaveFavoriteClub}
+              onToggleClub={async (clubId, add) => {
+                if (!player?.id) return
+                const updated = await togglePlayerClub(player.id, clubId, add)
+                setPlayer(prev => prev ? { ...prev, club_ids: updated } as any : prev)
+                if (add && !player.favorite_club_id) {
+                  await handleSaveFavoriteClub(clubId)
+                } else if (!add && player.favorite_club_id === clubId) {
+                  await handleSaveFavoriteClub(updated.length > 0 ? updated[0] : null)
+                }
+              }}
               onSaveProfile={handleSaveProfile}
               onOpenInfo={(type) => setShowInfoModal(type)}
             />

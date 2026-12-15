@@ -1,26 +1,36 @@
 import { useState, useEffect } from 'react'
-import { ChevronRight, Camera, GraduationCap, ExternalLink, Save, HelpCircle, Shield } from 'lucide-react'
+import { ChevronRight, Camera, GraduationCap, ExternalLink, Save, HelpCircle, Shield, Building2, Star, Check } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
 import { supabase, type PlayerAccount } from '../../lib/supabase'
 import { geocodeAddress } from '../../lib/geocoding'
 import { levelToPlayerCategory } from '../../lib/communityData'
+import { fetchAllClubs, type ClubDetail } from '../../lib/clubAndTournaments'
 
 export default function ProfileEditScreen({
   player,
   onLogout: _onLogout,
+  onSaveFavoriteClub,
+  onToggleClub,
   onSaveProfile,
   onOpenInfo,
 }: {
   player: PlayerAccount | null
   onLogout: () => void
+  onSaveFavoriteClub: (clubId: string | null) => Promise<void>
+  onToggleClub: (clubId: string, add: boolean) => Promise<void>
   onSaveProfile: (updates: Partial<PlayerAccount>) => Promise<void>
   onOpenInfo: (type: 'help' | 'howItWorks' | 'privacy') => void
 }) {
   void _onLogout
   const { t } = useI18n()
+  const [clubs, setClubs] = useState<ClubDetail[]>([])
+  const [loadingClubs, setLoadingClubs] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saveMsg, setSaveMsg] = useState('')
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
+  const [togglingClub, setTogglingClub] = useState<string | null>(null)
+  const playerClubIds = player?.club_ids ?? []
+  const favoriteClubId = player?.favorite_club_id ?? localStorage.getItem('padel_one_player_favorite_club_id')
 
   // Editable fields
   const [editName, setEditName] = useState(player?.name || '')
@@ -49,6 +59,13 @@ export default function ProfileEditScreen({
       setEditPreferredTime(player.preferred_time || '')
     }
   }, [player])
+
+  useEffect(() => {
+    fetchAllClubs().then((list) => {
+      setClubs(list)
+      setLoadingClubs(false)
+    }).catch(() => setLoadingClubs(false))
+  }, [])
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -410,6 +427,88 @@ export default function ProfileEditScreen({
                 </>
               )}
             </button>
+      </div>
+
+      {/* Clubes onde jogo – multi-selecção + estrela = favorito */}
+      <div className="card overflow-hidden">
+        <div className="p-4 border-b border-gray-100">
+          <div className="flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-red-600" />
+            <h3 className="font-semibold text-gray-900">{t.settings.favoriteClub}</h3>
+          </div>
+          <p className="text-sm text-gray-500 mt-1">{t.settings.favoriteClubDesc}</p>
+          <p className="text-xs text-gray-400 mt-1">Toca na estrela para definir o clube favorito; no check para adicionar/remover dos teus clubes.</p>
+        </div>
+        <div className="divide-y divide-gray-100 max-h-64 overflow-y-auto">
+          {loadingClubs ? (
+            <div className="p-4 text-center text-gray-500">{t.settings.loadingClubs}</div>
+          ) : clubs.length === 0 ? (
+            <div className="p-4 text-center text-gray-500">{t.settings.noClubsAvailable}</div>
+          ) : (
+            clubs.map((club) => {
+              const isSelected = playerClubIds.includes(club.id)
+              const isFavorite = favoriteClubId === club.id
+              const isToggling = togglingClub === club.id
+              return (
+                <div
+                  key={club.id}
+                  className={`w-full p-4 flex items-center gap-3 transition-colors ${isSelected ? 'bg-red-50' : 'hover:bg-gray-50'} ${isToggling ? 'opacity-50' : ''}`}
+                >
+                  {isSelected && (
+                    <button
+                      type="button"
+                      onClick={async (e) => {
+                        e.stopPropagation()
+                        if (!isFavorite) await onSaveFavoriteClub(club.id)
+                      }}
+                      className="shrink-0"
+                      title={isFavorite ? 'Clube favorito' : 'Definir como favorito'}
+                    >
+                      <Star className={`w-5 h-5 transition-colors ${isFavorite ? 'text-amber-500 fill-amber-500' : 'text-gray-300 hover:text-amber-400'}`} />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    disabled={isToggling}
+                    onClick={async () => {
+                      setTogglingClub(club.id)
+                      try {
+                        await onToggleClub(club.id, !isSelected)
+                      } catch {}
+                      setTogglingClub(null)
+                    }}
+                    className="flex items-center gap-3 flex-1 min-w-0 text-left"
+                  >
+                    {club.logo_url ? (
+                      <img src={club.logo_url} alt="" className="w-10 h-10 rounded-lg object-cover shrink-0" />
+                    ) : (
+                      <div className="w-10 h-10 rounded-lg bg-gray-200 flex items-center justify-center shrink-0">
+                        <Building2 className="w-5 h-5 text-gray-400" />
+                      </div>
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <span className="font-medium text-gray-900 truncate block">{club.name}</span>
+                      {isFavorite && (
+                        <span className="text-xs text-amber-600 font-medium">Clube favorito</span>
+                      )}
+                      {club.is_managed === false && !club.owner_id && (
+                        <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-200 text-gray-500">Ainda não na plataforma</span>
+                      )}
+                    </div>
+                    <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${isSelected ? 'bg-red-600 border-red-600' : 'border-gray-300'}`}>
+                      {isSelected && <Check className="w-4 h-4 text-white" />}
+                    </div>
+                  </button>
+                </div>
+              )
+            })
+          )}
+        </div>
+        {playerClubIds.length > 0 && (
+          <div className="p-3 border-t border-gray-100 bg-gray-50">
+            <p className="text-xs text-gray-500 text-center">{playerClubIds.length} {playerClubIds.length === 1 ? 'clube seleccionado' : 'clubes seleccionados'}</p>
+          </div>
+        )}
       </div>
 
       {/* Centro de Ajuda, Ajuda rápida, Como funciona, Privacidade */}
