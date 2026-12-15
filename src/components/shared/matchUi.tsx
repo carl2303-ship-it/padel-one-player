@@ -53,6 +53,13 @@ export function shortPlayerLabel(name: string): string {
   return `${words[0]} ${words[words.length - 1][0]}.`
 }
 
+/** Full display name under game-card bubbles (no first-name-only / middle truncation). */
+export function fullPlayerLabel(name: string): string {
+  const t = (name || '').trim()
+  if (!t || t === '?') return t || '?'
+  return t.split(/\s*\/\s*/)[0]?.trim() || t
+}
+
 // Tipos para os dados integrados do Tour (PlayerMatch = formato do dashboardData)
 export function OpenGameResultScores({ result }: { result: import('../../lib/openGames').OpenGameResult }) {
   const s1 = [result.team1_score_set1 || 0, result.team2_score_set1 || 0]
@@ -458,8 +465,8 @@ export function GameCardPlaytomic({
           currentPlayerName={currentPlayerName}
           onClick={canOpenProfile ? () => onPlayerClick!(name) : undefined}
         />
-        <span className="text-[11px] text-gray-700 font-medium truncate max-w-[90px] mt-1.5 text-center leading-tight" title={isPlaceholder ? undefined : name}>
-          {isPlaceholder ? '—' : shortPlayerLabel(name)}
+        <span className="text-[11px] text-gray-700 font-medium mt-1.5 text-center leading-tight max-w-[110px] break-words whitespace-normal" title={isPlaceholder ? undefined : name}>
+          {isPlaceholder ? '—' : fullPlayerLabel(name)}
         </span>
         {level !== undefined && (
           <div 
@@ -596,7 +603,10 @@ export function OpenGameCard({
   userId, 
   playerAccountId, 
   onRefresh,
-  fullWidth 
+  fullWidth,
+  showJoinButton = false,
+  playerLevel,
+  onJoined,
 }: { 
   gameId: string
   match: PlayerMatchForCard
@@ -604,8 +614,12 @@ export function OpenGameCard({
   playerAccountId?: string | null
   onRefresh: () => Promise<void>
   fullWidth?: boolean
+  /** Home "Jogos Abertos": botão juntar para quem ainda não está no jogo */
+  showJoinButton?: boolean
+  playerLevel?: number | null
+  onJoined?: () => void
 }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const [game, setGame] = useState<import('../../lib/openGames').OpenGame | null>(null)
   const [loading, setLoading] = useState(true)
   const [showAddPlayer, setShowAddPlayer] = useState(false)
@@ -781,7 +795,7 @@ export function OpenGameCard({
   }
 
   const handleRemovePlayerFromGame = async (p: any) => {
-    const playerName = (p.name || '').split(' ')[0] || t.common.player
+    const playerName = fullPlayerLabel(p.name || '') || t.common.player
     if (!confirm((t.games.removePlayerConfirm || 'Remover {name} do jogo?').replace('{name}', playerName))) return
     setActionLoading(true)
     const { removePlayerFromOpenGame } = await import('../../lib/openGames')
@@ -877,135 +891,176 @@ export function OpenGameCard({
     const now = new Date()
     const isToday = d.toDateString() === now.toDateString()
     const isTomorrow = d.toDateString() === new Date(now.getTime() + 86400000).toDateString()
+    const locale = language === 'pt' ? 'pt-PT' : language === 'es' ? 'es-ES' : language === 'fr' ? 'fr-FR' : 'en-GB'
 
-    const dayStr = isToday ? 'Hoje' : isTomorrow ? 'Amanhã' : d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' })
-    const timeStr = d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
+    const dayStr = isToday
+      ? t.common.today
+      : isTomorrow
+        ? t.common.tomorrow
+        : d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })
+    const timeStr = d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
     return `${dayStr}, ${timeStr}`
+  }
+
+  const spotsLeft = game.max_players - confirmedPlayers.length
+  const canJoin = showJoinButton && !isInGame && spotsLeft > 0
+
+  const handleJoinAtPosition = async (position: number) => {
+    if (!userId || !playerAccountId) {
+      alert(t.home.needLoginToJoin || t.common.joinGameError)
+      return
+    }
+    setActionLoading(true)
+    const { joinOpenGame } = await import('../../lib/openGames')
+    const result = await joinOpenGame({
+      gameId: game.id,
+      userId,
+      playerAccountId,
+      playerLevel: playerLevel || 3.0,
+      gameLevelMin: game.level_min,
+      gameLevelMax: game.level_max,
+      position,
+    })
+    setActionLoading(false)
+    if (result.success) {
+      onJoined?.()
+      await onRefresh()
+    } else {
+      alert(result.error || t.common.joinGameError)
+    }
+  }
+
+  const renderSlot = (pos: number) => {
+    const p = confirmedPlayers.find(pl => pl.position === pos)
+    if (p) {
+      const pColors = levelColors(p.level)
+      const isMe = p.user_id === userId || p.player_account_id === playerAccountId
+      const canRemove = isCreator && !isMe && !actionLoading
+      const label = fullPlayerLabel(p.name || '')
+      return (
+        <div key={p.id} className="flex flex-col items-center relative group min-w-0 flex-1">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
+            {p.avatar_url ? (
+              <img src={p.avatar_url} alt={label} className="w-full h-full object-cover" />
+            ) : (
+              <span className="text-lg font-bold text-gray-600">{(label || '?').charAt(0).toUpperCase()}</span>
+            )}
+          </div>
+          {canRemove && (
+            <button
+              onClick={(e) => { e.stopPropagation(); handleRemovePlayerFromGame(p) }}
+              className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-red-600"
+              title={t.games.removePlayer}
+            >
+              ✕
+            </button>
+          )}
+          <span className="text-[11px] text-gray-700 font-medium mt-1.5 text-center leading-tight max-w-full break-words whitespace-normal px-0.5" title={label}>{label}</span>
+          {p.level != null && (
+            <div className="mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style={{ backgroundColor: pColors?.hex || '#9ca3af' }}>
+              {p.level.toFixed(2)}
+            </div>
+          )}
+        </div>
+      )
+    }
+
+    const emptyClickable = isInGame || canJoin
+    return (
+      <div
+        key={`empty-${pos}`}
+        className={`flex flex-col items-center min-w-0 flex-1 ${emptyClickable ? 'cursor-pointer' : ''}`}
+        onClick={
+          isInGame
+            ? () => { setAddPlayerTargetPosition(pos); setShowAddPlayer(true) }
+            : canJoin
+              ? () => { void handleJoinAtPosition(pos) }
+              : undefined
+        }
+      >
+        <div className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full border-2 border-dashed flex items-center justify-center transition-colors ${
+          emptyClickable ? 'border-blue-400 hover:border-blue-500 hover:bg-blue-50' : 'border-gray-300'
+        }`}>
+          <UserPlus className={`w-6 h-6 ${emptyClickable ? 'text-blue-500' : 'text-gray-400'}`} />
+        </div>
+        <span className={`text-[10px] font-medium mt-1.5 ${emptyClickable ? 'text-blue-600' : 'text-gray-400'}`}>
+          {isInGame ? t.common.add : t.common.free}
+        </span>
+      </div>
+    )
   }
 
   return (
     <div className={`border border-gray-200 rounded-2xl overflow-hidden bg-white shadow-sm ${fullWidth ? 'w-full' : 'flex-shrink-0 w-[360px] sm:w-[400px]'}`}>
-      <div className="p-5">
+      <div className="p-4 sm:p-5">
+        {/* Club + spots (paridade com card de Jogos Abertos) */}
+        <div className="flex items-center gap-2 mb-2">
+          {game.club_logo_url ? (
+            <img src={game.club_logo_url} alt="" className="w-8 h-8 rounded-full object-cover" />
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-sm">🏟️</div>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-gray-900 truncate">{game.club_name}</p>
+            {game.club_city && <p className="text-[11px] text-gray-500 truncate">{game.club_city}</p>}
+          </div>
+          {isInGame && (
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+              {t.home.yourGame}
+            </span>
+          )}
+          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${spotsLeft <= 1 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+            {spotsLeft} {spotsLeft === 1 ? t.home.spotSingular : t.home.spotPlural}
+          </span>
+        </div>
+
         {/* Date & Time */}
         <p className="font-bold text-gray-900 text-sm mb-1">
           {formatGameDate(game.scheduled_at)}
         </p>
         
-        {/* Game Type & Level Range */}
+        {/* Tags — mesmas infos nas duas secções */}
         <div className="flex items-center gap-2 text-xs text-gray-500 mb-3 flex-wrap">
           <span className="flex items-center gap-1">
-            {game.game_type === 'competitive' ? '🏆' : '🤝'}
+            {game.game_type === 'competitive' ? '🏆' : '🤝'}{' '}
+            {game.game_type === 'competitive' ? (t.games.competitive || t.common.competitive) : (t.games.friendly || t.common.friendly)}
           </span>
           <span className="flex items-center gap-1">
-            📊 {game.level_min.toFixed(2)}-{game.level_max.toFixed(2)}
+            📊 {game.level_min.toFixed(1)}-{game.level_max.toFixed(1)}
           </span>
+          <span className="flex items-center gap-1">⏱️ {game.duration_minutes}{t.games.minutes}</span>
+          <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+            game.court_reserved ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'
+          }`}>
+            {game.court_reserved ? t.home.courtReserved : t.home.noCourtReservation}
+          </span>
+          {game.court_name && (
+            <span className="flex items-center gap-1">
+              🏟️ {game.court_name}
+              {game.court_type && (
+                <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                  game.court_type === 'indoor' ? 'bg-blue-100 text-blue-700' :
+                  game.court_type === 'outdoor' ? 'bg-amber-100 text-amber-700' :
+                  'bg-gray-100 text-gray-600'
+                }`}>
+                  {game.court_type === 'indoor' ? t.games.indoor : game.court_type === 'outdoor' ? t.games.outdoor : t.games.covered}
+                </span>
+              )}
+            </span>
+          )}
+          {game.price_per_player > 0 && (
+            <span className="flex items-center gap-1">💰 {game.price_per_player.toFixed(2)}€</span>
+          )}
         </div>
 
         {/* Player circles */}
-        <div className="flex items-start gap-3 mb-3">
-          {/* Left team - Positions 1 and 2 */}
-          <div className="flex gap-3 flex-1 justify-center">
-            {[1, 2].map(pos => {
-              const p = confirmedPlayers.find(pl => pl.position === pos)
-              if (p) {
-                const pColors = levelColors(p.level)
-                const isMe = p.user_id === userId || p.player_account_id === playerAccountId
-                const canRemove = isCreator && !isMe && !actionLoading
-                return (
-                  <div key={p.id} className="flex flex-col items-center relative group">
-                    <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
-                      {p.avatar_url ? (
-                        <img src={p.avatar_url} alt={p.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="text-lg font-bold text-gray-600">{(p.name || '?').charAt(0).toUpperCase()}</span>
-                      )}
-                    </div>
-                    {canRemove && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); handleRemovePlayerFromGame(p) }}
-                        className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-red-600"
-                        title={t.games.removePlayer}
-                      >
-                        ✕
-                      </button>
-                    )}
-                    <span className="text-[11px] text-gray-700 font-medium mt-1.5 truncate max-w-[70px] text-center leading-tight" title={p.name}>{p.name || ''}</span>
-                    {p.level != null && (
-                      <div className="mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style={{ backgroundColor: pColors?.hex || '#9ca3af' }}>
-                        {p.level.toFixed(2)}
-                      </div>
-                    )}
-                  </div>
-                )
-              } else {
-                return (
-                  <div 
-                    key={`empty-${pos}`} 
-                    className={`flex flex-col items-center ${isInGame ? 'cursor-pointer' : ''}`}
-                    onClick={isInGame ? () => { setAddPlayerTargetPosition(pos); setShowAddPlayer(true) } : undefined}
-                  >
-                    <div className={`w-16 h-16 rounded-full border-2 border-dashed flex items-center justify-center transition-colors ${isInGame ? 'border-blue-400 hover:border-blue-500 hover:bg-blue-50' : 'border-gray-300'}`}>
-                      <UserPlus className={`w-6 h-6 ${isInGame ? 'text-blue-500' : 'text-gray-400'}`} />
-                    </div>
-                    <span className={`text-[10px] font-medium mt-1.5 ${isInGame ? 'text-blue-600' : 'text-gray-400'}`}>{isInGame ? t.common.add : t.common.free}</span>
-                  </div>
-                )
-              }
-            })}
+        <div className="flex items-start gap-3 mb-1">
+          <div className="flex gap-2 flex-1 justify-center min-w-0">
+            {[1, 2].map(renderSlot)}
           </div>
-          
-          {/* Divider */}
-          <div className="w-px h-20 bg-gray-200 self-center" />
-          
-          {/* Right team - Positions 3 and 4 */}
-          <div className="flex gap-3 flex-1 justify-center">
-            {[3, 4].map(pos => {
-              const p = confirmedPlayers.find(pl => pl.position === pos)
-              if (p) {
-                const pColors = levelColors(p.level)
-                const isMe = p.user_id === userId || p.player_account_id === playerAccountId
-                const canRemove = isCreator && !isMe && !actionLoading
-                return (
-                  <div key={p.id} className="flex flex-col items-center relative group">
-                    <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
-                      {p.avatar_url ? (
-                        <img src={p.avatar_url} alt={p.name} className="w-full h-full object-cover" />
-                      ) : (
-                        <span className="text-lg font-bold text-gray-600">{(p.name || '?').charAt(0).toUpperCase()}</span>
-                      )}
-                    </div>
-                    {canRemove && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); handleRemovePlayerFromGame(p) }}
-                        className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-red-600"
-                        title={t.games.removePlayer}
-                      >
-                        ✕
-                      </button>
-                    )}
-                    <span className="text-[11px] text-gray-700 font-medium mt-1.5 truncate max-w-[70px] text-center leading-tight" title={p.name}>{p.name || ''}</span>
-                    {p.level != null && (
-                      <div className="mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white" style={{ backgroundColor: pColors?.hex || '#9ca3af' }}>
-                        {p.level.toFixed(2)}
-                      </div>
-                    )}
-                  </div>
-                )
-              } else {
-                return (
-                  <div 
-                    key={`empty-${pos}`} 
-                    className={`flex flex-col items-center ${isInGame ? 'cursor-pointer' : ''}`}
-                    onClick={isInGame ? () => { setAddPlayerTargetPosition(pos); setShowAddPlayer(true) } : undefined}
-                  >
-                    <div className={`w-16 h-16 rounded-full border-2 border-dashed flex items-center justify-center transition-colors ${isInGame ? 'border-blue-400 hover:border-blue-500 hover:bg-blue-50' : 'border-gray-300'}`}>
-                      <UserPlus className={`w-6 h-6 ${isInGame ? 'text-blue-500' : 'text-gray-400'}`} />
-                    </div>
-                    <span className={`text-[10px] font-medium mt-1.5 ${isInGame ? 'text-blue-600' : 'text-gray-400'}`}>{isInGame ? t.common.add : t.common.free}</span>
-                  </div>
-                )
-              }
-            })}
+          <div className="w-px h-20 bg-gray-200 self-center flex-shrink-0" />
+          <div className="flex gap-2 flex-1 justify-center min-w-0">
+            {[3, 4].map(renderSlot)}
           </div>
         </div>
       </div>
@@ -1033,7 +1088,7 @@ export function OpenGameCard({
             <Search className="w-4 h-4 absolute left-2.5 top-2.5 text-gray-400" />
             <input
               type="text"
-              placeholder="Pesquisar por nome..."
+              placeholder={t.games.searchPlayers || t.common.searchPlayer}
               value={addPlayerSearch}
               onChange={(e) => handleSearchPlayer(e.target.value)}
               className="w-full pl-8 pr-3 py-2 text-sm border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
@@ -1081,36 +1136,27 @@ export function OpenGameCard({
         </div>
       )}
 
-      {/* Club & Price footer */}
-      <div className="border-t border-gray-100 px-4 py-2 flex items-center justify-between bg-gray-50/50">
-        <div className="flex items-center gap-2">
-          {game.club_logo_url ? (
-            <img src={game.club_logo_url} alt="" className="w-6 h-6 rounded-lg object-cover" />
-          ) : (
-            <div className="w-6 h-6 rounded-lg bg-gray-200 flex items-center justify-center">
-              <Building2 className="w-3 h-3 text-gray-400" />
-            </div>
-          )}
-          <div>
-            <p className="text-xs font-medium text-gray-900 truncate max-w-[120px]">{game.club_name}</p>
+      {/* Payment status footer */}
+      {(() => {
+        const myP = game.players.find(p => p.user_id === userId || p.player_account_id === playerAccountId)
+        const paid = myP?.payment_status === 'paid'
+        const online = game.club_payment_method && game.club_payment_method !== 'at_club' && game.price_per_player > 0
+        if (!paid && !online) return null
+        return (
+          <div className="border-t border-gray-100 px-4 py-2 flex items-center justify-end bg-gray-50/50 gap-2">
+            {paid && (
+              <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-medium">
+                ✅ {t.games.paymentPaid}
+              </span>
+            )}
+            {!paid && online && (
+              <span className="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-medium">
+                💳 {t.games.paymentOnline}
+              </span>
+            )}
           </div>
-        </div>
-        <div className="text-right">
-          {game.price_per_player > 0 && (
-            <p className="text-sm font-bold text-blue-600">{game.price_per_player.toFixed(2)}€</p>
-          )}
-          {(() => {
-            const myP = game.players.find(p => p.user_id === userId || p.player_account_id === playerAccountId)
-            if (myP?.payment_status === 'paid') {
-              return <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-medium">✅ Pago</span>
-            }
-            if (game.club_payment_method && game.club_payment_method !== 'at_club' && game.price_per_player > 0) {
-              return <span className="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-medium">💳 Online</span>
-            }
-            return null
-          })()}
-        </div>
-      </div>
+        )
+      })()}
 
       {/* Pay online button */}
       {isInGame && (() => {
@@ -1138,12 +1184,33 @@ export function OpenGameCard({
                   alert(t.common.paymentError)
                 }
               } catch (e) {
-                alert('Erro ao iniciar pagamento.')
+                alert(t.common.paymentError)
               }
             }}
             className="w-full py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors"
           >
-            💳 Pagar {game.price_per_player.toFixed(2)}€
+            💳 {t.common.payOnline} {game.price_per_player.toFixed(2)}€
+          </button>
+        </div>
+      )}
+
+      {/* Join — só com lugares > 0 */}
+      {canJoin && (
+        <div className="px-4 pb-4">
+          <button
+            type="button"
+            disabled={actionLoading}
+            onClick={async () => {
+              const occupied = new Set(confirmedPlayers.map(p => p.position).filter(Boolean))
+              let firstAvailable = 1
+              for (let pos = 1; pos <= 4; pos++) {
+                if (!occupied.has(pos)) { firstAvailable = pos; break }
+              }
+              await handleJoinAtPosition(firstAvailable)
+            }}
+            className="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors disabled:opacity-50"
+          >
+            🎾 {t.games.joinGame || t.common.joinGame}
           </button>
         </div>
       )}
@@ -1151,22 +1218,20 @@ export function OpenGameCard({
       {/* Actions */}
       {isInGame && (
         <div className="px-4 pb-3 pt-0 bg-gray-50/50 space-y-2">
-          {/* Everyone can leave */}
           <button
             onClick={isCreator ? handleLeaveGameCreator : handleLeaveGame}
             disabled={actionLoading}
             className="w-full py-2 rounded-xl text-sm font-semibold text-orange-600 bg-orange-50 border border-orange-200 hover:bg-orange-100 transition-colors disabled:opacity-50"
           >
-            {actionLoading ? '...' : '🚪 Sair do jogo'}
+            {actionLoading ? '...' : `🚪 ${t.common.leaveGame}`}
           </button>
-          {/* Creator can also cancel */}
           {isCreator && (
             <button
               onClick={handleCancelGame}
               disabled={actionLoading}
               className="w-full py-1.5 rounded-xl text-xs font-medium text-red-500 hover:text-red-700 hover:bg-red-50 transition-colors disabled:opacity-50"
             >
-              ❌ Cancelar jogo
+              ❌ {t.common.cancelGame}
             </button>
           )}
         </div>

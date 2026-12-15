@@ -4,7 +4,6 @@ import {
   useMemo,
   useRef,
   useCallback,
-  Fragment,
   lazy,
   Suspense } from 'react'
 import { supabase,
@@ -74,7 +73,6 @@ import {
   Target,
   Bell,
   Search,
-  Plus,
   Smartphone,
   Lock,
   Eye,
@@ -936,7 +934,7 @@ function App() {
               className="px-2.5 py-1.5 rounded-full bg-gray-100 text-sm font-semibold text-gray-700 hover:bg-gray-200 transition-colors"
               aria-label={t.menu.proStore}
             >
-              {language === 'pt' ? 'Loja' : language === 'es' ? 'Tienda' : language === 'fr' ? 'Boutique' : 'Store'}
+              {t.learn?.footerProStore || t.menu.proStore}
             </a>
             <button className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">
               <Search className="w-5 h-5" />
@@ -1315,6 +1313,7 @@ function App() {
               player={player}
               dashboardData={effectiveDashboard}
               userId={authUserId || player?.user_id || null}
+              onRefresh={refreshDashboard}
               onOpenGames={(tab?: 'upcoming' | 'history') => {
                 if (tab === 'history') {
                   setCurrentScreen('my-results')
@@ -2584,7 +2583,7 @@ function HomeScreen({
       </div>
       )}
 
-      {/* Próximos Jogos – lista horizontal ao estilo Playtomic */}
+      {/* Próximos Jogos — cards full-width (mesma card que Jogos Abertos) */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
@@ -2595,29 +2594,30 @@ function HomeScreen({
           </button>
         </div>
         {upcomingMatches.length > 0 ? (
-          <div className="overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory scroll-smooth games-horizontal-scroll">
-            <div className="flex gap-4" style={{ width: 'max-content' }}>
-              {upcomingMatches.map((match) => (
-                <div key={match.id} className="snap-center">
-                  {match.is_open_game && match.open_game_id ? (
-                    <OpenGameCard
-                      gameId={match.open_game_id}
-                      match={match}
-                      userId={player?.user_id}
-                      playerAccountId={player?.id}
-                      onRefresh={onRefresh}
-                    />
-                  ) : (
-                    <GameCardPlaytomic 
-                      match={match} 
-                      currentPlayerAvatar={player?.avatar_url} 
-                      currentPlayerName={player?.name}
-                      onPlayerClick={handlePlayerClick}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
+          <div className="space-y-3">
+            {upcomingMatches.map((match) => (
+              <div key={match.id} className="w-full">
+                {match.is_open_game && match.open_game_id ? (
+                  <OpenGameCard
+                    gameId={match.open_game_id}
+                    match={match}
+                    userId={player?.user_id}
+                    playerAccountId={player?.id}
+                    onRefresh={onRefresh}
+                    fullWidth
+                    playerLevel={player?.level}
+                  />
+                ) : (
+                  <GameCardPlaytomic
+                    match={match}
+                    fullWidth
+                    currentPlayerAvatar={player?.avatar_url}
+                    currentPlayerName={player?.name}
+                    onPlayerClick={handlePlayerClick}
+                  />
+                )}
+              </div>
+            ))}
           </div>
         ) : (
           <div className="card p-6 text-center">
@@ -2628,12 +2628,12 @@ function HomeScreen({
         )}
       </div>
 
-      {/* Jogos Abertos — disponíveis para o nível do jogador (abaixo de Próximos Jogos) */}
+      {/* Jogos Abertos — só com lugares; cheios saem daqui */}
       {canFindGame && (
         <div>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-              <span>🎾</span> Jogos Abertos
+              <span>🎾</span> {t.home.openGamesTitle}
             </h2>
             <button onClick={onOpenFindGame} className="text-red-600 text-sm font-medium flex items-center gap-1">
               {t.home.viewAll} <ChevronRight className="w-4 h-4" />
@@ -2642,193 +2642,52 @@ function HomeScreen({
           {homeOpenGamesLoading ? (
             <div className="card p-6 text-center">
               <div className="animate-spin w-6 h-6 border-2 border-red-600 border-t-transparent rounded-full mx-auto"></div>
-              <p className="text-sm text-gray-500 mt-2">A carregar jogos...</p>
+              <p className="text-sm text-gray-500 mt-2">{t.common.loadingGames}</p>
             </div>
           ) : homeOpenGames.length === 0 ? (
             <div className="card p-6 text-center">
               <span className="text-4xl mb-2 block">🎾</span>
-              <p className="text-gray-700 font-medium">Sem jogos abertos para o teu nível</p>
-              <p className="text-sm text-gray-500 mt-1">Cria um jogo e alerta jogadores do teu nível</p>
+              <p className="text-gray-700 font-medium">{t.home.noOpenGamesForLevel}</p>
+              <p className="text-sm text-gray-500 mt-1">{t.home.createOpenGameHint}</p>
               <button
                 type="button"
                 onClick={onOpenFindGame}
                 className="mt-3 px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700"
               >
-                Criar jogo aberto
+                {t.home.createOpenGameCta}
               </button>
             </div>
           ) : (
             <div className="space-y-3">
-              {homeOpenGames.slice(0, 5).map((game) => {
-                const confirmedPlayers = game.players.filter(p => p.status === 'confirmed')
-                const spotsLeft = game.max_players - confirmedPlayers.length
-                const gameDate = new Date(game.scheduled_at)
-                const days = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado']
-                const dateLabel = `${days[gameDate.getDay()]}, ${gameDate.getDate()}/${(gameDate.getMonth() + 1).toString().padStart(2, '0')} · ${String(gameDate.getHours()).padStart(2, '0')}:${String(gameDate.getMinutes()).padStart(2, '0')}`
-
-                return (
-                  <div key={game.id} className="border border-gray-200 rounded-2xl overflow-hidden bg-white shadow-sm">
-                    <div className="p-4">
-                      {/* Club info */}
-                      <div className="flex items-center gap-2 mb-2">
-                        {game.club_logo_url ? (
-                          <img src={game.club_logo_url} alt="" className="w-8 h-8 rounded-full object-cover" />
-                        ) : (
-                          <div className="w-8 h-8 rounded-full bg-red-100 flex items-center justify-center text-sm">🏟️</div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-semibold text-gray-900 truncate">{game.club_name}</p>
-                          {game.club_city && <p className="text-[11px] text-gray-500 truncate">{game.club_city}</p>}
-                        </div>
-                        {(game.creator_user_id === userId || game.players.some(p => p.user_id === userId && p.status === 'confirmed')) && (
-                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
-                            O teu jogo
-                          </span>
-                        )}
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${spotsLeft <= 1 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
-                          {spotsLeft} {spotsLeft === 1 ? 'lugar' : 'lugares'}
-                        </span>
-                      </div>
-
-                      {/* Date & Time */}
-                      <p className="font-bold text-gray-900 text-sm mb-1">{dateLabel}</p>
-
-                      {/* Tags */}
-                      <div className="flex items-center gap-2 text-xs text-gray-500 mb-3 flex-wrap">
-                        <span className="flex items-center gap-1">
-                          {game.game_type === 'competitive' ? '🏆' : '🤝'} {game.game_type === 'competitive' ? 'Competitivo' : 'Amigável'}
-                        </span>
-                        <span className="flex items-center gap-1">📊 {game.level_min.toFixed(1)}-{game.level_max.toFixed(1)}</span>
-                        <span className="flex items-center gap-1">⏱️ {game.duration_minutes}min</span>
-                        <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
-                          game.court_reserved ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-600'
-                        }`}>
-                          {game.court_reserved ? 'Campo reservado' : 'Sem reserva de campo'}
-                        </span>
-                        {game.court_name && (
-                          <span className="flex items-center gap-1">
-                            🏟️ {game.court_name}
-                            {game.court_type && (
-                              <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
-                                game.court_type === 'indoor' ? 'bg-blue-100 text-blue-700' :
-                                game.court_type === 'outdoor' ? 'bg-amber-100 text-amber-700' :
-                                'bg-gray-100 text-gray-600'
-                              }`}>
-                                {game.court_type === 'indoor' ? t.games.indoor : game.court_type === 'outdoor' ? t.games.outdoor : t.games.covered}
-                              </span>
-                            )}
-                          </span>
-                        )}
-                        {game.price_per_player > 0 && (
-                          <span className="flex items-center gap-1">💰 {game.price_per_player.toFixed(2)}€</span>
-                        )}
-                      </div>
-
-                      {/* Player circles - 2v2 layout */}
-                      <div className="flex items-start gap-4 mb-3">
-                        {[[1, 2], [3, 4]].map((positions, teamIdx) => (
-                          <Fragment key={teamIdx}>
-                            {teamIdx === 1 && <div className="w-px h-16 bg-gray-200 self-center" />}
-                            <div className="flex gap-3 flex-1 justify-center">
-                              {positions.map(position => {
-                                const p = confirmedPlayers.find(pl => pl.position === position)
-                                if (p) {
-                                  const pColors = levelColors(p.level)
-                                  return (
-                                    <div key={p.id} className="flex flex-col items-center">
-                                      <div className="w-12 h-12 rounded-full overflow-hidden bg-gray-200 flex items-center justify-center">
-                                        {p.avatar_url ? (
-                                          <img src={p.avatar_url} alt={p.name} className="w-full h-full object-cover" />
-                                        ) : (
-                                          <span className="text-lg font-bold text-gray-600">{(p.name || '?').charAt(0).toUpperCase()}</span>
-                                        )}
-                                      </div>
-                                      <span className="text-[10px] text-gray-700 font-medium mt-1 truncate max-w-[60px] text-center">{(p.name || '').split(' ')[0]}</span>
-                                      {p.level != null && (
-                                        <div className="mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold text-white" style={{ backgroundColor: pColors?.hex || '#9ca3af' }}>
-                                          {p.level.toFixed(2)}
-                                        </div>
-                                      )}
-                                    </div>
-                                  )
-                                }
-                                return (
-                                  <div key={`empty-${position}`} className="flex flex-col items-center">
-                                    <button
-                                      className="w-12 h-12 rounded-full border-2 border-dashed border-gray-300 hover:border-red-400 hover:bg-red-50 flex items-center justify-center transition-colors"
-                                      onClick={async () => {
-                                        if (!userId || !player?.id) {
-                                          alert('Tens de ter sessão iniciada para entrar num jogo.')
-                                          return
-                                        }
-                                        const { joinOpenGame } = await import('./lib/openGames')
-                                        const result = await joinOpenGame({
-                                          gameId: game.id,
-                                          userId,
-                                          playerAccountId: player.id,
-                                          playerLevel: player.level || 3.0,
-                                          gameLevelMin: game.level_min,
-                                          gameLevelMax: game.level_max,
-                                          position,
-                                        })
-                                        if (result.success) {
-                                          setHomeOpenGames(prev => prev.filter(g => g.id !== game.id))
-                                          onRefresh()
-                                        } else {
-                                          alert(result.error || 'Erro ao juntar-se ao jogo.')
-                                        }
-                                      }}
-                                    >
-                                      <Plus className="w-5 h-5 text-gray-400" />
-                                    </button>
-                                    <span className="text-[10px] font-medium mt-1 text-blue-600">Livre</span>
-                                  </div>
-                                )
-                              })}
-                            </div>
-                          </Fragment>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Join button - goes to first available position */}
-                    <div className="px-4 pb-4">
-                      <button
-                        onClick={async () => {
-                          if (!userId || !player?.id) {
-                            alert('Tens de ter sessão iniciada para entrar num jogo.')
-                            return
-                          }
-                          const occupiedPositions = new Set(confirmedPlayers.map(p => p.position).filter(Boolean))
-                          let firstAvailable = 1
-                          for (let pos = 1; pos <= 4; pos++) {
-                            if (!occupiedPositions.has(pos)) { firstAvailable = pos; break }
-                          }
-                          const { joinOpenGame } = await import('./lib/openGames')
-                          const result = await joinOpenGame({
-                            gameId: game.id,
-                            userId,
-                            playerAccountId: player.id,
-                            playerLevel: player.level || 3.0,
-                            gameLevelMin: game.level_min,
-                            gameLevelMax: game.level_max,
-                            position: firstAvailable,
-                          })
-                          if (result.success) {
-                            setHomeOpenGames(prev => prev.filter(g => g.id !== game.id))
-                            onRefresh()
-                          } else {
-                            alert(result.error || 'Erro ao juntar-se ao jogo.')
-                          }
-                        }}
-                        className="w-full py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition-colors"
-                      >
-                        🎾 Juntar-me
-                      </button>
-                    </div>
-                  </div>
-                )
-              })}
+              {homeOpenGames.slice(0, 5).map((game) => (
+                <OpenGameCard
+                  key={game.id}
+                  gameId={game.id}
+                  match={{
+                    id: `open_${game.id}`,
+                    tournament_id: '',
+                    tournament_name: '',
+                    court: game.court_name || '',
+                    start_time: game.scheduled_at,
+                    team1_name: '',
+                    team2_name: '',
+                    status: 'scheduled',
+                    round: '',
+                    score1: null,
+                    score2: null,
+                    is_open_game: true,
+                    open_game_id: game.id,
+                    club_name: game.club_name,
+                  }}
+                  userId={userId}
+                  playerAccountId={player?.id}
+                  onRefresh={onRefresh}
+                  fullWidth
+                  showJoinButton
+                  playerLevel={player?.level}
+                  onJoined={() => setHomeOpenGames(prev => prev.filter(g => g.id !== game.id))}
+                />
+              ))}
             </div>
           )}
         </div>

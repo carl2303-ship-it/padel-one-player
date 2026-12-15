@@ -387,6 +387,11 @@ export async function fetchHomeOpenGames(playerLevel: number, playerUserId: stri
 
   for (const g of allGames) {
     if (g.status !== 'open' && g.status !== 'full') continue
+    const confirmedCount = g.players.filter(p => p.status === 'confirmed').length
+    const spotsLeft = g.max_players - confirmedCount
+    // Jogo cheio sai de "Jogos Abertos" — fica só em Próximos Jogos dos 4 jogadores
+    if (spotsLeft <= 0 || g.status === 'full') continue
+
     const isMine =
       g.creator_user_id === playerUserId ||
       g.players.some(p => p.user_id === playerUserId && p.status === 'confirmed')

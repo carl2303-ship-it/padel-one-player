@@ -375,14 +375,18 @@ async function fetchOpenGameMatches(playerAccountId: string, userId?: string): P
     const courtIds = [...new Set(filteredGames.map((g: any) => g.court_id).filter(Boolean))]
     const gameIdsForCount = filteredGames.map((g: any) => g.id)
 
-    const [clubsResult, courtsResult, playersCountResult] = await Promise.all([
+    const [clubsResult, courtsResult, playersResult] = await Promise.all([
       clubIds.length > 0
         ? supabase.from('clubs').select('id, name, city').in('id', clubIds)
         : { data: [] },
       courtIds.length > 0
         ? supabase.from('club_courts').select('id, name').in('id', courtIds)
         : { data: [] },
-      supabase.from('open_game_players').select('game_id').in('game_id', gameIdsForCount),
+      supabase
+        .from('open_game_players')
+        .select('game_id, position, user_id, player_account_id, status')
+        .in('game_id', gameIdsForCount)
+        .eq('status', 'confirmed'),
     ])
 
     const clubsMap = new Map<string, { name: string; city: string | null }>()
@@ -395,24 +399,77 @@ async function fetchOpenGameMatches(playerAccountId: string, userId?: string): P
       courtsMap.set(court.id, court.name)
     })
 
-    const countMap = new Map<string, number>()
-    ;(playersCountResult.data || []).forEach((p: any) => {
-      countMap.set(p.game_id, (countMap.get(p.game_id) || 0) + 1)
+    const playersByGame = new Map<string, any[]>()
+    const accountIds = new Set<string>()
+    const userIds = new Set<string>()
+    ;(playersResult.data || []).forEach((p: any) => {
+      if (!playersByGame.has(p.game_id)) playersByGame.set(p.game_id, [])
+      playersByGame.get(p.game_id)!.push(p)
+      if (p.player_account_id) accountIds.add(p.player_account_id)
+      if (p.user_id) userIds.add(p.user_id)
     })
 
+    const accountsMap = new Map<string, { name: string; avatar_url: string | null }>()
+    const accountQueries: Promise<any>[] = []
+    if (accountIds.size > 0) {
+      accountQueries.push(
+        supabase.from('player_accounts').select('id, user_id, name, avatar_url').in('id', [...accountIds])
+      )
+    }
+    if (userIds.size > 0) {
+      accountQueries.push(
+        supabase.from('player_accounts').select('id, user_id, name, avatar_url').in('user_id', [...userIds])
+      )
+    }
+    if (accountQueries.length > 0) {
+      const accountResults = await Promise.all(accountQueries)
+      accountResults.forEach(({ data: accounts }) => {
+        ;(accounts || []).forEach((a: any) => {
+          const info = { name: a.name || '', avatar_url: a.avatar_url || null }
+          accountsMap.set(a.id, info)
+          if (a.user_id) accountsMap.set(`uid:${a.user_id}`, info)
+        })
+      })
+    }
+
     return filteredGames.map((game: any) => {
-      const count = countMap.get(game.id) || 0
+      const players = playersByGame.get(game.id) || []
+      const count = players.length
       const club = clubsMap.get(game.club_id)
       const courtName = courtsMap.get(game.court_id) || 'Campo'
+      const nameAt = (pos: number) => {
+        const row = players.find((p) => p.position === pos)
+        if (!row) return undefined
+        const acct =
+          (row.player_account_id && accountsMap.get(row.player_account_id)) ||
+          (row.user_id && accountsMap.get(`uid:${row.user_id}`))
+        return acct?.name || undefined
+      }
+      const avatarAt = (pos: number) => {
+        const row = players.find((p) => p.position === pos)
+        if (!row) return undefined
+        const acct =
+          (row.player_account_id && accountsMap.get(row.player_account_id)) ||
+          (row.user_id && accountsMap.get(`uid:${row.user_id}`))
+        return acct?.avatar_url || undefined
+      }
       return {
         id: `open_${game.id}`,
         tournament_id: '',
         tournament_name: 'Jogo Aberto',
         court: courtName,
         start_time: game.scheduled_at,
-        team1_name: `${count}/${game.max_players} jogadores`,
+        team1_name: `${count}/${game.max_players}`,
         team2_name: club?.name || '',
-        status: game.status,
+        player1_name: nameAt(1),
+        player2_name: nameAt(2),
+        player3_name: nameAt(3),
+        player4_name: nameAt(4),
+        player1_avatar: avatarAt(1),
+        player2_avatar: avatarAt(2),
+        player3_avatar: avatarAt(3),
+        player4_avatar: avatarAt(4),
+        status: 'scheduled',
         round: '',
         score1: null,
         score2: null,

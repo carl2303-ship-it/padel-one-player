@@ -14,7 +14,7 @@ import { fetchClubById } from '../../lib/clubAndTournaments'
 import { fetchLevelHistory, type LevelHistoryEntry } from '../../lib/levelHistory'
 import { isLikelyTeamLabel } from '../../lib/matchPlayerNames'
 import { fetchTopPartnersForAccount, type TopPartner } from '../../lib/topPartners'
-import { GameCardPlaytomic, shortPlayerLabel } from '../shared/matchUi'
+import { GameCardPlaytomic, OpenGameCard, shortPlayerLabel } from '../shared/matchUi'
 
 export default function ProfileViewScreen({
   player,
@@ -23,6 +23,7 @@ export default function ProfileViewScreen({
   onOpenGames,
   onOpenFollowsList,
   onOpenPlayerProfile,
+  onRefresh,
 }: {
   player: PlayerAccount | null
   dashboardData: PlayerDashboardData | null
@@ -30,6 +31,7 @@ export default function ProfileViewScreen({
   onOpenGames: (tab?: 'upcoming' | 'history') => void
   onOpenFollowsList: (userId: string) => void
   onOpenPlayerProfile: (userId: string, opts?: { accountId?: string | null; nameHint?: string | null }) => void
+  onRefresh?: () => Promise<void>
 }) {
   const { t } = useI18n()
   const d = dashboardData
@@ -485,22 +487,38 @@ export default function ProfileViewScreen({
         <div>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-              <span>📅</span> Próximos Jogos
+              <span>📅</span> {t.home.upcomingGames}
             </h2>
             {upcomingMatches.length > 3 && (
               <button onClick={() => onOpenGames('upcoming')} className="text-red-600 text-sm font-medium flex items-center gap-1">
-                Ver todos <ChevronRight className="w-4 h-4" />
+                {t.home.viewAll} <ChevronRight className="w-4 h-4" />
               </button>
             )}
           </div>
-          <div className="overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory scroll-smooth games-horizontal-scroll">
-            <div className="flex gap-4" style={{ width: 'max-content' }}>
-              {upcomingMatches.map((match) => (
-                <div key={match.id} className="snap-center">
-                  <GameCardPlaytomic match={match} currentPlayerAvatar={player?.avatar_url} currentPlayerName={player?.name} onPlayerClick={handlePlayerClick} />
-                </div>
-              ))}
-            </div>
+          <div className="space-y-3">
+            {upcomingMatches.map((match) => (
+              <div key={match.id} className="w-full">
+                {match.is_open_game && match.open_game_id ? (
+                  <OpenGameCard
+                    gameId={match.open_game_id}
+                    match={match}
+                    userId={userId}
+                    playerAccountId={player?.id}
+                    onRefresh={onRefresh || (async () => {})}
+                    fullWidth
+                    playerLevel={player?.level}
+                  />
+                ) : (
+                  <GameCardPlaytomic
+                    match={match}
+                    fullWidth
+                    currentPlayerAvatar={player?.avatar_url}
+                    currentPlayerName={player?.name}
+                    onPlayerClick={handlePlayerClick}
+                  />
+                )}
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -509,29 +527,32 @@ export default function ProfileViewScreen({
       <div>
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-            <span>📊</span> Resultados Recentes
+            <span>📊</span> {t.home.recentResults}
           </h2>
           {recentMatches.length > 0 && (
             <button onClick={() => onOpenGames('history')} className="text-red-600 text-sm font-medium flex items-center gap-1">
-              Ver todos <ChevronRight className="w-4 h-4" />
+              {t.home.viewAll} <ChevronRight className="w-4 h-4" />
             </button>
           )}
         </div>
         {recentMatches.length > 0 ? (
-          <div className="overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory scroll-smooth games-horizontal-scroll">
-            <div className="flex gap-4" style={{ width: 'max-content' }}>
-              {recentMatches.map((match) => (
-                <div key={match.id} className="snap-center">
-                  <GameCardPlaytomic match={match} currentPlayerAvatar={player?.avatar_url} currentPlayerName={player?.name} onPlayerClick={handlePlayerClick} />
-                </div>
-              ))}
-            </div>
+          <div className="space-y-3">
+            {recentMatches.map((match) => (
+              <div key={match.id} className="w-full">
+                <GameCardPlaytomic
+                  match={match}
+                  fullWidth
+                  currentPlayerAvatar={player?.avatar_url}
+                  currentPlayerName={player?.name}
+                  onPlayerClick={handlePlayerClick}
+                />
+              </div>
+            ))}
           </div>
         ) : (
           <div className="card p-6 text-center">
             <span className="text-4xl mb-2 block">🎾</span>
-            <p className="text-gray-700 font-medium">Sem jogos recentes</p>
-            <p className="text-sm text-gray-500 mt-1">Os resultados aparecerão aqui</p>
+            <p className="text-gray-700 font-medium">{t.home.noRecentMatches}</p>
           </div>
         )}
       </div>
