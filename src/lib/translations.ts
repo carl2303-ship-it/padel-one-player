@@ -813,9 +813,13 @@ export const translations = {
     // Login & Register
     login: {
       phonePlaceholder: '+351 912 345 678',
-      passwordPlaceholder: 'Password',
+      passwordPlaceholder: 'PIN / password (opcional)',
       enter: 'Entrar',
-      helpText: 'Introduz o teu número de telemóvel e password',
+      helpText: 'Entra com o teu telemóvel. Se tiveres password própria, introduz o PIN.',
+      pinOptionalHint: 'Opcional — só se já tiveres password/PIN definido.',
+      passwordRequiredHint: 'Esta conta tem password. Introduz o PIN ou a password.',
+      rateLimited: 'Demasiadas tentativas. Espera alguns minutos e tenta de novo.',
+      notFoundRegisterHint: 'Não encontrámos este telemóvel. Cria a tua conta para continuares.',
       tournaments: 'Torneios',
       bookings: 'Reservas',
       rankings: 'Rankings',
@@ -1778,9 +1782,13 @@ export const translations = {
     // Login & Register
     login: {
       phonePlaceholder: '+351 912 345 678',
-      passwordPlaceholder: 'Password',
+      passwordPlaceholder: 'PIN / password (optional)',
       enter: 'Sign In',
-      helpText: 'Enter your phone number and password',
+      helpText: 'Sign in with your phone. If you set a password, enter your PIN.',
+      pinOptionalHint: 'Optional — only if you already have a password/PIN.',
+      passwordRequiredHint: 'This account has a password. Enter your PIN or password.',
+      rateLimited: 'Too many attempts. Wait a few minutes and try again.',
+      notFoundRegisterHint: 'We could not find this phone number. Create your account to continue.',
       tournaments: 'Tournaments',
       bookings: 'Bookings',
       rankings: 'Rankings',
@@ -2737,9 +2745,13 @@ export const translations = {
     // Login & Register
     login: {
       phonePlaceholder: '+34 612 345 678',
-      passwordPlaceholder: 'Contraseña',
+      passwordPlaceholder: 'PIN / contraseña (opcional)',
       enter: 'Entrar',
-      helpText: 'Introduce tu número de teléfono y contraseña',
+      helpText: 'Entra con tu teléfono. Si tienes contraseña propia, introduce el PIN.',
+      pinOptionalHint: 'Opcional — solo si ya tienes contraseña/PIN.',
+      passwordRequiredHint: 'Esta cuenta tiene contraseña. Introduce el PIN o la contraseña.',
+      rateLimited: 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+      notFoundRegisterHint: 'No encontramos este teléfono. Crea tu cuenta para continuar.',
       tournaments: 'Torneos',
       bookings: 'Reservas',
       rankings: 'Rankings',
@@ -3696,9 +3708,13 @@ export const translations = {
     // Login & Register
     login: {
       phonePlaceholder: '+33 6 12 34 56 78',
-      passwordPlaceholder: 'Mot de passe',
+      passwordPlaceholder: 'PIN / mot de passe (optionnel)',
       enter: 'Se connecter',
-      helpText: 'Entrez votre numéro de téléphone et mot de passe',
+      helpText: 'Connecte-toi avec ton téléphone. Si tu as un mot de passe, entre le PIN.',
+      pinOptionalHint: 'Optionnel — seulement si tu as déjà un mot de passe/PIN.',
+      passwordRequiredHint: 'Ce compte a un mot de passe. Entre le PIN ou le mot de passe.',
+      rateLimited: 'Trop de tentatives. Attends quelques minutes et réessaie.',
+      notFoundRegisterHint: 'Nous n\'avons pas trouvé ce numéro. Crée ton compte pour continuer.',
       tournaments: 'Tournois',
       bookings: 'Réservations',
       rankings: 'Classements',

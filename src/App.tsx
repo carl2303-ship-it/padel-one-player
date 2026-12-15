@@ -61,6 +61,7 @@ import {
 import { fetchPlayerAccountByPhone,
   resolvePlayerAccountForUser } from './lib/resolvePlayerAccount'
 import { resolveLoginEmailFromPhone } from './lib/resolveLoginEmail'
+import { phoneDirectLogin } from './lib/phoneDirectLogin'
 import { prepareEmailRecovery } from './lib/prepareEmailRecovery'
 import { PADEL1_STORE_URL } from './lib/store'
 import { 
@@ -206,6 +207,8 @@ function App() {
   const [showPushEnablePrompt, setShowPushEnablePrompt] = useState(false)
   const [showInfoModal, setShowInfoModal] = useState<'help' | 'howItWorks' | 'privacy' | null>(null)
   const [showRegister, setShowRegister] = useState(false)
+  const [registerPrefillPhone, setRegisterPrefillPhone] = useState('')
+  const [registerNotice, setRegisterNotice] = useState('')
   const [passwordRecovery, setPasswordRecovery] = useState(false)
   const [publicTournamentId, setPublicTournamentId] = useState<string | null>(() => {
     const parsed = parseTournamentPath(window.location.pathname)
@@ -694,18 +697,130 @@ function App() {
     }
   }
 
+  const finishLoginWithAccount = async (
+    playerAccount: any,
+    authUserId: string | null,
+    phoneForStorage: string,
+  ) => {
+    localStorage.setItem(
+      'padel_one_player_phone',
+      playerAccount?.phone_number || phoneForStorage,
+    )
+
+    if (playerAccount) {
+      clearDashboardSession()
+      setPlayer(playerAccount as any)
+      setAuthUserId(authUserId || playerAccount.user_id || null)
+      fetchPlayerClubs(playerAccount.id).then(ids => setPlayer(prev => prev ? { ...prev, club_ids: ids } as any : prev))
+      schedulePreloadAllPlayerData()
+      if (playerAccount.user_id) {
+        const data = await fetchPlayerDashboardData(playerAccount.user_id, {
+          id: playerAccount.id,
+          name: playerAccount.name,
+          phone_number: playerAccount.phone_number,
+        })
+        setDashboardData(data)
+        enrichDashboardWithEdgeFunction(data).then(enriched => {
+          if (enriched) applyEdgeEnrichment(enriched)
+        })
+      }
+    }
+    setIsAuthenticated(true)
+  }
+
+  const goToRegisterFromLogin = (prefillPhone: string) => {
+    setRegisterPrefillPhone(prefillPhone)
+    setRegisterNotice(t.login.notFoundRegisterHint)
+    setAuthError('')
+    const loginIntent = new URLSearchParams(window.location.search).get('intent')?.toLowerCase()
+    const registerPath = (loginIntent === 'full' || loginIntent === 'padel' || loginIntent === 'player')
+      ? '/register?mode=full'
+      : '/register'
+    window.history.pushState({}, '', registerPath)
+    setPublicPage('register')
+    setShowRegister(true)
+  }
+
   const handleLogin = async () => {
     setAuthError('')
     setIsAuthLoading(true)
 
     try {
       let playerAccount: any = null
+      const composedPhone = parsePhoneWithDialCode(phone)
+      const normalizedPhone = normalizePhone(composedPhone) || normalizePhone(phone)
 
-      // Login via telefone - mesma resolução de email Auth que a recuperação de password
+      // 1) Login directo por telemóvel (+ PIN/password opcional) — Edge phone-direct-login
+      const direct = await phoneDirectLogin(phone, password)
+      if (direct.ok) {
+        const { error: sessionError, data: sessionData } = await supabase.auth.setSession({
+          access_token: direct.access_token,
+          refresh_token: direct.refresh_token,
+        })
+        if (sessionError) {
+          setAuthError(t.common.loginError + ': ' + sessionError.message)
+          setIsAuthLoading(false)
+          return
+        }
+
+        const phoneResolved = await fetchPlayerAccountByPhone(
+          direct.phone_number || composedPhone || normalizedPhone,
+        )
+        if (phoneResolved) playerAccount = phoneResolved
+        if (!playerAccount && sessionData?.user) {
+          const resolved = await resolvePlayerAccountForUser(sessionData.user.id, {
+            phoneNumber: direct.phone_number || composedPhone || normalizedPhone,
+          })
+          if (resolved) playerAccount = resolved
+        }
+
+        await finishLoginWithAccount(
+          playerAccount,
+          sessionData?.user?.id || null,
+          direct.phone_number || normalizedPhone || composedPhone,
+        )
+        setIsAuthLoading(false)
+        return
+      }
+
+      if (direct.reason === 'not_found') {
+        goToRegisterFromLogin(composedPhone || phone)
+        setIsAuthLoading(false)
+        return
+      }
+      if (direct.reason === 'rate_limited') {
+        setAuthError(t.login.rateLimited)
+        setIsAuthLoading(false)
+        return
+      }
+      if (direct.reason === 'password_required' && !password.trim()) {
+        setAuthError(t.login.passwordRequiredHint)
+        setIsAuthLoading(false)
+        return
+      }
+      if (direct.reason === 'invalid_credentials') {
+        setAuthError(t.auth.incorrectPassword)
+        setIsAuthLoading(false)
+        return
+      }
+      if (direct.reason === 'invalid_phone') {
+        setAuthError(t.auth.invalidPhone)
+        setIsAuthLoading(false)
+        return
+      }
+
+      // 2) Fallback clássico: telemóvel + password (resolve email Auth + signInWithPassword)
+      // Mantém contas antigas a funcionar se a Edge falhar ou exigir password.
+      if (!password.trim()) {
+        setAuthError(t.login.passwordRequiredHint)
+        setIsAuthLoading(false)
+        return
+      }
+
       const emailLookup = await resolveLoginEmailFromPhone(phone)
       if (!emailLookup.ok) {
         if (emailLookup.reason === 'not_found') {
-          setAuthError(t.common.phoneNotFound)
+          goToRegisterFromLogin(composedPhone || phone)
         } else if (emailLookup.reason === 'no_email') {
           setAuthError(t.common.accountNoEmail)
         } else {
@@ -715,8 +830,7 @@ function App() {
         return
       }
 
-      const { email: emailToUse, composedPhone, normalizedPhone } = emailLookup
-      // Fazer login com Supabase Auth
+      const { email: emailToUse } = emailLookup
       const { error: authError, data: authData } = await supabase.auth.signInWithPassword({
         email: emailToUse,
         password: password,
@@ -732,51 +846,28 @@ function App() {
         return
       }
 
-      // Buscar player_account pelo telefone (mais fiável que auth user_id)
-      const phoneResolved = await fetchPlayerAccountByPhone(composedPhone || normalizedPhone)
-      if (phoneResolved) {
-        playerAccount = phoneResolved
-      }
+      const phoneResolved = await fetchPlayerAccountByPhone(
+        emailLookup.composedPhone || emailLookup.normalizedPhone,
+      )
+      if (phoneResolved) playerAccount = phoneResolved
 
-      // Fallback: buscar pelo auth user_id se telefone não encontrou
       if (!playerAccount && authData?.user) {
         const resolved = await resolvePlayerAccountForUser(authData.user.id, {
-          phoneNumber: composedPhone || normalizedPhone,
+          phoneNumber: emailLookup.composedPhone || emailLookup.normalizedPhone,
         })
-        if (resolved) {
-          playerAccount = resolved
-        }
+        if (resolved) playerAccount = resolved
       }
 
-      localStorage.setItem(
-        'padel_one_player_phone',
-        playerAccount?.phone_number || normalizedPhone || composedPhone,
+      await finishLoginWithAccount(
+        playerAccount,
+        authData?.user?.id || null,
+        emailLookup.normalizedPhone || emailLookup.composedPhone,
       )
-
-      if (playerAccount) {
-        clearDashboardSession()
-        setPlayer(playerAccount as any)
-        setAuthUserId(authData?.user?.id || playerAccount.user_id || null)
-        fetchPlayerClubs(playerAccount.id).then(ids => setPlayer(prev => prev ? { ...prev, club_ids: ids } as any : prev))
-        schedulePreloadAllPlayerData()
-        if (playerAccount.user_id) {
-          const data = await fetchPlayerDashboardData(playerAccount.user_id, {
-            id: playerAccount.id,
-            name: playerAccount.name,
-            phone_number: playerAccount.phone_number,
-          })
-          setDashboardData(data)
-          enrichDashboardWithEdgeFunction(data).then(enriched => {
-            if (enriched) applyEdgeEnrichment(enriched)
-          })
-        }
-      }
-      setIsAuthenticated(true)
     } catch (err) {
       console.error('Login error:', err)
       setAuthError(t.common.loginError)
     }
-    
+
     setIsAuthLoading(false)
   }
 
@@ -889,7 +980,18 @@ function App() {
 
     if (publicPage === 'register' || showRegister) {
       const returnTo = new URLSearchParams(window.location.search).get('returnTo')
-      return <RegisterScreen onBack={() => navigateTo('landing', '/')} returnTo={returnTo} onSuccess={async (pa) => {
+      return <RegisterScreen
+        onBack={() => {
+          setRegisterNotice('')
+          setRegisterPrefillPhone('')
+          navigateTo('landing', '/')
+        }}
+        returnTo={returnTo}
+        initialPhone={registerPrefillPhone}
+        notice={registerNotice}
+        onSuccess={async (pa) => {
+        setRegisterNotice('')
+        setRegisterPrefillPhone('')
         if (returnTo) {
           window.location.href = returnTo
           return
@@ -939,7 +1041,11 @@ function App() {
         isLoading={isAuthLoading}
         onLogin={handleLogin}
         onForgotPassword={() => navigateTo('forgot-password', '/forgot-password')}
-        onRegister={() => navigateTo('register', registerPath)}
+        onRegister={() => {
+          setRegisterPrefillPhone(phone)
+          setRegisterNotice('')
+          navigateTo('register', registerPath)
+        }}
       />
     }
 
@@ -1714,7 +1820,7 @@ function LoginScreen({ phone, setPhone, password, setPassword, showPassword, set
           <p className="text-gray-500">{t.common.appTagline}</p>
         </div>
 
-        {/* Login Form */}
+        {/* Login Form — telemóvel obrigatório; PIN/password opcional (contas com password própria) */}
         <div className="w-full max-w-sm space-y-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-xl p-3 text-center">
@@ -1732,29 +1838,33 @@ function LoginScreen({ phone, setPhone, password, setPassword, showPassword, set
                 placeholder={t.login.phonePlaceholder}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && onLogin()}
                 className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
               />
             </div>
             <p className="mt-1.5 text-xs text-gray-500">{t.register?.phoneHint || 'Número com indicativo (ex.: +351…)'}</p>
           </div>
 
-          <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-            <input
-              type={showPassword ? 'text' : 'password'}
-              placeholder={t.login.passwordPlaceholder}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && onLogin()}
-              className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-            >
-              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-            </button>
+          <div>
+            <div className="relative">
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                placeholder={t.login.passwordPlaceholder}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && onLogin()}
+                className="w-full pl-12 pr-12 py-4 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              >
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+              </button>
+            </div>
+            <p className="mt-1.5 text-xs text-gray-500">{t.login.pinOptionalHint}</p>
           </div>
 
           {onForgotPassword && (
@@ -1771,7 +1881,7 @@ function LoginScreen({ phone, setPhone, password, setPassword, showPassword, set
 
           <button
             onClick={onLogin}
-            disabled={isLoading || !phone || !password}
+            disabled={isLoading || !phone.trim()}
             className="w-full py-4 btn-primary disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none flex items-center justify-center gap-2"
           >
             {isLoading ? (
@@ -1985,8 +2095,15 @@ function ResetPasswordScreen({
     }
     setSaving(true)
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword })
+      const { error: updateError, data: updated } = await supabase.auth.updateUser({ password: newPassword })
       if (updateError) throw updateError
+      const uid = updated?.user?.id
+      if (uid) {
+        await supabase
+          .from('player_accounts')
+          .update({ has_custom_password: true })
+          .eq('user_id', uid)
+      }
       setSuccess(true)
       setTimeout(() => {
         void onDone()
@@ -2950,10 +3067,12 @@ function HomeScreen({
 }
 
 // ---------- Comunidade ----------
-function RegisterScreen({ onBack, onSuccess, returnTo }: {
+function RegisterScreen({ onBack, onSuccess, returnTo, initialPhone, notice }: {
   onBack: () => void
   onSuccess: (playerAccount: any) => void
   returnTo?: string | null
+  initialPhone?: string
+  notice?: string
 }) {
   const { t, language } = useI18n()
 
@@ -2966,16 +3085,18 @@ function RegisterScreen({ onBack, onSuccess, returnTo }: {
     return null
   })()
   const modeLockedFromUrl = initialModeFromUrl !== null
+  // Se veio do login com telemóvel desconhecido, saltar para dados pessoais
+  const startAtData = Boolean(initialPhone?.trim()) || modeLockedFromUrl
 
-  const [step, setStep] = useState<0 | 1 | 2 | 3>(initialModeFromUrl ? 1 : 0)
-  const [mode, setMode] = useState<'full' | 'bookOnly' | null>(initialModeFromUrl)
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(startAtData ? 1 : 0)
+  const [mode, setMode] = useState<'full' | 'bookOnly' | null>(initialModeFromUrl || (initialPhone?.trim() ? 'full' : null))
   const [quizPage, setQuizPage] = useState(0) // 0-3 for the 4 quiz sub-pages
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
   // Step 1: Dados pessoais
   const [name, setName] = useState('')
-  const [regPhone, setRegPhone] = useState('')
+  const [regPhone, setRegPhone] = useState(initialPhone?.trim() || '')
   const [gender, setGender] = useState<'M' | 'F'>('M')
   const [email, setEmail] = useState('')
   const [regPassword, setRegPassword] = useState('')
@@ -3096,7 +3217,7 @@ function RegisterScreen({ onBack, onSuccess, returnTo }: {
       const genderDb: 'male' | 'female' = gender === 'F' ? 'female' : 'male'
       const playerCategory = levelToPlayerCategory(level, genderDb)
 
-      // 3. Criar player_account
+      // 3. Criar player_account (password escolhida pelo jogador → has_custom_password)
       const { data: pa, error: paError } = await supabase
         .from('player_accounts')
         .insert({
@@ -3111,6 +3232,7 @@ function RegisterScreen({ onBack, onSuccess, returnTo }: {
           wins: 0,
           losses: 0,
           rated_matches: 0,
+          has_custom_password: true,
         })
         .select('*')
         .single()
@@ -3157,7 +3279,7 @@ function RegisterScreen({ onBack, onSuccess, returnTo }: {
             else if (step === 2 && quizPage === 0) { setStep(1); setError('') }
             else if (step === 3 && mode === 'bookOnly') { setStep(1); setError('') }
             else if (step === 3) { setStep(2); setQuizPage(3); setError('') }
-            else if (step === 1 && modeLockedFromUrl) { onBack() }
+            else if (step === 1 && (modeLockedFromUrl || Boolean(initialPhone?.trim()))) { onBack() }
             else if (step === 1) { setStep(0); setMode(null); setError('') }
             else onBack()
           }} className="p-1 -ml-1"><ArrowLeft className="w-6 h-6 text-gray-700" /></button>
@@ -3170,6 +3292,12 @@ function RegisterScreen({ onBack, onSuccess, returnTo }: {
             <div key={i} className={`flex-1 h-1.5 rounded-full transition-colors ${i < currentSegment ? 'bg-red-600' : 'bg-gray-200'}`} />
           ))}
         </div>
+
+        {notice ? (
+          <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+            <p className="text-center text-xs text-slate-600">{notice}</p>
+          </div>
+        ) : null}
 
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-xl p-3 mb-4">
@@ -3566,8 +3694,15 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
     setSaving(true)
     setMessage('')
     try {
-      const { error } = await supabase.auth.updateUser({ password: newPassword })
+      const { error, data } = await supabase.auth.updateUser({ password: newPassword })
       if (error) throw error
+      const uid = data?.user?.id
+      if (uid) {
+        await supabase
+          .from('player_accounts')
+          .update({ has_custom_password: true })
+          .eq('user_id', uid)
+      }
       setMessage('Password alterada com sucesso!')
       setTimeout(onClose, 1500)
     } catch (err: any) {
