@@ -39,6 +39,7 @@ export default function OtherPlayerProfileScreen({
   const [isFollowing, setIsFollowing] = useState(false)
   const [myAvatar, setMyAvatar] = useState<string | null>(null)
   const [myName, setMyName] = useState<string | null>(null)
+  const [profileBadges, setProfileBadges] = useState<import('../../lib/gamification').PlayerBadge[]>([])
 
   useEffect(() => {
     setLoading(true)
@@ -51,6 +52,23 @@ export default function OtherPlayerProfileScreen({
       setLoading(false)
     })
   }, [targetUserId, myUserId, preferredAccountId, preferredName])
+
+  useEffect(() => {
+    const accountId = preferredAccountId || profile?.id || null
+    if (!accountId) {
+      setProfileBadges([])
+      return
+    }
+    let active = true
+    import('../../lib/gamification').then(({ fetchActivePlayerBadges }) =>
+      fetchActivePlayerBadges(String(accountId)).then((list) => {
+        if (active) setProfileBadges(list)
+      }),
+    )
+    return () => {
+      active = false
+    }
+  }, [preferredAccountId, profile?.id])
   
   // Buscar avatar e nome do utilizador atual
   useEffect(() => {
@@ -196,6 +214,20 @@ export default function OtherPlayerProfileScreen({
             <h2 className="font-bold text-xl text-gray-900">{profile.name}</h2>
             {profile.location && <p className="text-xs text-gray-500 mt-0.5">{profile.location}</p>}
             {profile.bio && <p className="text-sm text-gray-600 mt-1 leading-relaxed">{profile.bio.length > 160 ? profile.bio.substring(0, 160) + '...' : profile.bio}</p>}
+            {profileBadges.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {profileBadges.map((b) => (
+                  <span
+                    key={b.id}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium bg-amber-50 text-amber-900 border border-amber-200 rounded-lg px-2 py-0.5"
+                    title={b.badge?.description || b.badge_id}
+                  >
+                    <span>{b.badge?.icon || '🏅'}</span>
+                    {b.badge?.name_pt || b.badge_id}
+                  </span>
+                ))}
+              </div>
+            )}
             {/* Follow + Mensagem */}
             <div className="mt-3 flex flex-wrap gap-2">
               <button

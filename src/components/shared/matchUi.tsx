@@ -192,27 +192,40 @@ export function isCurrentPlayer(playerName: string, currentName?: string): boole
   return false
 }
 
-export function PlayerCircle({ name, bgClass, textClass, avatarUrl, currentPlayerName, onClick }: {
+export function PlayerCircle({ name, bgClass, textClass, avatarUrl, currentPlayerName, onClick, badgeIcons }: {
   name: string
   bgClass: string
   textClass: string
   avatarUrl?: string | null
   currentPlayerName?: string
   onClick?: () => void
+  /** Ex.: 🎯🏹 — Alvo / Caçador / séries */
+  badgeIcons?: string | null
 }) {
   // Sempre mostrar avatar se existir, independentemente de ser o jogador atual
   const showAvatar = !!avatarUrl
   return (
-    <div 
-      className={`w-16 h-16 rounded-full flex items-center justify-center shadow-sm flex-shrink-0 overflow-hidden ${!showAvatar ? bgClass : ''} ${onClick ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
-      title={name}
-      onClick={onClick}
-    >
-      {showAvatar ? (
-        <img src={avatarUrl!} alt={name} className="w-full h-full object-cover" />
-      ) : (
-        <span className={textClass}>{initialFor(name)}</span>
-      )}
+    <div className="relative flex-shrink-0">
+      <div 
+        className={`w-16 h-16 rounded-full flex items-center justify-center shadow-sm overflow-hidden ${!showAvatar ? bgClass : ''} ${onClick ? 'cursor-pointer hover:opacity-80 transition-opacity' : ''}`}
+        title={name}
+        onClick={onClick}
+      >
+        {showAvatar ? (
+          <img src={avatarUrl!} alt={name} className="w-full h-full object-cover" />
+        ) : (
+          <span className={textClass}>{initialFor(name)}</span>
+        )}
+      </div>
+      {badgeIcons ? (
+        <span
+          className="absolute -bottom-1 left-1/2 -translate-x-1/2 text-[11px] leading-none whitespace-nowrap drop-shadow-sm"
+          title={badgeIcons}
+          aria-label="Badges"
+        >
+          {badgeIcons}
+        </span>
+      ) : null}
     </div>
   )
 }

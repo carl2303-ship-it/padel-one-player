@@ -43,11 +43,27 @@ export default function ProfileViewScreen({
   const bio = player?.bio || ''
   const [followingCount, setFollowingCount] = useState(0)
   const [followersCount, setFollowersCount] = useState(0)
+  const [myBadges, setMyBadges] = useState<import('../../lib/gamification').PlayerBadge[]>([])
   useEffect(() => {
     if (!userId) return
     getFollowingCount(userId).then(setFollowingCount)
     getFollowersCount(userId).then(setFollowersCount)
   }, [userId])
+  useEffect(() => {
+    if (!player?.id) {
+      setMyBadges([])
+      return
+    }
+    let active = true
+    import('../../lib/gamification').then(({ fetchActivePlayerBadges }) =>
+      fetchActivePlayerBadges(player.id).then((list) => {
+        if (active) setMyBadges(list)
+      }),
+    )
+    return () => {
+      active = false
+    }
+  }, [player?.id])
   const truncatedBio = bio.length > 160 ? bio.substring(0, 160) + '...' : bio
   const recentMatches = (d?.recentMatches ?? []).slice(0, 5)
   const upcomingMatches = (d?.upcomingMatches ?? []).slice(0, 5)
@@ -288,6 +304,20 @@ export default function ProfileViewScreen({
           <div className="flex-1 min-w-0">
             <h2 className="font-bold text-xl text-gray-900">{player?.name || 'Jogador'}</h2>
             {truncatedBio && <p className="text-sm text-gray-600 mt-1 leading-relaxed">{truncatedBio}</p>}
+            {myBadges.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-3">
+                {myBadges.map((b) => (
+                  <span
+                    key={b.id}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium bg-amber-50 text-amber-900 border border-amber-200 rounded-lg px-2 py-0.5"
+                    title={b.badge?.description || b.badge_id}
+                  >
+                    <span>{b.badge?.icon || '🏅'}</span>
+                    {b.badge?.name_pt || b.badge_id}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

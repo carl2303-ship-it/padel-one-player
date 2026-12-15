@@ -13,16 +13,24 @@ const EARN_ACTION_META: Record<string, { emoji: string; action: string; fallback
   first_game: { emoji: '⭐', action: 'Primeiro jogo', fallbackDesc: 'Bónus pelo teu primeiro jogo na plataforma' },
   streak_3: { emoji: '🔥', action: '3 jogos seguidos', fallbackDesc: 'Joga 3 jogos consecutivos numa semana' },
   streak_7: { emoji: '💪', action: '7 jogos seguidos', fallbackDesc: 'Joga 7 jogos consecutivos' },
+  bounty_hunt: { emoji: '🏹', action: 'Caçar um Alvo', fallbackDesc: 'Vence um campeão (badge Alvo) em jogo aberto ou torneio' },
+  honor_bet_win: { emoji: '⚖️', action: 'Aposta de honra', fallbackDesc: 'Aposta opcional 15 créditos antes do jogo — vencedores recebem as apostas' },
+  full_month: { emoji: '📅', action: '4/4 do Mês', fallbackDesc: 'Participa em 100% dos torneios da tua categoria no mês civil' },
+  win_streak: { emoji: '🔥', action: 'Série de vitórias', fallbackDesc: 'Atinge marcos de vitórias consecutivas em jogos abertos (ex. 3)' },
+  streak_break: { emoji: '💥', action: 'Quebrar série', fallbackDesc: 'Derrota um jogador com série de 3+ vitórias' },
   custom: { emoji: '🎁', action: 'Personalizado', fallbackDesc: 'Regra personalizada do clube' },
 }
 
 export default function RewardsScreen({ player, onBack }: { player: PlayerAccount; onBack: () => void }) {
   const { t } = useI18n()
-  const [activeTab, setActiveTab] = useState<'catalog' | 'history'>('catalog')
+  const [activeTab, setActiveTab] = useState<'catalog' | 'history' | 'ledger'>('catalog')
   const [catalogItems, setCatalogItems] = useState<import('../../lib/openGames').CatalogItem[]>([])
   const [pointsByClub, setPointsByClub] = useState<Map<string, number>>(new Map())
   const [redemptions, setRedemptions] = useState<import('../../lib/openGames').RedemptionEntry[]>([])
   const [earnRules, setEarnRules] = useState<import('../../lib/openGames').ActiveRewardRule[]>([])
+  const [ledger, setLedger] = useState<Awaited<ReturnType<typeof import('../../lib/openGames').fetchRewardTransactions>>>([])
+  const [badgeEvents, setBadgeEvents] = useState<import('../../lib/gamification').BadgeEvent[]>([])
+  const [myBadges, setMyBadges] = useState<import('../../lib/gamification').PlayerBadge[]>([])
   const [loading, setLoading] = useState(true)
   const [redeeming, setRedeeming] = useState<string | null>(null) // catalog item id being redeemed
   const [confirmItem, setConfirmItem] = useState<import('../../lib/openGames').CatalogItem | null>(null)
@@ -58,16 +66,23 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   const loadData = async () => {
     setLoading(true)
     try {
-      const { fetchRewardCatalog, fetchMyRedemptions, fetchActiveRewardRules } = await import('../../lib/openGames')
-      const [catalogResult, redemptionResult, activeRules] = await Promise.all([
+      const { fetchRewardCatalog, fetchMyRedemptions, fetchActiveRewardRules, fetchRewardTransactions } = await import('../../lib/openGames')
+      const { fetchBadgeHistory, fetchActivePlayerBadges } = await import('../../lib/gamification')
+      const [catalogResult, redemptionResult, activeRules, tx, events, badges] = await Promise.all([
         fetchRewardCatalog(player.id),
         fetchMyRedemptions(player.id),
         fetchActiveRewardRules(),
+        fetchRewardTransactions(player.id, 40),
+        fetchBadgeHistory(player.id, 40),
+        fetchActivePlayerBadges(player.id),
       ])
       setCatalogItems(catalogResult.items)
       setPointsByClub(catalogResult.pointsByClub)
       setRedemptions(redemptionResult)
       setEarnRules(activeRules)
+      setLedger(tx)
+      setBadgeEvents(events)
+      setMyBadges(badges)
     } catch (err) {
       console.error('[Rewards] Error loading data:', err)
     }
@@ -134,7 +149,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               <span className="text-lg">{tier.emoji}</span> {tier.name}
             </p>
             <p className={`text-4xl font-bold ${tier.textColor}`}>{totalPoints}</p>
-            <p className={`text-xs mt-1 ${tier.textColor} opacity-70`}>pontos disponíveis</p>
+            <p className={`text-xs mt-1 ${tier.textColor} opacity-70`}>pontos disponíveis (válidos 12 meses)</p>
           </div>
           {pointsByClub.size > 1 && (
             <div className="text-right space-y-1">
@@ -235,6 +250,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
 
                   <p className="text-[10px] text-gray-400 text-center mt-3">
                     Os pontos por acção vêm das regras activas no Manager e podem variar por clube.
+                    Créditos/pontos expiram 12 meses após a atribuição — o saldo só conta os não expirados.
                   </p>
                 </>
               )}
@@ -254,6 +270,25 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
         </div>
       )}
 
+      {myBadges.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+          <p className="text-xs font-semibold text-amber-800 mb-2">Badges activos</p>
+          <div className="flex flex-wrap gap-2">
+            {myBadges.map((b) => (
+              <div key={b.id} className="flex items-center gap-1.5 bg-white rounded-lg px-2.5 py-1.5 border border-amber-100">
+                <span className="text-lg">{b.badge?.icon || '🏅'}</span>
+                <div>
+                  <p className="text-xs font-semibold text-gray-900">{b.badge?.name_pt || b.badge_id}</p>
+                  {b.expires_at && (
+                    <p className="text-[10px] text-gray-400">até {new Date(b.expires_at).toLocaleDateString('pt-PT')}</p>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Tabs */}
       <div className="bg-gray-100 rounded-xl p-1.5 flex gap-1">
         <button
@@ -262,7 +297,15 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             activeTab === 'catalog' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
           }`}
         >
-          🎁 Recompensas ({catalogItems.length})
+          🎁 Loja
+        </button>
+        <button
+          onClick={() => setActiveTab('ledger')}
+          className={`flex-1 py-2.5 rounded-lg text-xs font-semibold transition-all ${
+            activeTab === 'ledger' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
+          }`}
+        >
+          📒 Créditos
         </button>
         <button
           onClick={() => setActiveTab('history')}
@@ -270,7 +313,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             activeTab === 'history' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
           }`}
         >
-          📋 Histórico ({redemptions.length})
+          📋 Resgates
         </button>
       </div>
 
@@ -412,6 +455,58 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               )
             })
           )}
+        </div>
+      )}
+
+      {/* ===== Ledger Tab (créditos + badges com data/origem) ===== */}
+      {activeTab === 'ledger' && !loading && (
+        <div className="space-y-4">
+          <div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Movimentos de créditos</p>
+            {ledger.length === 0 ? (
+              <p className="text-sm text-gray-400 text-center py-6">Ainda sem movimentos.</p>
+            ) : (
+              <div className="space-y-2">
+                {ledger.map((tx) => (
+                  <div key={tx.id} className={`rounded-xl border p-3 flex items-start gap-3 ${tx.expired ? 'border-gray-100 bg-gray-50 opacity-60' : 'border-gray-200 bg-white'}`}>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900 truncate">{tx.description || tx.actionType}</p>
+                      <p className="text-[11px] text-gray-500 mt-0.5">
+                        {tx.clubName} · {new Date(tx.createdAt).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}
+                        {tx.expiresAt ? ` · expira ${new Date(tx.expiresAt).toLocaleDateString('pt-PT')}` : ''}
+                        {tx.expired ? ' · expirado' : ''}
+                      </p>
+                      <p className="text-[10px] text-gray-400 mt-0.5">origem: {tx.actionType}</p>
+                    </div>
+                    <span className={`text-sm font-bold flex-shrink-0 ${tx.points >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
+                      {tx.points >= 0 ? '+' : ''}{tx.points}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Histórico de badges</p>
+            {badgeEvents.length === 0 ? (
+              <p className="text-sm text-gray-400 text-center py-6">Ainda sem badges.</p>
+            ) : (
+              <div className="space-y-2">
+                {badgeEvents.map((ev) => (
+                  <div key={ev.id} className="rounded-xl border border-gray-200 bg-white p-3 flex items-center gap-3">
+                    <span className="text-xl">{ev.badge?.icon || '🏅'}</span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-gray-900">{ev.badge?.name_pt || ev.badge_id}</p>
+                      <p className="text-[11px] text-gray-500">
+                        {ev.event_type} · {new Date(ev.created_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}
+                        {ev.source_type ? ` · ${ev.source_type}` : ''}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 

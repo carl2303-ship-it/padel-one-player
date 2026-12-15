@@ -60,6 +60,9 @@ export interface OpenGamePlayer {
   level?: number | null
   player_category?: string | null
   payment_status?: 'pending' | 'paid'
+  honor_bet_credits?: number | null
+  honor_bet_status?: 'none' | 'locked' | 'won' | 'lost' | 'refunded' | 'void' | null
+  honor_bet_locked_at?: string | null
 }
 
 export interface OpenGame {
@@ -2614,20 +2617,43 @@ async function clubHasActiveRewardRules(clubId: string): Promise<boolean> {
     clubsWithActiveRewards.add(clubId)
     return true
   }
+  // Organizer-scoped active programme also counts (award_reward_points falls back)
+  const { data: org } = await supabase
+    .from('reward_rules')
+    .select('id')
+    .eq('is_active', true)
+    .not('organizer_id', 'is', null)
+    .limit(1)
+  if (org && org.length > 0) {
+    if (!clubsWithActiveRewards) clubsWithActiveRewards = new Set()
+    clubsWithActiveRewards.add(clubId)
+    return true
+  }
   return false
 }
 
 async function hasActiveRuleForAction(clubId: string, actionType: string): Promise<boolean> {
   const key = `${clubId}:${actionType}`
   if (missingActiveRuleKeys.has(key)) return false
-  const { data } = await supabase
+  // Club rule first
+  const { data: clubRule } = await supabase
     .from('reward_rules')
     .select('id')
     .eq('club_id', clubId)
     .eq('action_type', actionType)
     .eq('is_active', true)
     .limit(1)
-  if (!data || data.length === 0) {
+  if (clubRule && clubRule.length > 0) return true
+
+  // Fallback: active organizer rule (Manager lite) — DB award_reward_points also falls back
+  const { data: orgRule } = await supabase
+    .from('reward_rules')
+    .select('id')
+    .eq('action_type', actionType)
+    .eq('is_active', true)
+    .not('organizer_id', 'is', null)
+    .limit(1)
+  if (!orgRule || orgRule.length === 0) {
     missingActiveRuleKeys.add(key)
     return false
   }
@@ -2960,24 +2986,33 @@ export async function fetchPlayerRewards(playerAccountId: string): Promise<{
 
 export async function fetchRewardTransactions(playerAccountId: string, limit: number = 20): Promise<{
   id: string; actionType: string; points: number; description: string; clubName: string; createdAt: string
+  expiresAt: string | null; remainingPoints: number | null; expired: boolean
 }[]> {
   const { data, error } = await supabase
     .from('reward_transactions')
-    .select('id, action_type, points, description, created_at, club:clubs(name)')
+    .select('id, action_type, points, description, created_at, expires_at, remaining_points, club:clubs(name)')
     .eq('player_account_id', playerAccountId)
     .order('created_at', { ascending: false })
     .limit(limit)
 
   if (error || !data) return []
 
-  return data.map((t: any) => ({
-    id: t.id,
-    actionType: t.action_type,
-    points: t.points,
-    description: t.description || '',
-    clubName: (t.club as any)?.name || 'Clube',
-    createdAt: t.created_at,
-  }))
+  const now = Date.now()
+  return data.map((t: any) => {
+    const expiresAt = t.expires_at || null
+    const expired = !!(expiresAt && new Date(expiresAt).getTime() <= now && t.points > 0)
+    return {
+      id: t.id,
+      actionType: t.action_type,
+      points: t.points,
+      description: t.description || '',
+      clubName: (t.club as any)?.name || 'Clube',
+      createdAt: t.created_at,
+      expiresAt,
+      remainingPoints: t.remaining_points ?? null,
+      expired,
+    }
+  })
 }
 
 // ============================
