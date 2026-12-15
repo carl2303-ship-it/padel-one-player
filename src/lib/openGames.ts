@@ -2881,6 +2881,49 @@ export async function retroactivelyAwardMissingRewards(playerAccountId: string):
 // Fetch player reward points
 // ============================
 
+/** Active earn rules from Manager (`reward_rules.is_active`). Deduped by action_type. */
+export interface ActiveRewardRule {
+  actionType: string
+  points: number
+  pointsMax: number
+  description: string | null
+  spendThreshold: number | null
+}
+
+export async function fetchActiveRewardRules(): Promise<ActiveRewardRule[]> {
+  const { data, error } = await supabase
+    .from('reward_rules')
+    .select('action_type, points, description, spend_threshold')
+    .eq('is_active', true)
+    .order('action_type')
+
+  if (error || !data || data.length === 0) return []
+
+  // Aggregate by action_type (multiple clubs/orgs may differ in points)
+  const byType = new Map<string, ActiveRewardRule>()
+  for (const row of data) {
+    const existing = byType.get(row.action_type)
+    if (!existing) {
+      byType.set(row.action_type, {
+        actionType: row.action_type,
+        points: row.points,
+        pointsMax: row.points,
+        description: row.description,
+        spendThreshold: row.spend_threshold,
+      })
+    } else {
+      existing.points = Math.min(existing.points, row.points)
+      existing.pointsMax = Math.max(existing.pointsMax, row.points)
+      if (!existing.description && row.description) existing.description = row.description
+      if (existing.spendThreshold == null && row.spend_threshold != null) {
+        existing.spendThreshold = row.spend_threshold
+      }
+    }
+  }
+
+  return Array.from(byType.values())
+}
+
 export async function fetchPlayerRewards(playerAccountId: string): Promise<{
   totalPoints: number
   tier: string
