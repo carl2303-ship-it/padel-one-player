@@ -1,6 +1,11 @@
 /**
  * Eligibilidade por nível numérico e/ou categoria (M1–M6 / F1–F6).
  * accepted_levels e o nome da categoria são fallbacks para torneios antigos.
+ *
+ * Uso canónico:
+ * - Notificações Tour (`notify-new-tournament`): filtrar por categoria/nível.
+ * - Compete / listagem Player: **mostrar todos** os torneios; usar isto só para
+ *   badge/mensagem de inscrição (self-service no Tour continua a validar).
  */
 
 export type TournamentCategoryEligibility = {
@@ -120,4 +125,45 @@ export function isPlayerEligibleForAnyCategory(
 ): boolean {
   if (!categories.length) return false;
   return categories.some((cat) => isPlayerEligibleForCategory(cat, player));
+}
+
+/** True se a categoria (ou nome) declara restrições de nível/código M-F. */
+export function categoryHasEligibilityHints(
+  cat: Pick<TournamentCategoryEligibility, 'name' | 'accepted_levels' | 'min_level' | 'max_level'>,
+): boolean {
+  if (cat.min_level != null || cat.max_level != null) return true;
+  if (cat.accepted_levels && cat.accepted_levels.length > 0) return true;
+  if (extractCategoryCodes(cat).length > 0) return true;
+  const range = extractLevelRangeFromName(cat.name);
+  return range.min_level != null || range.max_level != null;
+}
+
+/**
+ * Elegibilidade do jogador para o torneio (UX / notifs).
+ * Sem critérios explícitos → aberto. Convite e club_league → sempre elegível.
+ */
+export function isPlayerEligibleForTournament(
+  tournament: { name?: string | null; format?: string | null },
+  categories: TournamentCategoryEligibility[],
+  player: PlayerEligibilityFields,
+  opts?: { isInvited?: boolean },
+): boolean {
+  if (opts?.isInvited || tournament.format === 'club_league') return true;
+
+  if (categories.length > 0) {
+    const withHints = categories.filter(categoryHasEligibilityHints);
+    if (withHints.length > 0) {
+      return isPlayerEligibleForAnyCategory(withHints, player);
+    }
+    return true;
+  }
+
+  const nameAsCat: TournamentCategoryEligibility = {
+    name: tournament.name || '',
+    accepted_levels: null,
+    min_level: null,
+    max_level: null,
+  };
+  if (!categoryHasEligibilityHints(nameAsCat)) return true;
+  return isPlayerEligibleForCategory(nameAsCat, player);
 }

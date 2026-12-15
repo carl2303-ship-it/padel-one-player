@@ -32,12 +32,7 @@ import {
 import { getCachedPlayerData } from '../../lib/playerDataCache'
 import { isLikelyTeamLabel } from '../../lib/matchPlayerNames'
 import { normalizePhone } from '../../lib/phoneUtils'
-import {
-  extractCategoryCodes,
-  extractLevelRangeFromName,
-  isPlayerEligibleForAnyCategory,
-  isPlayerEligibleForCategory,
-} from '../../lib/categoryEligibility'
+import { isPlayerEligibleForTournament } from '../../lib/categoryEligibility'
 import PlayerLadderTournamentPanel from '../PlayerLadderTournamentPanel'
 import ClubLeagueScreen from './ClubLeagueScreen'
 import {
@@ -230,7 +225,7 @@ export default function CompeteScreen({
   }, [clubIds, favoriteClubId, player?.id, player?.phone_number, (player as any)?.lat, (player as any)?.lng, d?.upcomingTournaments])
 
 
-  // Buscar torneios disponíveis filtrados por género e nível
+  // Torneios disponíveis: todos (sem filtro por categoria). Elegibilidade só para UX.
   useEffect(() => {
     if (activeTab !== 'upcoming') return
     let active = true
@@ -273,7 +268,7 @@ export default function CompeteScreen({
           .filter((t) => {
             if (t.status !== 'active' || enrolledIds.has(t.id)) return false
             if (t.visibility === 'invite_only' && !invitedIds.has(t.id)) return false
-            // Filter by gender (explicit field or inferred from name)
+            // Género do torneio (não categoria/nível)
             const tournamentGender = inferTournamentGender(t)
             if (tournamentGender && tournamentGender !== 'all' && tournamentGender !== 'mixed') {
               if (playerGender) {
@@ -286,7 +281,7 @@ export default function CompeteScreen({
           .map(t => ({ ...t, is_invited: invitedIds.has(t.id) }))
 
         const { supabase } = await import('../../lib/supabase')
-        const filtered: UpcomingTournamentFromTour[] = []
+        const shown: UpcomingTournamentFromTour[] = []
         const playerEligibility = {
           player_category: player?.player_category ?? null,
           level: player?.level != null ? Number(player.level) : null,
@@ -314,80 +309,20 @@ export default function CompeteScreen({
           }
         }
 
-        const categoryHasHints = (cat: {
-          name: string
-          min_level: number | null
-          max_level: number | null
-          accepted_levels: string[] | null
-        }) => {
-          if (cat.min_level != null || cat.max_level != null) return true
-          if (cat.accepted_levels && cat.accepted_levels.length > 0) return true
-          if (extractCategoryCodes(cat).length > 0) return true
-          const range = extractLevelRangeFromName(cat.name)
-          return range.min_level != null || range.max_level != null
-        }
-
         for (const tournament of activeNotEnrolled) {
           const categories = catsByTournament.get(tournament.id) || []
           const isInvited = invitedIds.has(tournament.id)
-          const isClubLeague = tournament.format === 'club_league'
-
-          let eligible = false
-          if (isInvited || isClubLeague) {
-            eligible = true
-          } else if (categories.length > 0) {
-            const withHints = categories.filter(categoryHasHints)
-            if (withHints.length > 0) {
-              eligible = isPlayerEligibleForAnyCategory(
-                withHints.map((cat) => ({
-                  name: cat.name || '',
-                  accepted_levels: cat.accepted_levels ?? null,
-                  min_level: cat.min_level != null ? Number(cat.min_level) : null,
-                  max_level: cat.max_level != null ? Number(cat.max_level) : null,
-                })),
-                playerEligibility,
-              )
-            } else {
-              // Categorias sem nível/categoria → usar o nome do torneio
-              const nameHints = categoryHasHints({
-                name: tournament.name || '',
-                min_level: null,
-                max_level: null,
-                accepted_levels: null,
-              })
-              eligible = nameHints
-                ? isPlayerEligibleForCategory(
-                    {
-                      name: tournament.name || '',
-                      accepted_levels: null,
-                      min_level: null,
-                      max_level: null,
-                    },
-                    playerEligibility,
-                  )
-                : false
-            }
-          } else {
-            const nameHints = categoryHasHints({
-              name: tournament.name || '',
-              min_level: null,
-              max_level: null,
-              accepted_levels: null,
-            })
-            eligible = nameHints
-              ? isPlayerEligibleForCategory(
-                  {
-                    name: tournament.name || '',
-                    accepted_levels: null,
-                    min_level: null,
-                    max_level: null,
-                  },
-                  playerEligibility,
-                )
-              : false
-          }
-
-          if (!eligible) continue
+          const player_eligible = isPlayerEligibleForTournament(
+            { name: tournament.name, format: tournament.format },
+            categories.map((cat) => ({
+              name: cat.name || '',
+              accepted_levels: cat.accepted_levels ?? null,
+              min_level: cat.min_level != null ? Number(cat.min_level) : null,
+              max_level: cat.max_level != null ? Number(cat.max_level) : null,
+            })),
+            playerEligibility,
+            { isInvited },
+          )
 
           const totalMax = categories.reduce((sum, c) => (c.max_teams ? sum + c.max_teams : sum), 0)
           let isFull = false
@@ -403,11 +338,11 @@ export default function CompeteScreen({
               .eq('tournament_id', tournament.id)
             isFull = (count ?? 0) >= totalMax
           }
-          filtered.push({ ...tournament, is_full: isFull })
+          shown.push({ ...tournament, is_full: isFull, player_eligible })
         }
 
         if (active) {
-          setAvailableTournaments(filtered.slice(0, 10))
+          setAvailableTournaments(shown)
           setLoadingAvailable(false)
         }
       } catch (err) {
@@ -593,13 +528,17 @@ export default function CompeteScreen({
     setExpandedDetailCats(new Set())
     setPendingInviteForTournament(null)
     try {
-      const detail = await fetchTournamentFullDetail(tournamentId, player?.id)
-      setSelectedTournamentDetail(detail)
+      const detail = await fetchTournamentFullDetail(tournamentId, player?.id, {
+        player_category: player?.player_category ?? null,
+        level: player?.level != null ? Number(player.level) : null,
+      })
       if (player?.id) {
         const invites = await fetchMyTournamentInvites(player.id)
-        const pending = invites.find(i => i.tournament_id === tournamentId && i.status === 'pending')
-        if (pending) setPendingInviteForTournament(tournamentId)
+        const forThis = invites.filter(i => i.tournament_id === tournamentId)
+        if (detail && forThis.length > 0) detail.player_eligible = true
+        if (forThis.some(i => i.status === 'pending')) setPendingInviteForTournament(tournamentId)
       }
+      setSelectedTournamentDetail(detail)
       if (detail) {
         const isAmericano = ['mixed_american', 'individual_groups_knockout', 'round_robin', 'ladder'].includes(detail.format)
         if (!isAmericano) {
@@ -817,7 +756,10 @@ export default function CompeteScreen({
       const result = await confirmPartnerMatch(inviteId)
       if (selectedTournamentDetail?.id) {
         await loadPartnerRequestSummary(selectedTournamentDetail.id)
-        const refreshed = await fetchTournamentFullDetail(selectedTournamentDetail.id, player?.id)
+        const refreshed = await fetchTournamentFullDetail(selectedTournamentDetail.id, player?.id, {
+          player_category: player?.player_category ?? null,
+          level: player?.level != null ? Number(player.level) : null,
+        })
         if (refreshed) setSelectedTournamentDetail(refreshed)
       }
       if (result?.checkoutUrl) window.open(result.checkoutUrl, '_blank', 'noopener,noreferrer')
@@ -1089,8 +1031,14 @@ export default function CompeteScreen({
                           await updateTournamentInviteStatus(player.id, td.id, 'accepted')
                           setPendingInviteForTournament(null)
                           alert('Inscrição aceite com sucesso!')
-                          const refreshed = await fetchTournamentFullDetail(td.id, player?.id)
-                          if (refreshed) setSelectedTournamentDetail(refreshed)
+                          const refreshed = await fetchTournamentFullDetail(td.id, player?.id, {
+                            player_category: player?.player_category ?? null,
+                            level: player?.level != null ? Number(player.level) : null,
+                          })
+                          if (refreshed) {
+                            refreshed.player_eligible = true
+                            setSelectedTournamentDetail(refreshed)
+                          }
                         } catch (err) {
                           alert('Erro ao aceitar o convite.')
                         } finally {
@@ -1125,16 +1073,31 @@ export default function CompeteScreen({
                   </>
                 ) : (
                   <>
+                    {td.player_eligible === false && (
+                      <div className="card p-3 border border-amber-200 bg-amber-50/50">
+                        <p className="text-sm text-amber-900 font-medium">Fora da tua categoria / nível</p>
+                        <p className="text-xs text-amber-800/90 mt-1 leading-relaxed">
+                          Podes ver este torneio, mas a inscrição online no Tour só aceita jogadores elegíveis.
+                          Se quiseres entrar na mesma, pede ao organizador para te adicionar manualmente.
+                        </p>
+                      </div>
+                    )}
                     <a
                       href={getTournamentRegistrationUrl(td.id, player?.phone_number || undefined)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center gap-2 w-full py-3.5 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-xl transition-colors"
+                      className={`flex items-center justify-center gap-2 w-full py-3.5 font-semibold rounded-xl transition-colors ${
+                        td.player_eligible === false
+                          ? 'bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200'
+                          : 'bg-red-600 hover:bg-red-700 text-white'
+                      }`}
                     >
-                      {(t as any).partner?.registerMe || 'Inscrever-me'}
+                      {td.player_eligible === false
+                        ? 'Tentar inscrição no Tour'
+                        : ((t as any).partner?.registerMe || 'Inscrever-me')}
                       <ExternalLink className="w-4 h-4" />
                     </a>
-                    {isPartnerMatchingEligible(td.format, (td as any).round_robin_type || null) && (
+                    {td.player_eligible !== false && isPartnerMatchingEligible(td.format, (td as any).round_robin_type || null) && (
                       <button
                         onClick={() => {
                           const lvl = player?.level ?? 3.0
@@ -1634,6 +1597,9 @@ export default function CompeteScreen({
                     {t.is_invited && (
                       <span className="px-2 py-1 rounded-lg text-xs font-medium bg-amber-500 text-white shadow">🔒 Convite</span>
                     )}
+                    {!isEnrolled && t.player_eligible === false && (
+                      <span className="px-2 py-1 rounded-lg text-xs font-medium bg-slate-700 text-white shadow">Outra categoria</span>
+                    )}
                     {isEnrolled && (
                       <span className="px-2 py-1 rounded-lg text-xs font-medium bg-green-500 text-white shadow">Inscrito</span>
                     )}
@@ -1702,11 +1668,7 @@ export default function CompeteScreen({
                         ) : (
                           <div className="card p-6 text-center">
                             <span className="text-4xl mb-2 block">🎯</span>
-                            <p className="text-gray-700 font-medium">
-                              {player?.level != null
-                                ? `Nenhum torneio disponível para o teu nível (${(player?.level ?? 0).toFixed(2)})`
-                                : 'Nenhum torneio disponível'}
-                            </p>
+                            <p className="text-gray-700 font-medium">Nenhum torneio disponível de momento</p>
                             <p className="text-sm text-gray-500 mt-1">{t.common.checkTourApp}</p>
                           </div>
                         )}

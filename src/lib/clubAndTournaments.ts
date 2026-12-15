@@ -8,6 +8,7 @@ import {
   resolveIndividualPlayerNames,
   type TeamPlayerNames,
 } from './resolveTeamPlayerNames'
+import { isPlayerEligibleForTournament } from './categoryEligibility'
 
 export interface ClubDetail {
   id: string
@@ -194,6 +195,8 @@ export interface UpcomingTournamentFromTour {
   gender?: string | null
   is_full?: boolean
   is_invited?: boolean
+  /** Elegível por categoria/nível (só UX; listagem mostra todos). */
+  player_eligible?: boolean
 }
 
 /** Normaliza `club_ids` (array JSON, string estilo Postgres `{uuid,uuid}` ou ausente) + `club_id` legacy. */
@@ -497,14 +500,27 @@ export interface TournamentFullDetail {
   daily_end_time: string | null
   club_name: string | null
   club_logo: string | null
-  categories: { id: string; name: string; max_teams?: number | null }[]
+  categories: {
+    id: string
+    name: string
+    max_teams?: number | null
+    accepted_levels?: string[] | null
+    min_level?: number | null
+    max_level?: number | null
+  }[]
   enrolled: EnrolledByCategory[]
   total_enrolled: number
   is_full: boolean
+  /** Elegível por categoria/nível (só UX de inscrição; detalhe mostra o torneio na mesma). */
+  player_eligible?: boolean
 }
 
 /** Busca todos os detalhes de um torneio, incluindo clube, categorias e inscritos. */
-export async function fetchTournamentFullDetail(tournamentId: string, playerAccountId?: string | null): Promise<TournamentFullDetail | null> {
+export async function fetchTournamentFullDetail(
+  tournamentId: string,
+  playerAccountId?: string | null,
+  playerEligibility?: { player_category: string | null; level: number | null } | null,
+): Promise<TournamentFullDetail | null> {
   // 1) Dados do torneio (tenta SELECT directo; se RLS bloquear, usa RPC para torneios invite_only)
   let t: any = null
   const { data: directData } = await supabase
@@ -548,10 +564,10 @@ export async function fetchTournamentFullDetail(tournamentId: string, playerAcco
     }
   }
 
-  // 3) Categorias
+  // 3) Categorias (inclui campos de elegibilidade para UX de inscrição)
   const { data: categories } = await supabase
     .from('tournament_categories')
-    .select('id, name, max_teams')
+    .select('id, name, max_teams, accepted_levels, min_level, max_level')
     .eq('tournament_id', tournamentId)
     .order('name')
 
@@ -598,6 +614,20 @@ export async function fetchTournamentFullDetail(tournamentId: string, playerAcco
   const totalMax = (categories || []).reduce((sum, c) => c.max_teams ? sum + c.max_teams : sum, 0)
   const is_full = totalMax > 0 && total_enrolled >= totalMax
 
+  let player_eligible: boolean | undefined
+  if (playerEligibility) {
+    player_eligible = isPlayerEligibleForTournament(
+      { name: t.name, format: t.format },
+      (categories || []).map((c: any) => ({
+        name: c.name || '',
+        accepted_levels: c.accepted_levels ?? null,
+        min_level: c.min_level != null ? Number(c.min_level) : null,
+        max_level: c.max_level != null ? Number(c.max_level) : null,
+      })),
+      playerEligibility,
+    )
+  }
+
   return {
     id: t.id,
     name: t.name,
@@ -618,10 +648,11 @@ export async function fetchTournamentFullDetail(tournamentId: string, playerAcco
     enrolled,
     total_enrolled,
     is_full,
+    player_eligible,
   }
 }
 
-/** Próximos torneios (Tour) – filtrados por club_ids do jogador + contactos + geolocalização. */
+/** Próximos torneios (Tour) – por club_ids + contactos + geo. Sem filtro por categoria/nível. */
 export async function fetchUpcomingTournaments(
   clubIds?: string[] | string | null,
   opts?: { playerPhone?: string | null; playerLat?: number | null; playerLng?: number | null }
