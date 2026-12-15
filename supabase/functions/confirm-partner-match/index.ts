@@ -1,7 +1,10 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { isPlayerEligibleForCategory } from "../_shared/categoryEligibility.ts";
-import { resolveRegistrationRedirectUrl } from "../_shared/registrationRedirect.ts";
+import {
+  isStripeCheckoutUrl,
+  resolveRegistrationRedirectUrl,
+} from "../_shared/registrationRedirect.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -191,10 +194,10 @@ Deno.serve(async (req: Request) => {
           payAtClub = true;
           checkoutUrl = null;
         } else {
-          checkoutUrl = checkoutJson?.url || null;
-          // Nunca devolver URLs Boost mesmo se o Stripe success_url estiver errado
-          if (checkoutUrl && /boostpadel|boospadel/i.test(checkoutUrl)) {
-            checkoutUrl = null;
+          const rawUrl = checkoutJson?.url || null;
+          // Só Stripe Checkout; nunca Boost / store / redirects legacy
+          checkoutUrl = isStripeCheckoutUrl(rawUrl) ? rawUrl : null;
+          if (rawUrl && !checkoutUrl) {
             payAtClub = allowClubPayment;
           }
         }

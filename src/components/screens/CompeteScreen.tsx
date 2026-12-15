@@ -25,6 +25,7 @@ import {
   acceptPartnerInvite,
   confirmPartnerMatch,
   declinePartnerInvite,
+  sanitizePartnerCheckoutUrl,
   cancelPartnerRequest,
   type PartnerInvite,
   type OutgoingPartnerItem,
@@ -789,10 +790,8 @@ export default function CompeteScreen({
         })
         if (refreshed) setSelectedTournamentDetail(refreshed)
       }
-      const checkoutUrl = result?.checkoutUrl && !/boostpadel|boospadel/i.test(result.checkoutUrl)
-        ? result.checkoutUrl
-        : null
-      if (checkoutUrl && !result?.payAtClub) {
+      const checkoutUrl = sanitizePartnerCheckoutUrl(result?.checkoutUrl, result?.payAtClub)
+      if (checkoutUrl) {
         window.open(checkoutUrl, '_blank', 'noopener,noreferrer')
       }
       alert(

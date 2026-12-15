@@ -2,7 +2,10 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { normalizePhone } from "../_shared/phoneUtils.ts";
 import { isPlayerEligibleForCategory } from "../_shared/categoryEligibility.ts";
-import { resolveRegistrationRedirectUrl } from "../_shared/registrationRedirect.ts";
+import {
+  isStripeCheckoutUrl,
+  resolveRegistrationRedirectUrl,
+} from "../_shared/registrationRedirect.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -257,11 +260,16 @@ Deno.serve(async (req: Request) => {
       checkoutIdempotencyKey ? { idempotencyKey: checkoutIdempotencyKey } : undefined,
     );
 
+    const sessionUrl = session.url || null;
+    if (!isStripeCheckoutUrl(sessionUrl)) {
+      throw new Error("Stripe checkout URL inválida (esperado checkout.stripe.com)");
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
         sessionId: session.id,
-        url: session.url,
+        url: sessionUrl,
       }),
       {
         headers: {

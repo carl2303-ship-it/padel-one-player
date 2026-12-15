@@ -142,6 +142,7 @@ import {
   acceptPartnerInvite,
   confirmPartnerMatch,
   declinePartnerInvite,
+  sanitizePartnerCheckoutUrl,
   type PartnerInvite,
   type OutgoingPartnerItem,
   } from './lib/partnerMatch'
@@ -2581,10 +2582,8 @@ function HomeScreen({
       const result = await confirmPartnerMatch(inviteId)
       await loadHomePartnerInvites()
       await onRefresh()
-      const checkoutUrl = result?.checkoutUrl && !/boostpadel|boospadel/i.test(result.checkoutUrl)
-        ? result.checkoutUrl
-        : null
-      if (checkoutUrl && !result?.payAtClub) {
+      const checkoutUrl = sanitizePartnerCheckoutUrl(result?.checkoutUrl, result?.payAtClub)
+      if (checkoutUrl) {
         window.open(checkoutUrl, '_blank', 'noopener,noreferrer')
       }
       alert(

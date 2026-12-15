@@ -109,13 +109,33 @@ export async function requestPartnerMatch(params: {
   return callFn("request-partner-match", params);
 }
 
+/**
+ * Só abrir checkout Stripe alojado. Bloqueia Boost, store e qualquer URL que
+ * não seja checkout.stripe.com — pay-at-club nunca devolve URL útil.
+ */
+export function sanitizePartnerCheckoutUrl(
+  checkoutUrl: string | null | undefined,
+  payAtClub?: boolean,
+): string | null {
+  if (payAtClub || !checkoutUrl) return null;
+  try {
+    const host = new URL(checkoutUrl).hostname.replace(/^www\./i, "").toLowerCase();
+    if (host.includes("boostpadel") || host.includes("boospadel")) return null;
+    if (host === "store.padel1.app" || host === "store.padel.app") return null;
+    if (host === "checkout.stripe.com" || host.endsWith(".stripe.com")) return checkoutUrl;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function acceptPartnerInvite(inviteId: string): Promise<{
   awaitingConfirmation?: boolean;
-  checkoutUrl?: string | null;
   inviteeName?: string;
   requesterName?: string;
   tournamentName?: string;
 }> {
+  // Aceitar nunca cria checkout — só marca awaiting_confirmation
   return callFn("accept-partner-invite", { inviteId });
 }
 
