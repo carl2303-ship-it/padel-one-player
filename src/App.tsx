@@ -1126,15 +1126,6 @@ function App() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <a
-              href={PADEL1_STORE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-2.5 py-1.5 rounded-full bg-gray-100 text-sm font-semibold text-gray-700 hover:bg-gray-200 transition-colors"
-              aria-label={t.menu.proStore}
-            >
-              {t.learn?.footerProStore || t.menu.proStore}
-            </a>
             <button 
               onClick={() => setMenuOpen(true)}
               className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
