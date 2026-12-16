@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
 import {
@@ -17,19 +18,19 @@ export default function RewardRuleModal({
 
   if (!content) return null
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 bg-black/50 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
+      className="fixed inset-0 bg-black/50 z-[120] flex items-end sm:items-center justify-center p-0 sm:p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={content.title}
     >
       <div
-        className="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[85vh] overflow-y-auto shadow-xl"
+        className="bg-white w-full sm:max-w-md sm:rounded-2xl h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[85vh] overflow-y-auto overscroll-contain shadow-xl pb-[env(safe-area-inset-bottom)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-start justify-between rounded-t-2xl gap-3">
+        <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-4 flex items-start justify-between sm:rounded-t-2xl gap-3">
           <div className="flex items-start gap-3 min-w-0">
             <span className="text-3xl leading-none">{content.icon}</span>
             <div className="min-w-0">
@@ -80,6 +81,7 @@ export default function RewardRuleModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

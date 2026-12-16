@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowLeft, Gift, ShoppingBag, CheckCircle, AlertCircle, Star, X, Building2 } from 'lucide-react'
 import type { PlayerAccount } from '../../lib/supabase'
 import { useI18n } from '../../lib/i18nContext'
@@ -39,6 +40,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   const [ledger, setLedger] = useState<Awaited<ReturnType<typeof import('../../lib/openGames').fetchRewardTransactions>>>([])
   const [badgeEvents, setBadgeEvents] = useState<import('../../lib/gamification').BadgeEvent[]>([])
   const [myBadges, setMyBadges] = useState<import('../../lib/gamification').PlayerBadge[]>([])
+  const [badgeCatalog, setBadgeCatalog] = useState<import('../../lib/gamification').BadgeDef[]>([])
+  const [bountyTargets, setBountyTargets] = useState<import('../../lib/gamification').BountyTarget[]>([])
+  const [creditCutoff, setCreditCutoff] = useState<import('../../lib/gamification').CreditCutoffInfo | null>(null)
   const [referrals, setReferrals] = useState<import('../../lib/welcomeReferral').ReferralFriend[]>([])
   const [referralCode, setReferralCode] = useState<string | null>(player.referral_code || null)
   const [loading, setLoading] = useState(true)
@@ -78,7 +82,8 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
     setLoading(true)
     try {
       const { fetchRewardCatalog, fetchMyRedemptions, fetchActiveRewardRules, fetchRewardTransactions } = await import('../../lib/openGames')
-      const { fetchBadgeHistory, fetchActivePlayerBadges } = await import('../../lib/gamification')
+      const { fetchBadgeHistory, fetchActivePlayerBadges, fetchBadgeCatalog, fetchBountyTargets, fetchCreditCutoff } =
+        await import('../../lib/gamification')
       const {
         listMyReferrals,
         ensureReferralCode,
@@ -87,7 +92,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
 
       await evaluateWelcomeAndReferral(player.id).catch(() => null)
 
-      const [catalogResult, redemptionResult, activeRules, tx, events, badges, refs, code] =
+      const [catalogResult, redemptionResult, activeRules, tx, events, badges, refs, code, allBadges, targets, cutoff] =
         await Promise.all([
           fetchRewardCatalog(player.id),
           fetchMyRedemptions(player.id),
@@ -97,6 +102,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           fetchActivePlayerBadges(player.id),
           listMyReferrals(),
           ensureReferralCode(player.id),
+          fetchBadgeCatalog(),
+          fetchBountyTargets(),
+          fetchCreditCutoff(),
         ])
       setCatalogItems(catalogResult.items)
       setPointsByClub(catalogResult.pointsByClub)
@@ -105,6 +113,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       setLedger(tx)
       setBadgeEvents(events)
       setMyBadges(badges)
+      setBadgeCatalog(allBadges)
+      setBountyTargets(targets)
+      setCreditCutoff(cutoff)
       setReferrals(refs)
       if (code) setReferralCode(code)
     } catch (err) {
@@ -173,7 +184,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               <span className="text-lg">{tier.emoji}</span> {tier.name}
             </p>
             <p className={`text-4xl font-bold ${tier.textColor}`}>{totalPoints}</p>
-            <p className={`text-xs mt-1 ${tier.textColor} opacity-70`}>pontos disponíveis (válidos 12 meses)</p>
+            <p className={`text-xs mt-1 ${tier.textColor} opacity-70`}>{creditCutoff?.from
+                ? `pontos desde ${creditCutoff.from.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })} (válidos 12 meses)`
+                : 'pontos disponíveis (válidos 12 meses)'}</p>
           </div>
           {pointsByClub.size > 1 && (
             <div className="text-right space-y-1">
@@ -200,10 +213,10 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       </button>
 
       {/* Modal Como Ganhar Pontos */}
-      {showHowToEarn && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in" onClick={() => setShowHowToEarn(false)}>
-          <div className="bg-white w-full sm:max-w-md sm:rounded-2xl rounded-t-2xl max-h-[85vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between rounded-t-2xl">
+      {showHowToEarn && createPortal(
+        <div className="fixed inset-0 bg-black/50 z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setShowHowToEarn(false)}>
+          <div className="bg-white w-full sm:max-w-md sm:rounded-2xl h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[85vh] overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]" onClick={e => e.stopPropagation()}>
+            <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-4 flex items-center justify-between sm:rounded-t-2xl">
               <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                 💡 Como ganhar pontos
               </h2>
@@ -288,13 +301,14 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
 
                   <p className="text-[10px] text-gray-400 text-center mt-3">
                     Os pontos por acção vêm das regras activas no Manager e podem variar por clube.
-                    Créditos/pontos expiram 12 meses após a atribuição — o saldo só conta os não expirados.
+                    {creditCutoff?.from ? `Só contam pontos atribuídos desde ${creditCutoff.from.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}Créditos/pontos expiram 12 meses após a atribuição — o saldo só conta os não expirados.
                   </p>
                 </>
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {/* Success Toast */}
@@ -308,37 +322,106 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
         </div>
       )}
 
-      {myBadges.length > 0 && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-          <p className="text-xs font-semibold text-amber-800 mb-2">Badges activos</p>
-          <div className="flex flex-wrap gap-2">
-            {myBadges.map((b) => (
-              <button
-                type="button"
-                key={b.id}
-                className="flex items-center gap-1.5 bg-white rounded-lg px-2.5 py-1.5 border border-amber-100 hover:border-amber-300 transition-colors"
-                onClick={() =>
-                  setRuleModal(
-                    getBadgeRuleExplain(b.badge_id, language, {
-                      descriptionOverride: b.badge?.description,
-                    }),
-                  )
-                }
-              >
-                <span className="text-lg">{b.badge?.icon || '🏅'}</span>
-                <div className="text-left">
-                  <p className="text-xs font-semibold text-gray-900">
-                    {language === 'en' ? b.badge?.name_en || b.badge?.name_pt : b.badge?.name_pt || b.badge_id}
+      {/* Badges ganhos (sempre visível) */}
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-3" id="rewards-badges">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-sm font-bold text-amber-900">🏅 Os meus badges</p>
+          <span className="text-[11px] text-amber-700">{myBadges.length} activo{myBadges.length === 1 ? '' : 's'}</span>
+        </div>
+        {badgeCatalog.length === 0 && myBadges.length === 0 ? (
+          <p className="text-xs text-amber-800/80">Ainda sem badges. Joga torneios e jogos abertos para desbloquear.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {(badgeCatalog.length > 0
+              ? badgeCatalog
+              : myBadges.map((b) => b.badge).filter(Boolean) as import('../../lib/gamification').BadgeDef[]
+            ).map((def) => {
+              const owned = myBadges.find((b) => b.badge_id === def.id)
+              const label = language === 'en' ? def.name_en || def.name_pt : def.name_pt || def.id
+              return (
+                <button
+                  type="button"
+                  key={def.id}
+                  className={`text-left rounded-lg px-2.5 py-2 border transition-colors ${
+                    owned ? 'bg-white border-amber-300 hover:border-amber-400' : 'bg-white/60 border-amber-100 opacity-60'
+                  }`}
+                  onClick={() =>
+                    setRuleModal(getBadgeRuleExplain(def.id, language, { descriptionOverride: def.description }))
+                  }
+                >
+                  <div className="flex items-center gap-2">
+                    <span className={`text-2xl ${owned ? '' : 'grayscale'}`}>{def.icon || '🏅'}</span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-gray-900 truncate">{label}</p>
+                      <p className="text-[10px] text-gray-500">
+                        {owned
+                          ? owned.expires_at
+                            ? `Ganho · até ${new Date(owned.expires_at).toLocaleDateString('pt-PT')}`
+                            : `Ganho em ${new Date(owned.awarded_at).toLocaleDateString('pt-PT')}`
+                          : 'Por desbloquear'}
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+        {myBadges.length === 0 && (
+          <p className="text-[11px] text-amber-800/80 mt-2">Ainda não ganhaste nenhum badge — toca num para ver como ganhar.</p>
+        )}
+      </div>
+
+      {/* Alvos (target bounty) */}
+      <div className="rounded-xl border border-red-200 bg-red-50 p-3" id="rewards-targets">
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-sm font-bold text-red-900">🎯 Alvos (Bounty)</p>
+          <button
+            type="button"
+            className="text-[11px] font-semibold text-red-700 underline"
+            onClick={() => setRuleModal(getBadgeRuleExplain('target_bounty', language))}
+          >
+            Como funciona
+          </button>
+        </div>
+        <p className="text-[11px] text-red-800/80 mb-2">
+          Campeões do último torneio. Vence um Alvo num jogo aberto ou torneio e ganhas +20 créditos e o badge 🏹 Caçador.
+        </p>
+        {bountyTargets.length === 0 ? (
+          <p className="text-xs text-red-800/80 bg-white/70 rounded-lg p-3">
+            Neste momento não há Alvos activos. Os Alvos aparecem quando um torneio é concluído com campeões definidos.
+          </p>
+        ) : (
+          <div className="space-y-2">
+            {bountyTargets.map((tg) => (
+              <div key={tg.playerAccountId} className="flex items-center gap-3 bg-white rounded-lg p-2.5 border border-red-100">
+                {tg.avatarUrl ? (
+                  <img src={tg.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover" />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-sm font-bold text-red-700">
+                    {tg.name.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-gray-900 truncate">
+                    🎯 {tg.name}
+                    {tg.playerAccountId === player.id ? ' (tu)' : ''}
                   </p>
-                  {b.expires_at && (
-                    <p className="text-[10px] text-gray-400">até {new Date(b.expires_at).toLocaleDateString('pt-PT')}</p>
-                  )}
+                  <p className="text-[11px] text-gray-500 truncate">
+                    {[
+                      tg.level != null ? `Nível ${tg.level.toFixed(2)}` : null,
+                      tg.category,
+                      tg.tournamentName,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || `Alvo desde ${new Date(tg.awardedAt).toLocaleDateString('pt-PT')}`}
+                  </p>
                 </div>
-              </button>
+              </div>
             ))}
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* Tabs */}
       <div className="bg-gray-100 rounded-xl p-1.5 flex gap-1">
@@ -622,13 +705,14 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             ) : (
               <div className="space-y-2">
                 {ledger.map((tx) => (
-                  <div key={tx.id} className={`rounded-xl border p-3 flex items-start gap-3 ${tx.expired ? 'border-gray-100 bg-gray-50 opacity-60' : 'border-gray-200 bg-white'}`}>
+                  <div key={tx.id} className={`rounded-xl border p-3 flex items-start gap-3 ${tx.expired || (creditCutoff?.from && tx.points > 0 && new Date(tx.createdAt) < creditCutoff.from) ? 'border-gray-100 bg-gray-50 opacity-60' : 'border-gray-200 bg-white'}`}>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900 truncate">{tx.description || tx.actionType}</p>
                       <p className="text-[11px] text-gray-500 mt-0.5">
                         {tx.clubName} · {new Date(tx.createdAt).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}
                         {tx.expiresAt ? ` · expira ${new Date(tx.expiresAt).toLocaleDateString('pt-PT')}` : ''}
                         {tx.expired ? ' · expirado' : ''}
+                        {!tx.expired && creditCutoff?.from && tx.points > 0 && new Date(tx.createdAt) < creditCutoff.from ? ' · anterior ao período (não conta)' : ''}
                       </p>
                       <p className="text-[10px] text-gray-400 mt-0.5">origem: {tx.actionType}</p>
                     </div>

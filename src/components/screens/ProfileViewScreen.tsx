@@ -306,6 +306,9 @@ export default function ProfileViewScreen({
           <div className="flex-1 min-w-0">
             <h2 className="font-bold text-xl text-gray-900">{player?.name || 'Jogador'}</h2>
             {truncatedBio && <p className="text-sm text-gray-600 mt-1 leading-relaxed">{truncatedBio}</p>}
+            {myBadges.length === 0 && (
+              <p className="text-[11px] text-gray-400 mt-3">🏅 Ainda sem badges — vê como ganhar em Rewards → Os meus badges.</p>
+            )}
             {myBadges.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-3">
                 {myBadges.map((b) => (
