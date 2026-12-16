@@ -492,11 +492,11 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                         >
                           {/* Image or emoji fallback */}
                           {item.image_url ? (
-                            <div className="h-28 overflow-hidden">
+                            <div className="aspect-[4/5] overflow-hidden bg-gray-100">
                               <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" />
                             </div>
                           ) : (
-                            <div className="h-28 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+                            <div className="aspect-[4/5] flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
                               <span className="text-5xl">{catInfo.emoji}</span>
                             </div>
                           )}
@@ -655,11 +655,11 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden animate-fade-in" onClick={e => e.stopPropagation()}>
             {/* Item preview */}
             {confirmItem.image_url ? (
-              <div className="h-40 overflow-hidden">
+              <div className="w-44 aspect-[4/5] mx-auto mt-4 rounded-xl overflow-hidden bg-gray-100">
                 <img src={confirmItem.image_url} alt={confirmItem.title} className="w-full h-full object-cover" />
               </div>
             ) : (
-              <div className="h-32 flex items-center justify-center bg-gradient-to-br from-red-50 to-red-100">
+              <div className="w-44 aspect-[4/5] mx-auto mt-4 rounded-xl flex items-center justify-center bg-gradient-to-br from-red-50 to-red-100">
                 <span className="text-6xl">{(CATEGORY_LABELS[confirmItem.category] || CATEGORY_LABELS.other).emoji}</span>
               </div>
             )}
