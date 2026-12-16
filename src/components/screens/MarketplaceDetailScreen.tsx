@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../lib/i18nContext'
-import { ArrowLeft, MessageCircle, ShoppingBag, Store } from 'lucide-react'
+import { ArrowLeft, ExternalLink, MessageCircle, ShoppingBag, Store } from 'lucide-react'
 import {
   categoryLabel,
   conditionLabel,
   contactMarketplaceSeller,
   fetchMarketplaceListing,
+  getStoreProductUrl,
+  isStoreListing,
   formatPriceEur,
   type MarketplaceListing,
 } from '../../lib/marketplace'
@@ -61,10 +63,6 @@ export default function MarketplaceDetailScreen({
       const result = await contactMarketplaceSeller({ myUserId, listing })
       if (!result.success) {
         alert(result.error || mk.contactFail)
-        return
-      }
-      if (result.mode === 'store_url' && result.storeUrl) {
-        window.open(result.storeUrl, '_blank', 'noopener,noreferrer')
         return
       }
       if (result.conversationId && result.otherUserId) {
@@ -131,7 +129,7 @@ export default function MarketplaceDetailScreen({
               <ShoppingBag className="w-16 h-16 text-gray-300" />
             </div>
           )}
-          {listing.source === 'store' && (
+          {isStoreListing(listing) && (
             <span className="absolute top-3 left-3 inline-flex items-center gap-1 text-xs font-bold uppercase bg-[#F5C518] text-[#0B1B2B] px-2.5 py-1 rounded-md">
               <Store className="w-3.5 h-3.5" /> Padel1 Store
             </span>
@@ -186,21 +184,33 @@ export default function MarketplaceDetailScreen({
         <div className="min-w-0">
           <p className="text-xs text-gray-500">{mk.seller}</p>
           <p className="font-semibold text-gray-900 truncate">
-            {listing.seller_name || (listing.source === 'store' ? 'Padel1 Store' : mk.player)}
+            {listing.seller_name || (isStoreListing(listing) ? 'Padel1 Store' : mk.player)}
           </p>
         </div>
       </div>
 
       {!isMine && listing.status === 'active' && (
         <div className="fixed bottom-16 left-0 right-0 z-40 px-4 pb-3 pt-2 bg-gradient-to-t from-white via-white to-transparent">
-          <button
-            onClick={handleContact}
-            disabled={contacting}
-            className="w-full max-w-lg mx-auto flex items-center justify-center gap-2 py-3.5 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 disabled:opacity-60"
-          >
-            <MessageCircle className="w-5 h-5" />
-            {contacting ? mk.openingChat : mk.contact}
-          </button>
+          {isStoreListing(listing) ? (
+            <a
+              href={getStoreProductUrl(listing)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full max-w-lg mx-auto flex items-center justify-center gap-2 py-3.5 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700"
+            >
+              <ExternalLink className="w-5 h-5" />
+              {mk.buy}
+            </a>
+          ) : (
+            <button
+              onClick={handleContact}
+              disabled={contacting}
+              className="w-full max-w-lg mx-auto flex items-center justify-center gap-2 py-3.5 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 disabled:opacity-60"
+            >
+              <MessageCircle className="w-5 h-5" />
+              {contacting ? mk.openingChat : mk.contact}
+            </button>
+          )}
         </div>
       )}
     </div>

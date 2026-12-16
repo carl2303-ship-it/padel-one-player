@@ -6,6 +6,7 @@ import {
   categoryLabel,
   conditionLabel,
   fetchMarketplaceListings,
+  isStoreListing,
   formatPriceEur,
   type MarketplaceCategory,
   type MarketplaceCondition,
@@ -196,7 +197,7 @@ export default function MarketplaceScreen({
                       <ShoppingBag className="w-10 h-10 text-gray-300" />
                     </div>
                   )}
-                  {listing.source === 'store' && (
+                  {isStoreListing(listing) && (
                     <span className="absolute top-2 left-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase bg-[#F5C518] text-[#0B1B2B] px-2 py-0.5 rounded-md">
                       <Store className="w-3 h-3" /> Store
                     </span>

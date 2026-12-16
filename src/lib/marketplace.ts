@@ -52,7 +52,34 @@ export interface MarketplaceListingInput {
   price: number
 }
 
-const STORE_FALLBACK_URL = PADEL1_STORE_URL
+const STORE_HOST = 'store.padel1.app'
+
+/** Anúncio da loja (Hub sync): source/seller_type = 'store' ou tem store_product_id. */
+export function isStoreListing(listing: Pick<MarketplaceListing, 'source' | 'seller_type' | 'store_product_id'>): boolean {
+  return listing.source === 'store' || listing.seller_type === 'store' || !!listing.store_product_id
+}
+
+/**
+ * URL canónica da página do produto em store.padel1.app: `/{store_product_id}` (sem `/store` no path público).
+ * `store_url` (se existir e for do host da store) é normalizado; fallback: home da Store.
+ */
+export function getStoreProductUrl(listing: Pick<MarketplaceListing, 'store_product_id' | 'store_url'>): string {
+  const raw = listing.store_url?.trim()
+  if (raw) {
+    try {
+      const u = new URL(raw, PADEL1_STORE_URL)
+      if (u.hostname === STORE_HOST || u.hostname === `www.${STORE_HOST}`) {
+        const path = u.pathname.replace(/^\/store(?=\/|$)/, '').replace(/\/+$/, '')
+        return `https://${STORE_HOST}${path}${u.search}${u.hash}`
+      }
+    } catch {
+      /* usa store_product_id */
+    }
+  }
+  const id = listing.store_product_id?.trim()
+  if (id) return `https://${STORE_HOST}/${encodeURIComponent(id)}`
+  return PADEL1_STORE_URL
+}
 
 function mapRow(
   row: any,
@@ -278,26 +305,23 @@ export function buildContactPrefill(listing: MarketplaceListing): string {
 }
 
 /**
- * Contactar vendedor:
- * - player (ou store com seller_user_id): DM + mensagem pré-preenchida (+ push via sendDirectMessage)
- * - store sem seller_user_id: fallback URL Store
+ * Contactar vendedor (só anúncios de particulares): DM + mensagem pré-preenchida (+ push via sendDirectMessage).
+ * Anúncios da Store usam «Comprar» (getStoreProductUrl), nunca este fluxo.
  */
 export async function contactMarketplaceSeller(params: {
   myUserId: string
   listing: MarketplaceListing
 }): Promise<{
   success: boolean
-  mode: 'dm' | 'store_url'
+  mode: 'dm'
   conversationId?: string
   otherUserId?: string
-  storeUrl?: string
   error?: string
 }> {
   const listing = params.listing
 
-  if ((listing.source === 'store' || listing.seller_type === 'store') && !listing.seller_user_id) {
-    const storeUrl = listing.store_url || STORE_FALLBACK_URL
-    return { success: true, mode: 'store_url', storeUrl }
+  if (isStoreListing(listing)) {
+    return { success: false, mode: 'dm', error: getTranslations().marketplaceUi.contactFail }
   }
 
   const sellerUserId = listing.seller_user_id
