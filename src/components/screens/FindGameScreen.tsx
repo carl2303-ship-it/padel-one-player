@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Building2, Check, ChevronLeft, Lock, Plus, RefreshCw, Search, X } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
+import { fmt, LOCALE_BY_LANG } from '../../lib/translations'
 import { supabase, type PlayerAccount } from '../../lib/supabase'
 import { levelColors, searchPlayers, type CommunityPlayer } from '../../lib/communityData'
 import { createPlayerSuggestedClub, fetchAllClubs } from '../../lib/clubAndTournaments'
@@ -25,7 +26,9 @@ export default function FindGameScreen({
   groupId?: string | null
   resultsOnly?: boolean
 }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
+  const fg = t.findGameUi
+  const locale = LOCALE_BY_LANG[language]
   const [activeSection, setActiveSection] = useState<'existing' | 'request' | 'create' | 'results'>(resultsOnly ? 'results' : (groupId ? 'create' : 'existing'))
   const [loading, setLoading] = useState(true)
   const [games, setGames] = useState<import('../../lib/openGames').OpenGame[]>([])
@@ -584,11 +587,11 @@ export default function FindGameScreen({
         try {
           const { sendMessage } = await import('../../lib/groupChat')
           const dateObj = new Date(scheduledAt)
-          const timeStr = dateObj.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
-          const dateDisplay = dateObj.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })
+          const timeStr = dateObj.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+          const dateDisplay = dateObj.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })
           await sendMessage({
             groupId,
-            content: `🎾 Novo jogo criado para o grupo!\n📅 ${dateDisplay} às ${timeStr}\n📍 ${clubName}`,
+            content: fmt(fg.groupGameMsg, { date: dateDisplay, time: timeStr, club: clubName }),
             messageType: 'system',
           })
         } catch (_) { /* ignore */ }
@@ -635,11 +638,11 @@ export default function FindGameScreen({
         try {
           const { sendMessage } = await import('../../lib/groupChat')
           const dateObj = new Date(scheduledAt)
-          const timeStr = dateObj.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
-          const dateDisplay = dateObj.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' })
+          const timeStr = dateObj.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+          const dateDisplay = dateObj.toLocaleDateString(locale, { day: '2-digit', month: '2-digit' })
           await sendMessage({
             groupId,
-            content: `🎾 Novo jogo criado para o grupo!\n📅 ${dateDisplay} às ${timeStr}\n📍 ${createSelectedClub.name}`,
+            content: fmt(fg.groupGameMsg, { date: dateDisplay, time: timeStr, club: createSelectedClub.name }),
             messageType: 'system',
           })
         } catch (_) { /* ignore */ }
@@ -708,9 +711,8 @@ export default function FindGameScreen({
   // Format date for display
   const formatGameDate = (isoStr: string) => {
     const d = new Date(isoStr)
-    const days = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado']
-    const months = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
-    return `${days[d.getDay()]}, ${d.getDate()} de ${months[d.getMonth()]} | ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`
+    const datePart = d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })
+    return `${datePart} | ${d.getHours().toString().padStart(2, '0')}:${d.getMinutes().toString().padStart(2, '0')}`
   }
 
   const formatDateLabel = (dateStr: string) => {
@@ -1033,11 +1035,11 @@ export default function FindGameScreen({
               <div className="mt-2 mb-1 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 flex items-center gap-3">
                 <span className="text-lg">⚖️</span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-violet-900">Aposta de honra</p>
+                  <p className="text-xs font-semibold text-violet-900">{fg.honorTitle}</p>
                   <p className="text-[10px] text-violet-700 leading-snug">
                     {locked
-                      ? `15 créditos bloqueados — vencedores recebem as apostas dos perdedores`
-                      : `Opcional: arrisca 15 créditos. Só antes do início do jogo.`}
+                      ? fg.honorLocked
+                      : fg.honorOptional}
                   </p>
                 </div>
                 <button
@@ -1051,7 +1053,7 @@ export default function FindGameScreen({
                       const { placeHonorBet } = await import('../../lib/gamification')
                       const res = await placeHonorBet(game.id, player.id, !locked)
                       if (!res.success) {
-                        alert(res.error || 'Não foi possível actualizar a aposta')
+                        alert(res.error || fg.honorError)
                       } else {
                         const { fetchOpenGames } = await import('../../lib/openGames')
                         const data = await fetchOpenGames({})
@@ -1067,7 +1069,7 @@ export default function FindGameScreen({
                       : 'bg-violet-600 text-white hover:bg-violet-700'
                   }`}
                 >
-                  {busy ? '…' : locked ? 'Cancelar' : 'Apostar 15'}
+                  {busy ? '…' : locked ? t.common.cancel : fg.honorBet}
                 </button>
               </div>
             )
@@ -1228,7 +1230,7 @@ export default function FindGameScreen({
               <span className="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-medium">💳 Online</span>
             )}
             {isInGame && myPlayer?.payment_status === 'paid' && (
-              <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-medium mt-0.5 inline-block">✅ Pago</span>
+              <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-medium mt-0.5 inline-block">✅ {t.common.paid}</span>
             )}
           </div>
         </div>
@@ -1260,7 +1262,7 @@ export default function FindGameScreen({
               }}
               className="w-full py-2 rounded-xl text-sm font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors"
             >
-              💳 Pagar {game.price_per_player.toFixed(2)}€
+              {fmt(fg.payNow, { price: game.price_per_player.toFixed(2) })}
             </button>
           </div>
         )}
@@ -1449,7 +1451,7 @@ export default function FindGameScreen({
           {loading ? (
             <div className="text-center py-10">
               <div className="animate-spin w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full mx-auto mb-3" />
-              <p className="text-sm text-gray-500">A carregar jogos...</p>
+              <p className="text-sm text-gray-500">{t.common.loadingGames}</p>
             </div>
           ) : existingGames.length > 0 ? (
             <div className="space-y-4">
@@ -1502,13 +1504,13 @@ export default function FindGameScreen({
         <div className="space-y-3">
           <div>
             <h2 className="text-lg font-bold text-gray-900">{t.games.createGameSection}</h2>
-            <p className="text-xs text-gray-500">Escolhe qualquer clube, indica se o campo está reservado e alerta jogadores do teu nível.</p>
+            <p className="text-xs text-gray-500">{fg.createHint}</p>
           </div>
           {groupId && (
             <div className="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-xl px-4 py-2">
               <Lock className="w-4 h-4 text-blue-600 flex-shrink-0" />
               <p className="text-sm text-blue-800">
-                Jogo privado para o grupo <strong>{groupName || '...'}</strong> — apenas membros poderão ver e participar.
+                {fg.privateGroupA} <strong>{groupName || '...'}</strong> {fg.privateGroupB}
               </p>
             </div>
           )}
@@ -1516,20 +1518,20 @@ export default function FindGameScreen({
           {loadingClubs ? (
             <div className="text-center py-10">
               <div className="animate-spin w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full mx-auto mb-3" />
-              <p className="text-sm text-gray-500">A carregar clubes...</p>
+              <p className="text-sm text-gray-500">{t.common.loadingClubs}</p>
             </div>
           ) : (
             <div className="space-y-4">
               {/* Club picker */}
               <div className="card p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-semibold text-gray-900">Clube</h3>
+                  <h3 className="text-sm font-semibold text-gray-900">{t.common.club}</h3>
                   <button
                     type="button"
                     onClick={() => setShowAddClubModal(true)}
                     className="text-xs font-semibold text-red-600 flex items-center gap-1"
                   >
-                    <Plus className="w-3.5 h-3.5" /> Adicionar clube
+                    <Plus className="w-3.5 h-3.5" /> {fg.addClub}
                   </button>
                 </div>
                 <div className="relative">
@@ -1538,7 +1540,7 @@ export default function FindGameScreen({
                     type="search"
                     value={createClubSearch}
                     onChange={(e) => setCreateClubSearch(e.target.value)}
-                    placeholder="Procurar clube..."
+                    placeholder={fg.searchClub}
                     className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 text-sm"
                   />
                 </div>
@@ -1574,7 +1576,7 @@ export default function FindGameScreen({
                         </button>
                       ))}
                     {createClubsList.length === 0 && (
-                      <p className="text-sm text-gray-500 text-center py-4">Sem clubes. Adiciona um novo.</p>
+                      <p className="text-sm text-gray-500 text-center py-4">{fg.noClubsAdd}</p>
                     )}
                   </div>
                 )}
@@ -1706,13 +1708,13 @@ export default function FindGameScreen({
               <div className="card p-4 space-y-3">
                 <div>
                   <h3 className="text-sm font-semibold text-gray-900">{t.games.playersLabel || t.games.players || 'Jogadores'}</h3>
-                  <p className="text-xs text-gray-500">Tu ficas na posição 1. Podes adicionar jogadores Padel1 nos outros lugares.</p>
+                  <p className="text-xs text-gray-500">{fg.youInPosition1}</p>
                 </div>
                 <div className="flex items-start gap-4">
                   {[[1, 2], [3, 4]].map((positions, teamIdx) => (
                     <div key={teamIdx} className="flex-1 space-y-2">
                       <p className={`text-[10px] font-bold text-center ${teamIdx === 0 ? 'text-blue-600' : 'text-red-600'}`}>
-                        {teamIdx === 0 ? 'Equipa 1' : 'Equipa 2'}
+                        {teamIdx === 0 ? t.common.team1 : t.common.team2}
                       </p>
                       <div className="flex justify-center gap-3">
                         {positions.map(pos => {
@@ -1772,7 +1774,7 @@ export default function FindGameScreen({
                   <div className="rounded-xl border border-green-200 bg-green-50/60 p-3 space-y-2">
                     <div className="flex items-center justify-between">
                       <p className="text-xs font-semibold text-green-800">
-                        Adicionar jogador · posição {createSelectingPosition}
+                        {fmt(fg.addPlayerPos, { n: createSelectingPosition })}
                       </p>
                       <button type="button" onClick={() => setCreateSelectingPosition(null)} className="text-gray-400 hover:text-gray-600">
                         <X className="w-4 h-4" />
@@ -1784,13 +1786,13 @@ export default function FindGameScreen({
                         type="search"
                         value={createPlayerQuery}
                         onChange={(e) => setCreatePlayerQuery(e.target.value)}
-                        placeholder="Procurar jogador Padel1..."
+                        placeholder={fg.searchPadel1Player}
                         className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 text-sm bg-white"
                         autoFocus
                       />
                     </div>
                     {createPlayerSearching ? (
-                      <p className="text-xs text-gray-500 text-center py-2">A procurar...</p>
+                      <p className="text-xs text-gray-500 text-center py-2">{t.common.searching}</p>
                     ) : createPlayerResults.length > 0 ? (
                       <div className="max-h-40 overflow-y-auto space-y-1">
                         {createPlayerResults.map(r => (
@@ -1810,7 +1812,7 @@ export default function FindGameScreen({
                             <div className="min-w-0">
                               <p className="text-sm font-semibold text-gray-900 truncate">{r.name}</p>
                               <p className="text-[10px] text-gray-500">
-                                {r.level != null ? `Nv. ${Number(r.level).toFixed(2)}` : '—'}
+                                {r.level != null ? `${fg.levelAbbr} ${Number(r.level).toFixed(2)}` : '—'}
                                 {r.player_category ? ` · ${r.player_category}` : ''}
                               </p>
                             </div>
@@ -1818,7 +1820,7 @@ export default function FindGameScreen({
                         ))}
                       </div>
                     ) : createPlayerQuery.length >= 2 ? (
-                      <p className="text-xs text-gray-500 text-center py-2">Sem resultados</p>
+                      <p className="text-xs text-gray-500 text-center py-2">{t.common.noResults}</p>
                     ) : null}
                   </div>
                 )}
@@ -1837,8 +1839,8 @@ export default function FindGameScreen({
               {createCourtReserved && clubsAvailability.length > 0 && (
                 <div className="space-y-3">
                   <div>
-                    <h3 className="text-sm font-semibold text-gray-900">Ou escolhe um horário livre (clubes com gestão integral)</h3>
-                    <p className="text-xs text-gray-500">Só clubes com módulo manager — reserva de campo na app</p>
+                    <h3 className="text-sm font-semibold text-gray-900">{fg.managerSlots}</h3>
+                    <p className="text-xs text-gray-500">{fg.managerSlotsHint}</p>
                   </div>
                   {clubsAvailability
                     .filter(club => !createSelectedClub || club.id === createSelectedClub.id)
@@ -1901,28 +1903,28 @@ export default function FindGameScreen({
             <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/50">
               <div className="bg-white rounded-2xl p-4 w-full max-w-md space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-bold text-gray-900">Adicionar clube</h3>
+                  <h3 className="text-lg font-bold text-gray-900">{fg.addClub}</h3>
                   <button type="button" onClick={() => setShowAddClubModal(false)} className="p-1 rounded hover:bg-gray-100">
                     <X className="w-4 h-4 text-gray-500" />
                   </button>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Nome do clube</label>
+                  <label className="text-xs text-gray-500 mb-1 block">{fg.clubName}</label>
                   <input
                     type="text"
                     value={newClubName}
                     onChange={(e) => setNewClubName(e.target.value)}
-                    placeholder="Ex.: Padel Club Lisboa"
+                    placeholder={fg.clubNamePh}
                     className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 mb-1 block">Cidade (opcional)</label>
+                  <label className="text-xs text-gray-500 mb-1 block">{fg.cityOptional}</label>
                   <input
                     type="text"
                     value={newClubCity}
                     onChange={(e) => setNewClubCity(e.target.value)}
-                    placeholder="Ex.: Lisboa"
+                    placeholder={fg.cityPh}
                     className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm"
                   />
                 </div>
@@ -1944,8 +1946,8 @@ export default function FindGameScreen({
       {activeSection === 'results' && (
         <div className="space-y-3">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">Resultados</h2>
-            <p className="text-xs text-gray-500">Regista resultados para atualizar o ranking. A equipa adversária pode disputar.</p>
+            <h2 className="text-lg font-bold text-gray-900">{t.results.title}</h2>
+            <p className="text-xs text-gray-500">{fg.resultsHint}</p>
           </div>
 
           {/* Quick Result Button */}
@@ -1960,7 +1962,7 @@ export default function FindGameScreen({
           {loadingPastGames ? (
             <div className="text-center py-10">
               <div className="animate-spin w-8 h-8 border-2 border-red-600 border-t-transparent rounded-full mx-auto mb-3" />
-              <p className="text-sm text-gray-500">A carregar jogos...</p>
+              <p className="text-sm text-gray-500">{t.common.loadingGames}</p>
             </div>
           ) : pastGames.length > 0 ? (
             <div className="space-y-3">
@@ -1982,19 +1984,19 @@ export default function FindGameScreen({
                     <div className="p-4">
                       <div className="flex items-center justify-between mb-2">
                         <p className="text-sm font-bold text-gray-900">
-                          {new Date(game.scheduled_at).toLocaleDateString('pt-PT', { weekday: 'short', day: '2-digit', month: '2-digit' })} às {new Date(game.scheduled_at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
+                          {new Date(game.scheduled_at).toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' })} {fg.at} {new Date(game.scheduled_at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                         </p>
                         {hasResult ? (
                           <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-medium">✓ {t.games.confirmed}</span>
                         ) : (
-                          <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-xs font-medium">Sem resultado</span>
+                          <span className="px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-xs font-medium">{fg.noResultYet}</span>
                         )}
                       </div>
                       
                       {/* Teams display - tap to swap */}
                       <div className="flex items-center gap-3 mb-3">
                         <div className="flex-1 text-center">
-                          <p className="text-xs font-semibold text-gray-500 mb-1">Equipa 1</p>
+                          <p className="text-xs font-semibold text-gray-500 mb-1">{t.common.team1}</p>
                           <div className="flex justify-center gap-2">
                             {team1.map(p => {
                               const isSelected = swapSelected?.playerId === p.id && swapSelected?.gameId === game.id
@@ -2017,7 +2019,7 @@ export default function FindGameScreen({
                         </div>
                         <span className="text-gray-300 text-lg font-bold">VS</span>
                         <div className="flex-1 text-center">
-                          <p className="text-xs font-semibold text-gray-500 mb-1">Equipa 2</p>
+                          <p className="text-xs font-semibold text-gray-500 mb-1">{t.common.team2}</p>
                           <div className="flex justify-center gap-2">
                             {team2.map(p => {
                               const isSelected = swapSelected?.playerId === p.id && swapSelected?.gameId === game.id
@@ -2065,7 +2067,7 @@ export default function FindGameScreen({
                           }}
                           className="w-full py-2.5 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors"
                         >
-                          📊 Introduzir resultado
+                          {fg.enterResult}
                         </button>
                       )}
                       {hasResult && resultData && (
@@ -2115,8 +2117,8 @@ export default function FindGameScreen({
           ) : (
             <div className="card p-8 text-center">
               <span className="text-4xl block mb-3">📊</span>
-              <p className="font-semibold text-gray-700 mb-1">Sem jogos para avaliar</p>
-              <p className="text-sm text-gray-500">Os jogos terminados que necessitam de resultado aparecerão aqui</p>
+              <p className="font-semibold text-gray-700 mb-1">{fg.nothingToRate}</p>
+              <p className="text-sm text-gray-500">{fg.nothingToRateHint}</p>
             </div>
           )}
         </div>
@@ -2132,7 +2134,7 @@ export default function FindGameScreen({
         >
           <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl animate-fade-in max-h-[calc(100dvh-2rem)] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <div className="p-4 border-b border-gray-100 flex items-center justify-between sticky top-0 bg-white z-10">
-              <h3 className="font-bold text-lg text-gray-900">📊 Introduzir resultado</h3>
+              <h3 className="font-bold text-lg text-gray-900">{fg.enterResult}</h3>
               <button onClick={() => setResultModal(null)} className="p-1">
                 <X className="w-5 h-5 text-gray-500" />
               </button>
@@ -2148,7 +2150,7 @@ export default function FindGameScreen({
                   <>
                   <div className="flex items-center gap-4">
                     <div className="flex-1 text-center">
-                      <p className="text-xs font-bold text-blue-600 mb-2">Equipa 1</p>
+                      <p className="text-xs font-bold text-blue-600 mb-2">{t.common.team1}</p>
                       <div className="flex justify-center gap-2">
                         {t1.map(p => {
                           const isSelected = swapSelected?.playerId === p.id && swapSelected?.gameId === resultModal.game.id
@@ -2171,7 +2173,7 @@ export default function FindGameScreen({
                     </div>
                     <span className="text-gray-300 font-bold">VS</span>
                     <div className="flex-1 text-center">
-                      <p className="text-xs font-bold text-red-600 mb-2">Equipa 2</p>
+                      <p className="text-xs font-bold text-red-600 mb-2">{t.common.team2}</p>
                       <div className="flex justify-center gap-2">
                         {t2.map(p => {
                           const isSelected = swapSelected?.playerId === p.id && swapSelected?.gameId === resultModal.game.id
@@ -2234,7 +2236,7 @@ export default function FindGameScreen({
                 ))}
               </div>
               
-              <p className="text-xs text-gray-400 text-center">O 3° set é opcional (apenas se necessário)</p>
+              <p className="text-xs text-gray-400 text-center">{fg.thirdSetOptionalNeeded}</p>
               
               <button
                 disabled={submittingResult || !resultScores.t1s1 || !resultScores.t2s1 || !resultScores.t1s2 || !resultScores.t2s2}
@@ -2264,13 +2266,13 @@ export default function FindGameScreen({
                       setPastGames(data)
                     }
                   } else {
-                    alert(res.error || 'Erro ao submeter resultado')
+                    alert(res.error || fg.submitResultError)
                   }
                   setSubmittingResult(false)
                 }}
                 className="w-full py-3 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {submittingResult ? 'A submeter...' : '✓ Submeter resultado'}
+                {submittingResult ? fg.submitting : fg.submitResult}
               </button>
             </div>
           </div>
@@ -2414,7 +2416,7 @@ export default function FindGameScreen({
                                   </div>
                                   <div className="min-w-0 flex-1">
                                     <p className="text-xs font-semibold text-gray-900 truncate">{p.name.split(' ')[0]}</p>
-                                    {p.level && <p className="text-[10px] text-gray-500">Nv. {Number(p.level).toFixed(2)}</p>}
+                                    {p.level && <p className="text-[10px] text-gray-500">{fg.levelAbbr} {Number(p.level).toFixed(2)}</p>}
                                   </div>
                                   {p.id !== player?.id && (
                                     <button onClick={e => { e.stopPropagation(); setQrPlayers(prev => prev.filter(pl => pl.position !== pos)); setQrSwapPosition(null) }} className="p-1 text-red-400 hover:text-red-600">
@@ -2483,7 +2485,7 @@ export default function FindGameScreen({
                                   </div>
                                   <div className="min-w-0 flex-1">
                                     <p className="text-xs font-semibold text-gray-900 truncate">{p.name.split(' ')[0]}</p>
-                                    {p.level && <p className="text-[10px] text-gray-500">Nv. {Number(p.level).toFixed(2)}</p>}
+                                    {p.level && <p className="text-[10px] text-gray-500">{fg.levelAbbr} {Number(p.level).toFixed(2)}</p>}
                                   </div>
                                   <button onClick={e => { e.stopPropagation(); setQrPlayers(prev => prev.filter(pl => pl.position !== pos)); setQrSwapPosition(null) }} className="p-1 text-red-400 hover:text-red-600">
                                     <X className="w-3.5 h-3.5" />
@@ -2552,7 +2554,7 @@ export default function FindGameScreen({
                                 )}
                               </div>
                               <span className="text-sm text-gray-900">{p.name}</span>
-                              {p.level && <span className="text-[10px] text-gray-400 ml-auto">Nv. {Number(p.level).toFixed(2)}</span>}
+                              {p.level && <span className="text-[10px] text-gray-400 ml-auto">{fg.levelAbbr} {Number(p.level).toFixed(2)}</span>}
                             </button>
                           ))}
                         </div>
@@ -2647,7 +2649,7 @@ export default function FindGameScreen({
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs text-gray-400 text-center">O 3° set é opcional</p>
+                  <p className="text-xs text-gray-400 text-center">{fg.thirdSetOptional}</p>
 
                   <div className="flex gap-2">
                     <button
@@ -2661,7 +2663,7 @@ export default function FindGameScreen({
                       onClick={handleQuickResultSubmit}
                       className="flex-1 py-3 bg-green-600 text-white rounded-xl text-sm font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      {qrSubmitting ? 'A gravar...' : `✓ ${t.common.confirmResult}`}
+                      {qrSubmitting ? fg.saving : `✓ ${t.common.confirmResult}`}
                     </button>
                   </div>
                 </>
@@ -2706,12 +2708,12 @@ export default function FindGameScreen({
                   <>
                     <div className="flex items-center gap-4">
                       <div className={`flex-1 text-center p-3 rounded-xl ${team1Won ? 'bg-green-50 border border-green-200' : 'bg-gray-50'}`}>
-                        <p className="text-xs font-bold text-blue-600 mb-1">Equipa 1 {team1Won ? '🏆' : ''}</p>
+                        <p className="text-xs font-bold text-blue-600 mb-1">{t.common.team1} {team1Won ? '🏆' : ''}</p>
                         {t1.map(p => <p key={p.id} className="text-xs text-gray-700">{(p.name || '').split(' ')[0]}</p>)}
                       </div>
                       <span className="text-gray-300 font-bold">VS</span>
                       <div className={`flex-1 text-center p-3 rounded-xl ${!team1Won ? 'bg-green-50 border border-green-200' : 'bg-gray-50'}`}>
-                        <p className="text-xs font-bold text-red-600 mb-1">Equipa 2 {!team1Won ? '🏆' : ''}</p>
+                        <p className="text-xs font-bold text-red-600 mb-1">{t.common.team2} {!team1Won ? '🏆' : ''}</p>
                         {t2.map(p => <p key={p.id} className="text-xs text-gray-700">{(p.name || '').split(' ')[0]}</p>)}
                       </div>
                     </div>
@@ -2735,7 +2737,7 @@ export default function FindGameScreen({
                         )}
                       </div>
                       <p className="text-xs text-gray-400 text-center mt-2">
-                        Submetido pela Equipa {r.submitted_by_team}
+                        {fmt(fg.submittedByTeam, { n: r.submitted_by_team })}
                       </p>
                     </div>
                   </>
@@ -2758,7 +2760,7 @@ export default function FindGameScreen({
 
                 return (
                   <div className="space-y-2">
-                    <p className="text-xs text-gray-500 text-center">O resultado já está registado. Discordas do resultado?</p>
+                    <p className="text-xs text-gray-500 text-center">{fg.resultAlreadyRegistered}</p>
                     <button
                       onClick={async () => {
                         if (!confirm(t.results.disputePrompt)) return
@@ -2809,7 +2811,7 @@ export default function FindGameScreen({
               <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
                 <div>
                   <p className="font-semibold text-gray-900 text-sm">{createModal.clubName}</p>
-                  <p className="text-xs text-gray-500">{createModal.date} às {createModal.time}</p>
+                  <p className="text-xs text-gray-500">{createModal.date} {fg.at} {createModal.time}</p>
                 </div>
               </div>
 
@@ -2857,7 +2859,7 @@ export default function FindGameScreen({
 
               {/* Duration */}
               <div>
-                <label className="text-sm font-semibold text-gray-700 mb-2 block">Duração</label>
+                <label className="text-sm font-semibold text-gray-700 mb-2 block">{t.games.duration}</label>
                 <div className="flex gap-2">
                   {(createModal.courts[selectedCourtIdx]?.durations || [90]).map(d => (
                     <button
@@ -2905,7 +2907,7 @@ export default function FindGameScreen({
 
               {/* Gender */}
               <div>
-                <label className="text-sm font-semibold text-gray-700 mb-2 block">Género</label>
+                <label className="text-sm font-semibold text-gray-700 mb-2 block">{t.booking.gender}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
                     { value: 'all' as const, label: 'Todos' },
@@ -2932,7 +2934,7 @@ export default function FindGameScreen({
                 const price = court ? (createDuration === 120 ? (court.price_120 || court.price_90 * 4/3) : createDuration === 90 ? court.price_90 : court.price_60) : 0
                 return (
                   <div className="p-3 bg-blue-50 rounded-xl flex items-center justify-between">
-                    <span className="text-sm text-gray-700">Preço por jogador</span>
+                    <span className="text-sm text-gray-700">{t.common.pricePerPlayer}</span>
                     <span className="font-bold text-blue-600 text-lg">{price.toFixed(2)}€</span>
                   </div>
                 )
@@ -2940,11 +2942,11 @@ export default function FindGameScreen({
 
               {/* Level range info */}
               <div className="p-3 bg-gray-50 rounded-xl text-center">
-                <p className="text-xs text-gray-500">Intervalo de nível</p>
+                <p className="text-xs text-gray-500">{t.competeUi.levelRange}</p>
                 <p className="font-bold text-gray-900">
                   {Math.max(1.0, playerLevel - 0.5).toFixed(2)} - {Math.min(7.0, playerLevel + 0.5).toFixed(2)}
                 </p>
-                <p className="text-[10px] text-gray-400">Baseado no teu nível ({playerLevel.toFixed(2)})</p>
+                <p className="text-[10px] text-gray-400">{fmt(fg.basedOnLevel, { n: playerLevel.toFixed(2) })}</p>
               </div>
 
               {/* Create button */}
@@ -2988,7 +2990,7 @@ export default function FindGameScreen({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <input
                   type="text"
-                  placeholder="Pesquisar jogador por nome..."
+                  placeholder={fg.searchByNamePh}
                   value={playerSearchQuery}
                   onChange={(e) => handleSearchPlayers(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
@@ -3000,13 +3002,13 @@ export default function FindGameScreen({
             {/* Results */}
             <div className="overflow-y-auto flex-1 p-2">
               {searchingPlayers && (
-                <div className="text-center py-8 text-gray-500 text-sm">A pesquisar...</div>
+                <div className="text-center py-8 text-gray-500 text-sm">{t.common.searching}</div>
               )}
               {!searchingPlayers && playerSearchQuery.length >= 2 && playerSearchResults.length === 0 && (
-                <div className="text-center py-8 text-gray-400 text-sm">Nenhum jogador encontrado</div>
+                <div className="text-center py-8 text-gray-400 text-sm">{t.common.noPlayersFound}</div>
               )}
               {!searchingPlayers && playerSearchQuery.length < 2 && (
-                <div className="text-center py-8 text-gray-400 text-sm">Escreve pelo menos 2 letras para pesquisar</div>
+                <div className="text-center py-8 text-gray-400 text-sm">{fg.typeMin2}</div>
               )}
               {playerSearchResults.map(pr => {
                 const prColors = levelColors(pr.level)
@@ -3046,7 +3048,7 @@ export default function FindGameScreen({
                     {/* Action */}
                     <div className="flex-shrink-0">
                       {alreadyInGame ? (
-                        <span className="text-xs text-green-600 font-medium">No jogo</span>
+                        <span className="text-xs text-green-600 font-medium">{fg.inGame}</span>
                       ) : (
                         <Plus className="w-5 h-5 text-indigo-500" />
                       )}

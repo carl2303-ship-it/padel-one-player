@@ -4141,7 +4141,7 @@ export const translations = {
   fr: deepMerge(baseTranslations.fr, extraTranslations.fr),
 }
 
-export { LOCALE_BY_LANG, fmt } from './translationsExtra'
+export { LOCALE_BY_LANG, fmt, ordinal, currentLocale } from './translationsExtra'
 
 export const languageNames: Record<Language, string> = {
   pt: 'Português',
