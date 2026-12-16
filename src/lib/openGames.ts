@@ -5,7 +5,7 @@
 import { supabase } from './supabase'
 import { normalizePhone } from './phoneUtils'
 import { notifyOpenGamePlayers, notifyGameCreator, sendPushToPlayer } from './pushNotifications'
-import { getTranslations } from './translations'
+import { getTranslations, fmt } from './translations'
 import { cleanPlayerDisplayName } from './matchPlayerNames'
 import { calculateNewRatings, calculateReliability, calculateProtectedReliability } from './ratingEngine'
 import { reverseRatingForSource } from './levelHistory'
@@ -845,7 +845,7 @@ async function createCourtBookingForGame(gameId: string): Promise<{
     .maybeSingle()
 
   if (!game?.court_id) {
-    return { success: false, error: 'Jogo ou campo não encontrado' }
+    return { success: false, error: getTranslations().libMsgs.gameOrCourtNotFound }
   }
 
   // HUB-98: never create court_bookings for tournaments-only clubs (no manager module).
@@ -1006,7 +1006,7 @@ export async function createOpenGame(params: {
   const { data: { user: authUser } } = await supabase.auth.getUser()
   const realUserId = authUser?.id
   if (!realUserId) {
-    return { success: false, error: 'Utilizador não autenticado' }
+    return { success: false, error: getTranslations().libMsgs.userNotAuthenticated }
   }
   // Creating game with realUserId (auth.uid)
 
@@ -1055,11 +1055,11 @@ export async function createOpenGame(params: {
 
   if (gameError || !game) {
     console.error('[OpenGames] Error creating game:', gameError)
-    const msg = gameError?.message || 'Erro ao criar jogo'
+    const msg = gameError?.message || getTranslations().libMsgs.createGameError
     const hint = gameError?.code === '42501' 
-      ? ' (Sem permissão — verifique as políticas RLS)' 
+      ? getTranslations().libMsgs.noPermission 
       : gameError?.code === '23503' 
-        ? ' (Referência inválida — clube ou campo não existe)' 
+        ? getTranslations().libMsgs.invalidReference 
         : ''
     return { success: false, error: msg + hint }
   }
@@ -1103,7 +1103,7 @@ export async function createOpenGame(params: {
   if (playerError) {
     console.error('[OpenGames] Error adding creator to game:', playerError)
     await supabase.from('open_games').delete().eq('id', game.id)
-    return { success: false, error: 'Erro ao adicionar-te ao jogo: ' + (playerError.message || 'falha RLS') }
+    return { success: false, error: fmt(getTranslations().libMsgs.addSelfError, { msg: playerError.message || getTranslations().libMsgs.rlsFailure }) }
   }
 
   // Auto-register creator at this club (for future notifications)
@@ -1159,7 +1159,7 @@ export async function createOpenGame(params: {
 
   const completion = await tryCompleteGameAndBookCourt(game.id)
   if (completion.courtUnavailable) {
-    return { success: false, error: 'O campo já não está disponível. O jogo foi cancelado.' }
+    return { success: false, error: getTranslations().libMsgs.courtUnavailable }
   }
 
   // Award reward points for creating a game
@@ -1380,7 +1380,7 @@ export async function joinOpenGame(params: {
   const { data: { user: authUser } } = await supabase.auth.getUser()
   const realUserId = authUser?.id
   if (!realUserId) {
-    return { success: false, status: 'pending', error: 'Utilizador não autenticado' }
+    return { success: false, status: 'pending', error: getTranslations().libMsgs.userNotAuthenticated }
   }
 
   // Check if player is within level range
@@ -1411,7 +1411,7 @@ export async function joinOpenGame(params: {
   let selectedPosition: number
   if (params.position) {
     if (occupiedPositions.has(params.position)) {
-      return { success: false, status: 'pending', error: 'Essa posição já está ocupada' }
+      return { success: false, status: 'pending', error: getTranslations().libMsgs.positionTaken }
     }
     selectedPosition = params.position
   } else {
@@ -1442,7 +1442,7 @@ export async function joinOpenGame(params: {
 
   if (error) {
     if (error.code === '23505') {
-      return { success: false, status: joinStatus, error: 'Já estás inscrito neste jogo' }
+      return { success: false, status: joinStatus, error: getTranslations().libMsgs.alreadyEnrolled }
     }
     console.error('[OpenGames] Error joining game:', error)
     return { success: false, status: joinStatus, error: error.message }
@@ -1455,7 +1455,7 @@ export async function joinOpenGame(params: {
       return {
         success: false,
         status: joinStatus,
-        error: 'O campo já não está disponível. O jogo foi cancelado.',
+        error: getTranslations().libMsgs.courtUnavailable,
       }
     }
 
@@ -1875,7 +1875,7 @@ export async function addPlayerToOpenGame(params: {
 
   const completion = await tryCompleteGameAndBookCourt(params.gameId)
   if (completion.courtUnavailable) {
-    return { success: false, error: 'O campo já não está disponível. O jogo foi cancelado.' }
+    return { success: false, error: getTranslations().libMsgs.courtUnavailable }
   }
 
   // 🔔 Push: notify the added player
@@ -1935,7 +1935,7 @@ export async function voteOnJoinRequest(
       if (completion.courtUnavailable) {
         return {
           success: false,
-          error: 'O campo já não está disponível. O jogo foi cancelado.',
+          error: getTranslations().libMsgs.courtUnavailable,
         }
       }
     } catch (err) {
@@ -4039,7 +4039,7 @@ export async function createQuickResultGame(params: {
 }): Promise<{ success: boolean; gameId?: string; error?: string }> {
   const { data: { user: authUser } } = await supabase.auth.getUser()
   const realUserId = authUser?.id
-  if (!realUserId) return { success: false, error: 'Utilizador não autenticado' }
+  if (!realUserId) return { success: false, error: getTranslations().libMsgs.userNotAuthenticated }
 
   // Get player level for range
   let playerLevel = 3.0
@@ -4079,7 +4079,7 @@ export async function createQuickResultGame(params: {
 
   if (gameError || !game) {
     console.error('[QuickResult] Error creating game:', gameError)
-    return { success: false, error: gameError?.message || 'Erro ao criar jogo' }
+    return { success: false, error: gameError?.message || getTranslations().libMsgs.createGameError }
   }
 
   // Insert all 4 players
@@ -4107,7 +4107,7 @@ export async function createQuickResultGame(params: {
   if (playersError) {
     console.error('[QuickResult] Error adding players:', playersError)
     await supabase.from('open_games').delete().eq('id', game.id)
-    return { success: false, error: 'Erro ao adicionar jogadores: ' + playersError.message }
+    return { success: false, error: fmt(getTranslations().libMsgs.addPlayersError, { msg: playersError.message }) }
   }
 
   // Insert result directly into open_game_results (auto-confirmed since creator is entering it)
@@ -4152,7 +4152,7 @@ export async function swapPlayerTeam(playerIdA: string, playerIdB: string): Prom
     .in('id', [playerIdA, playerIdB])
 
   if (fetchErr || !players || players.length !== 2) {
-    return { success: false, error: fetchErr?.message || 'Jogadores não encontrados' }
+    return { success: false, error: fetchErr?.message || getTranslations().libMsgs.playersNotFound }
   }
 
   const pA = players.find(p => p.id === playerIdA)!

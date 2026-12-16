@@ -53,7 +53,7 @@ export async function createGroup(params: {
   imageUrl?: string
 }): Promise<{ success: boolean; groupId?: string; error?: string }> {
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Não autenticado' }
+  if (!user) return { success: false, error: getTranslations().libMsgs.notAuthenticated }
 
   const { data: group, error: groupErr } = await supabase
     .from('community_groups')
@@ -276,7 +276,7 @@ export async function removeGroupMember(groupId: string, userId: string): Promis
 
 export async function leaveGroup(groupId: string): Promise<{ success: boolean; error?: string }> {
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Não autenticado' }
+  if (!user) return { success: false, error: getTranslations().libMsgs.notAuthenticated }
 
   const { error } = await supabase
     .from('community_group_members')
@@ -294,7 +294,7 @@ export async function leaveGroup(groupId: string): Promise<{ success: boolean; e
 
 export async function inviteToGroup(groupId: string, invitedUserId: string): Promise<{ success: boolean; error?: string }> {
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Não autenticado' }
+  if (!user) return { success: false, error: getTranslations().libMsgs.notAuthenticated }
 
   const { data: existing } = await supabase
     .from('community_group_members')
@@ -303,7 +303,7 @@ export async function inviteToGroup(groupId: string, invitedUserId: string): Pro
     .eq('user_id', invitedUserId)
     .maybeSingle()
 
-  if (existing) return { success: false, error: 'Jogador já é membro do grupo' }
+  if (existing) return { success: false, error: getTranslations().libMsgs.alreadyMember }
 
   const { data: pendingInvite } = await supabase
     .from('community_group_invites')
@@ -313,7 +313,7 @@ export async function inviteToGroup(groupId: string, invitedUserId: string): Pro
     .eq('status', 'pending')
     .maybeSingle()
 
-  if (pendingInvite) return { success: false, error: 'Convite já enviado' }
+  if (pendingInvite) return { success: false, error: getTranslations().libMsgs.inviteAlreadySent }
 
   const { error } = await supabase
     .from('community_group_invites')
@@ -366,7 +366,7 @@ export async function getMyGroupInvites(userId: string): Promise<GroupInvite[]> 
 
 export async function respondToGroupInvite(inviteId: string, accept: boolean): Promise<{ success: boolean; error?: string }> {
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Não autenticado' }
+  if (!user) return { success: false, error: getTranslations().libMsgs.notAuthenticated }
 
   const { data: invite, error: fetchErr } = await supabase
     .from('community_group_invites')
@@ -374,7 +374,7 @@ export async function respondToGroupInvite(inviteId: string, accept: boolean): P
     .eq('id', inviteId)
     .single()
 
-  if (fetchErr || !invite) return { success: false, error: 'Convite não encontrado' }
+  if (fetchErr || !invite) return { success: false, error: getTranslations().libMsgs.inviteNotFound }
 
   const { error: updateErr } = await supabase
     .from('community_group_invites')

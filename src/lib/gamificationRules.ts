@@ -611,9 +611,12 @@ export function getBadgeRuleExplain(
       title: badgeId,
       howTo: [
         extras?.descriptionOverride ||
-          (lang === 'en'
-            ? 'Tap for details when this badge is configured.'
-            : 'Toca para ver detalhes quando este badge estiver configurado.'),
+          {
+            pt: 'Toca para ver detalhes quando este badge estiver configurado.',
+            en: 'Tap for details when this badge is configured.',
+            es: 'Toca para ver los detalles cuando esta insignia esté configurada.',
+            fr: 'Touche pour voir les détails quand ce badge sera configuré.',
+          }[lang],
       ],
     }
   }
@@ -650,16 +653,24 @@ export function getEarnRuleExplain(
       pointsLabel: extras?.pointsLabel,
       howTo: [
         extras?.descriptionOverride ||
-          (lang === 'en' ? 'Active club/organizer reward rule.' : 'Regra de recompensa activa do clube/organizador.'),
+          {
+            pt: 'Regra de recompensa activa do clube/organizador.',
+            en: 'Active club/organizer reward rule.',
+            es: 'Regla de recompensa activa del club/organizador.',
+            fr: 'Règle de récompense active du club/organisateur.',
+          }[lang],
       ],
     }
   }
   const howTo = [...base.howTo]
   if (actionType === 'bar_spend' && extras?.spendThreshold) {
     howTo.unshift(
-      lang === 'en'
-        ? `Threshold: every €${extras.spendThreshold} at the bar.`
-        : `Limiar: por cada ${extras.spendThreshold}€ no bar.`,
+      {
+        pt: `Limiar: por cada ${extras.spendThreshold}€ no bar.`,
+        en: `Threshold: every €${extras.spendThreshold} at the bar.`,
+        es: `Umbral: por cada ${extras.spendThreshold}€ en el bar.`,
+        fr: `Seuil : pour chaque ${extras.spendThreshold}€ au bar.`,
+      }[lang],
     )
   }
   if (extras?.descriptionOverride) {

@@ -34,7 +34,7 @@ export async function getOrCreateConversation(
   otherUserId: string
 ): Promise<{ success: boolean; conversationId?: string; error?: string }> {
   if (!myUserId || !otherUserId || myUserId === otherUserId) {
-    return { success: false, error: 'Destinatário inválido' }
+    return { success: false, error: getTranslations().libMsgs.invalidRecipient }
   }
 
   const [user_a, user_b] = pairUsers(myUserId, otherUserId)
@@ -168,7 +168,7 @@ export async function sendDirectMessage(params: {
 }): Promise<{ success: boolean; messageId?: string; error?: string }> {
   const content = params.content?.trim() || null
   if (!content && !params.imageUrl) {
-    return { success: false, error: 'Mensagem vazia' }
+    return { success: false, error: getTranslations().libMsgs.emptyMessage }
   }
 
   const { data, error } = await supabase

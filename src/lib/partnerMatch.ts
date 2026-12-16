@@ -1,5 +1,6 @@
 import { supabase } from "./supabase";
 import { isPlayerEligibleForCategory } from "./categoryEligibility";
+import { getTranslations } from './translations'
 
 const SUPABASE_URL = "https://rqiwnxcexsccguruiteq.supabase.co";
 const SUPABASE_ANON_KEY =
@@ -81,13 +82,13 @@ async function callFn<T = any>(name: string, payload: any): Promise<T> {
   }
 
   const firstToken = await getAccessToken();
-  if (!firstToken) throw new Error("Sessão inválida. Volta a entrar na conta.");
+  if (!firstToken) throw new Error(getTranslations().libMsgs.invalidSession);
 
   let { resp, json } = await doFetch(firstToken);
   if (resp.status === 401 || resp.status === 403) {
     const { data: refreshed } = await supabase.auth.refreshSession();
     const retryToken = refreshed.session?.access_token ?? null;
-    if (!retryToken) throw new Error("Sessão inválida. Volta a entrar na conta.");
+    if (!retryToken) throw new Error(getTranslations().libMsgs.invalidSession);
     ({ resp, json } = await doFetch(retryToken));
   }
 

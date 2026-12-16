@@ -47,7 +47,7 @@ export async function sendMessage(params: {
   metadata?: Record<string, any>
 }): Promise<{ success: boolean; messageId?: string; error?: string }> {
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { success: false, error: 'Não autenticado' }
+  if (!user) return { success: false, error: getTranslations().libMsgs.notAuthenticated }
 
   const { data, error } = await supabase
     .from('community_group_messages')

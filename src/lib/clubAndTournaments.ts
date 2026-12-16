@@ -9,6 +9,7 @@ import {
   type TeamPlayerNames,
 } from './resolveTeamPlayerNames'
 import { isPlayerEligibleForTournament } from './categoryEligibility'
+import { getTranslations } from './translations'
 
 export interface ClubDetail {
   id: string
@@ -50,7 +51,7 @@ export async function createPlayerSuggestedClub(params: {
   country?: string | null
 }): Promise<{ success: boolean; club?: ClubDetail; error?: string }> {
   const name = params.name.trim()
-  if (name.length < 2) return { success: false, error: 'Indica o nome do clube' }
+  if (name.length < 2) return { success: false, error: getTranslations().libMsgs.clubNameNeeded }
 
   const { data: existing } = await supabase
     .from('clubs')
