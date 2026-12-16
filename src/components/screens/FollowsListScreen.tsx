@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useI18n } from '../../lib/i18nContext'
 import {
   followUser,
   unfollowUser,
@@ -21,6 +22,8 @@ export default function FollowsListScreen({
   onBack: () => void
   onOpenPlayerProfile: (userId: string, opts?: { accountId?: string | null; nameHint?: string | null }) => void
 }) {
+  const { t } = useI18n()
+  const cm = t.communityUi
   const [activeTab, setActiveTab] = useState<'following' | 'followers'>('following')
   const [followingList, setFollowingList] = useState<CommunityPlayer[]>([])
   const [followersList, setFollowersList] = useState<CommunityPlayer[]>([])
@@ -58,9 +61,9 @@ export default function FollowsListScreen({
       <div className="mb-4">
         <button onClick={onBack} className="flex items-center gap-1 text-gray-600 hover:text-red-600 transition-colors mb-3">
           <ChevronLeft className="w-5 h-5" />
-          <span className="text-sm font-medium">Voltar</span>
+          <span className="text-sm font-medium">{t.common.back}</span>
         </button>
-        <h1 className="text-2xl font-bold text-gray-900">Seguidores</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{cm.followers}</h1>
       </div>
 
       {/* Tabs */}
@@ -69,13 +72,13 @@ export default function FollowsListScreen({
           onClick={() => setActiveTab('following')}
           className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${activeTab === 'following' ? 'bg-white text-red-600 shadow-sm' : 'text-gray-500'}`}
         >
-          A seguir
+          {cm.following}
         </button>
         <button
           onClick={() => setActiveTab('followers')}
           className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${activeTab === 'followers' ? 'bg-white text-red-600 shadow-sm' : 'text-gray-500'}`}
         >
-          Seguidores
+          {cm.followers}
         </button>
       </div>
 
@@ -87,7 +90,7 @@ export default function FollowsListScreen({
       ) : currentList.length === 0 ? (
         <div className="card p-8 text-center">
           <p className="text-gray-500">
-            {activeTab === 'following' ? 'Ainda não segue ninguém' : 'Ainda não tem seguidores'}
+            {activeTab === 'following' ? cm.followsNoFollowing : cm.followsNoFollowers}
           </p>
         </div>
       ) : (
@@ -107,7 +110,7 @@ export default function FollowsListScreen({
                   <div className="flex-1 min-w-0 cursor-pointer" onClick={() => onOpenPlayerProfile(p.user_id)}>
                     <p className="text-sm font-semibold text-gray-900">{p.name}</p>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                      {lvl && <span className={`text-xs font-black px-2 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>Nv {lvl}</span>}
+                      {lvl && <span className={`text-xs font-black px-2 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>{cm.levelAbbr} {lvl}</span>}
                       {p.location && <span className="text-xs text-gray-400">{p.location}</span>}
                     </div>
                   </div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useI18n } from '../../lib/i18nContext'
 import { ChevronLeft, Image as ImageIcon, Send, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { getInitials, levelColors } from '../../lib/communityData'
@@ -22,13 +23,15 @@ export default function DirectChatScreen({
   otherUserId: string
   onBack: () => void
 }) {
+  const { t } = useI18n()
+  const cm = t.communityUi
   const [messages, setMessages] = useState<DirectMessage[]>([])
   const [loading, setLoading] = useState(true)
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [imageFile, setImageFile] = useState<File | null>(null)
   const [imagePreview, setImagePreview] = useState<string | null>(null)
-  const [otherName, setOtherName] = useState('Jogador')
+  const [otherName, setOtherName] = useState(t.common.player)
   const [otherAvatar, setOtherAvatar] = useState<string | null>(null)
   const [otherLevel, setOtherLevel] = useState<number | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -93,7 +96,7 @@ export default function DirectChatScreen({
     if (imageFile) {
       imageUrl = (await uploadDmImage(imageFile, myUserId)) || undefined
       if (!imageUrl) {
-        alert('Falha ao enviar a imagem')
+        alert(cm.imageFail)
         setSending(false)
         return
       }
@@ -113,7 +116,7 @@ export default function DirectChatScreen({
       const list = await getConversationMessages(conversationId, myUserId)
       setMessages(list)
     } else {
-      alert(result.error || 'Erro ao enviar')
+      alert(result.error || cm.sendFail)
     }
     setSending(false)
   }
@@ -134,7 +137,7 @@ export default function DirectChatScreen({
           <p className="text-sm font-bold text-gray-900 truncate">{otherName}</p>
           {otherLevel != null && (
             <span className={`inline-block text-[10px] font-black px-1.5 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>
-              Nv {otherLevel}
+              {cm.levelAbbr} {otherLevel}
             </span>
           )}
         </div>
@@ -146,7 +149,7 @@ export default function DirectChatScreen({
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-600" />
           </div>
         ) : chronological.length === 0 ? (
-          <p className="text-center text-sm text-gray-400 py-10">Diz olá — envia a primeira mensagem.</p>
+          <p className="text-center text-sm text-gray-400 py-10">{cm.sayHi}</p>
         ) : (
           chronological.map((m) => (
             <div key={m.id} className={`flex ${m.is_mine ? 'justify-end' : 'justify-start'}`}>
@@ -196,7 +199,7 @@ export default function DirectChatScreen({
           type="button"
           onClick={() => fileRef.current?.click()}
           className="p-2.5 text-gray-500 hover:text-red-600"
-          aria-label="Anexar imagem"
+          aria-label={cm.attachImage}
         >
           <ImageIcon className="w-5 h-5" />
         </button>
@@ -216,7 +219,7 @@ export default function DirectChatScreen({
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={1}
-          placeholder="Escreve uma mensagem…"
+          placeholder={cm.writeMessageShort}
           className="flex-1 max-h-28 px-3 py-2.5 bg-gray-100 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-red-500"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -230,7 +233,7 @@ export default function DirectChatScreen({
           disabled={sending || (!text.trim() && !imageFile)}
           onClick={handleSend}
           className="p-2.5 bg-red-600 text-white rounded-xl disabled:opacity-40 hover:bg-red-700"
-          aria-label="Enviar"
+          aria-label={cm.send}
         >
           <Send className="w-5 h-5" />
         </button>

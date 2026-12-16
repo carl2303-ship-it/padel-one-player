@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { Plus, Settings, Camera, ArrowLeft, X, Send } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
+import { fmt } from '../../lib/translations'
 import { supabase } from '../../lib/supabase'
 import {
   levelColors,
@@ -50,6 +51,7 @@ export default function GroupDetailScreen({
   void _playerAccountId
   void _playerLevel
   const { t } = useI18n()
+  const cm = t.communityUi
   const [activeTab, setActiveTab] = useState<'chat' | 'members' | 'games'>('chat')
   const [group, setGroup] = useState<CommunityGroup | null>(null)
   const [members, setMembers] = useState<GroupMember[]>([])
@@ -171,7 +173,7 @@ export default function GroupDetailScreen({
       setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
     } else {
       console.error('[GroupChat] Send failed:', result.error)
-      alert(result.error || 'Erro ao enviar mensagem')
+      alert(result.error || cm.sendError)
     }
     setSendingMsg(false)
   }
@@ -195,20 +197,20 @@ export default function GroupDetailScreen({
   }
 
   async function handleDeleteMessage(msgId: string) {
-    if (!confirm('Apagar esta mensagem?')) return
+    if (!confirm(cm.deleteMsgConfirm)) return
     const ok = await deleteMessage(msgId)
     if (ok.success) setMessages(prev => prev.filter(m => m.id !== msgId))
   }
 
   async function handleRemoveMember(_memberId: string, memberUserId: string) {
     void _memberId
-    if (!confirm('Remover este membro do grupo?')) return
+    if (!confirm(cm.removeMemberConfirm)) return
     const ok = await removeGroupMember(groupId, memberUserId)
     if (ok.success) setMembers(prev => prev.filter(m => m.user_id !== memberUserId))
   }
 
   async function handleLeaveGroup() {
-    if (!confirm('Tens a certeza que queres sair deste grupo?')) return
+    if (!confirm(cm.leaveConfirm)) return
     const ok = await leaveGroup(groupId)
     if (ok.success) onBack()
   }
@@ -219,12 +221,12 @@ export default function GroupDetailScreen({
       setGroup(prev => prev ? { ...prev, name: editName.trim(), description: editDesc.trim() } : prev)
       setShowSettings(false)
     } else {
-      alert(result.error || 'Erro ao guardar')
+      alert(result.error || cm.saveError)
     }
   }
 
   async function handleDeleteGroup() {
-    if (!confirm('Tens a certeza que queres eliminar este grupo? Esta ação é irreversível.')) return
+    if (!confirm(cm.deleteGroupConfirm)) return
     const ok = await deleteGroup(groupId)
     if (ok.success) onBack()
   }
@@ -248,9 +250,9 @@ export default function GroupDetailScreen({
     if (result.success) {
       setInviteSearchResults(prev => prev.filter(p => p.user_id !== targetUserId))
       // Send system message
-      await sendMessage({ groupId, content: `convidou um novo jogador para o grupo`, messageType: 'system' })
+      await sendMessage({ groupId, content: cm.invitedSystemMsg, messageType: 'system' })
     } else {
-      alert(result.error || 'Erro ao convidar')
+      alert(result.error || cm.inviteError)
     }
     setInvitingUserId(null)
   }
@@ -334,7 +336,7 @@ export default function GroupDetailScreen({
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-base font-bold text-gray-900 truncate">{group?.name}</p>
-          <p className="text-xs text-gray-500">{group?.member_count} membros</p>
+          <p className="text-xs text-gray-500">{fmt(cm.membersCount, { n: group?.member_count ?? 0 })}</p>
         </div>
         {isAdmin && (
           <button onClick={() => setShowSettings(true)} className="p-2 hover:bg-gray-100 rounded-full">
@@ -347,7 +349,7 @@ export default function GroupDetailScreen({
       <div className="flex border-b border-gray-100">
         {(['chat', 'members', 'games'] as const).map(tab => (
           <button key={tab} onClick={() => setActiveTab(tab)} className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${activeTab === tab ? 'text-red-600 border-b-2 border-red-600' : 'text-gray-500'}`}>
-            {tab === 'chat' ? '💬 Chat' : tab === 'members' ? `👥 Membros` : '🎾 Jogos'}
+            {tab === 'chat' ? cm.tabChat : tab === 'members' ? cm.tabMembers : cm.tabGames}
           </button>
         ))}
       </div>
@@ -359,8 +361,8 @@ export default function GroupDetailScreen({
           <div className="flex-1 overflow-y-auto px-2 py-3 space-y-1">
             {groupedMessages.length === 0 ? (
               <div className="text-center py-12">
-                <p className="text-sm text-gray-400">Ainda não há mensagens</p>
-                <p className="text-xs text-gray-300 mt-1">Sê o primeiro a enviar uma mensagem!</p>
+                <p className="text-sm text-gray-400">{cm.noMessages}</p>
+                <p className="text-xs text-gray-300 mt-1">{cm.firstMessage}</p>
               </div>
             ) : (
               groupedMessages.map((dateGroup, gi) => (
@@ -420,9 +422,9 @@ export default function GroupDetailScreen({
                             )}
                             {/* Action buttons on hover/click */}
                             <div className={`flex items-center gap-1 mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity ${isMe ? 'justify-end' : 'justify-start'}`}>
-                              <button onClick={() => setReplyTo(msg)} className="text-[10px] text-gray-400 hover:text-gray-600 px-1">Responder</button>
-                              <button onClick={() => setShowEmojiPicker(showEmojiPicker === msg.id ? null : msg.id)} className="text-[10px] text-gray-400 hover:text-gray-600 px-1">Reagir</button>
-                              {(isMe || isAdmin) && <button onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] text-red-400 hover:text-red-600 px-1">Apagar</button>}
+                              <button onClick={() => setReplyTo(msg)} className="text-[10px] text-gray-400 hover:text-gray-600 px-1">{cm.reply}</button>
+                              <button onClick={() => setShowEmojiPicker(showEmojiPicker === msg.id ? null : msg.id)} className="text-[10px] text-gray-400 hover:text-gray-600 px-1">{cm.react}</button>
+                              {(isMe || isAdmin) && <button onClick={() => handleDeleteMessage(msg.id)} className="text-[10px] text-red-400 hover:text-red-600 px-1">{cm.deleteMsg}</button>}
                             </div>
                             {/* Emoji picker */}
                             {showEmojiPicker === msg.id && (
@@ -447,7 +449,7 @@ export default function GroupDetailScreen({
           {replyTo && (
             <div className="px-3 py-2 bg-gray-50 border-t border-gray-100 flex items-center gap-2">
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] text-gray-500 font-semibold">A responder a {replyTo.author_name}</p>
+                <p className="text-[11px] text-gray-500 font-semibold">{fmt(cm.replyingTo, { name: replyTo.author_name ?? '' })}</p>
                 <p className="text-xs text-gray-400 truncate">{replyTo.content}</p>
               </div>
               <button onClick={() => setReplyTo(null)} className="p-1 hover:bg-gray-200 rounded-full"><X className="w-4 h-4 text-gray-400" /></button>
@@ -458,7 +460,7 @@ export default function GroupDetailScreen({
           {imagePreview && (
             <div className="px-3 py-2 bg-gray-50 border-t border-gray-100 flex items-center gap-2">
               <img src={imagePreview} alt="" className="w-12 h-12 rounded-lg object-cover" />
-              <p className="text-xs text-gray-500 flex-1">Imagem selecionada</p>
+              <p className="text-xs text-gray-500 flex-1">{cm.imageSelected}</p>
               <button onClick={() => { setImageFile(null); setImagePreview(null) }} className="p-1 hover:bg-gray-200 rounded-full"><X className="w-4 h-4 text-gray-400" /></button>
             </div>
           )}
@@ -483,7 +485,7 @@ export default function GroupDetailScreen({
               value={messageText}
               onChange={e => setMessageText(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSendMessage() } }}
-              placeholder="Escreve uma mensagem..."
+              placeholder={cm.writeMessagePh}
               className="flex-1 px-3 py-2 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
             />
             <button onClick={handleSendMessage} disabled={sendingMsg || (!messageText.trim() && !imageFile)} className="p-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 text-white rounded-full transition-colors">
@@ -498,7 +500,7 @@ export default function GroupDetailScreen({
           {isAdmin && (
             <button onClick={() => { setShowInviteModal(true); setInviteSearchQuery(''); setInviteSearchResults([]) }} className="w-full flex items-center gap-3 px-4 py-3 bg-red-50 rounded-xl mb-3 hover:bg-red-100 transition-colors">
               <div className="w-10 h-10 rounded-full bg-red-600 flex items-center justify-center"><Plus className="w-5 h-5 text-white" /></div>
-              <span className="text-sm font-semibold text-red-700">Convidar jogadores</span>
+              <span className="text-sm font-semibold text-red-700">{cm.inviteMembers}</span>
             </button>
           )}
 
@@ -516,16 +518,16 @@ export default function GroupDetailScreen({
                     <div className="flex-1 min-w-0 cursor-pointer" onClick={() => onOpenPlayerProfile(m.user_id)}>
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-semibold text-gray-900 truncate">{m.name}</p>
-                        {m.role === 'admin' && <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-semibold">Admin</span>}
+                        {m.role === 'admin' && <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-semibold">{cm.admin}</span>}
                       </div>
                       {m.level != null && (
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${colors?.bg || 'bg-gray-100'} ${colors?.text || 'text-gray-600'}`}>Nv {m.level.toFixed(2)}</span>
+                          <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${colors?.bg || 'bg-gray-100'} ${colors?.text || 'text-gray-600'}`}>{cm.levelAbbr} {m.level.toFixed(2)}</span>
                         </div>
                       )}
                     </div>
                     {isAdmin && m.user_id !== userId && (
-                      <button onClick={() => handleRemoveMember(m.id, m.user_id)} className="text-xs text-red-500 hover:text-red-700 px-2 py-1">Remover</button>
+                      <button onClick={() => handleRemoveMember(m.id, m.user_id)} className="text-xs text-red-500 hover:text-red-700 px-2 py-1">{cm.remove}</button>
                     )}
                   </div>
                 )
@@ -536,7 +538,7 @@ export default function GroupDetailScreen({
           {/* Leave group button */}
           <div className="mt-6 px-4">
             <button onClick={handleLeaveGroup} className="w-full py-2.5 text-sm font-semibold text-red-600 border border-red-200 rounded-xl hover:bg-red-50 transition-colors">
-              Sair do grupo
+              {cm.leaveGroup}
             </button>
           </div>
         </div>
@@ -545,9 +547,9 @@ export default function GroupDetailScreen({
       {activeTab === 'games' && (
         <div className="flex-1 overflow-y-auto py-3">
           <div className="flex items-center justify-between px-1 py-4 mb-3">
-            <p className="text-sm text-gray-500">Jogos abertos deste grupo</p>
+            <p className="text-sm text-gray-500">{cm.groupOpenGames}</p>
             <button onClick={handleCreateGroupGame} className="flex items-center gap-1.5 px-4 py-2 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition-colors">
-              <Plus className="w-4 h-4" /> Criar Jogo
+              <Plus className="w-4 h-4" /> {cm.createGame}
             </button>
           </div>
 
@@ -586,7 +588,7 @@ export default function GroupDetailScreen({
             </div>
           ) : (
             <div className="text-center py-8">
-              <p className="text-sm text-gray-400">Sem jogos do grupo</p>
+              <p className="text-sm text-gray-400">{cm.noGroupGames}</p>
             </div>
           )}
         </div>
@@ -597,15 +599,15 @@ export default function GroupDetailScreen({
         <div className="fixed inset-0 bg-black/50 z-[9999] flex items-center justify-center p-4" onClick={() => setShowInviteModal(false)}>
           <div className="bg-white rounded-2xl w-full max-w-md shadow-xl max-h-[80vh] flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-900">Convidar Jogadores</h3>
+              <h3 className="text-lg font-bold text-gray-900">{cm.inviteTitle}</h3>
               <button onClick={() => setShowInviteModal(false)} className="p-1 hover:bg-gray-100 rounded-full"><X className="w-5 h-5 text-gray-500" /></button>
             </div>
             <div className="p-4">
-              <input type="text" value={inviteSearchQuery} onChange={e => setInviteSearchQuery(e.target.value)} placeholder="Pesquisar jogador..." className="w-full px-4 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
+              <input type="text" value={inviteSearchQuery} onChange={e => setInviteSearchQuery(e.target.value)} placeholder={cm.searchPlayerPh} className="w-full px-4 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" />
             </div>
             <div className="flex-1 overflow-y-auto px-4 pb-4">
               {inviteSearching ? (
-                <div className="text-center py-6 text-gray-400 text-sm">A pesquisar...</div>
+                <div className="text-center py-6 text-gray-400 text-sm">{cm.searching}</div>
               ) : inviteSearchResults.length > 0 ? (
                 <div className="space-y-2">
                   {inviteSearchResults.map(p => (
@@ -627,9 +629,9 @@ export default function GroupDetailScreen({
                   ))}
                 </div>
               ) : inviteSearchQuery.trim().length >= 2 ? (
-                <div className="text-center py-6 text-sm text-gray-400">Nenhum jogador encontrado</div>
+                <div className="text-center py-6 text-sm text-gray-400">{cm.noPlayerFound}</div>
               ) : (
-                <div className="text-center py-6 text-sm text-gray-400">Escreve pelo menos 2 letras</div>
+                <div className="text-center py-6 text-sm text-gray-400">{cm.typeMin2Short}</div>
               )}
             </div>
           </div>
@@ -643,23 +645,23 @@ export default function GroupDetailScreen({
           <div className="bg-white rounded-2xl w-full max-w-md shadow-xl" onClick={e => e.stopPropagation()}>
             <div className="p-5 border-b border-gray-100">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-gray-900">Definições do Grupo</h3>
+                <h3 className="text-lg font-bold text-gray-900">{cm.groupSettings}</h3>
                 <button onClick={() => setShowSettings(false)} className="p-1 hover:bg-gray-100 rounded-full"><X className="w-5 h-5 text-gray-500" /></button>
               </div>
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{cm.name}</label>
                 <input type="text" value={editName} onChange={e => setEditName(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" maxLength={50} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{cm.description}</label>
                 <textarea value={editDesc} onChange={e => setEditDesc(e.target.value)} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500 resize-none" rows={3} maxLength={200} />
               </div>
             </div>
             <div className="p-5 border-t border-gray-100 space-y-3">
-              <button onClick={handleSaveSettings} className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors">Guardar</button>
-              <button onClick={handleDeleteGroup} className="w-full py-2.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 text-sm font-semibold rounded-xl transition-colors">Eliminar grupo</button>
+              <button onClick={handleSaveSettings} className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl transition-colors">{cm.save}</button>
+              <button onClick={handleDeleteGroup} className="w-full py-2.5 bg-white border border-red-200 text-red-600 hover:bg-red-50 text-sm font-semibold rounded-xl transition-colors">{cm.deleteGroup}</button>
             </div>
           </div>
         </div>,

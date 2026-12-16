@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronRight, Search, Plus, Users, X, Heart, Image, Video, Send, Trash2, MessageCircle, UserCheck } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
+import { fmt } from '../../lib/translations'
 import { isLikelyTeamLabel } from '../../lib/matchPlayerNames'
 import {
   followUser,
@@ -51,6 +52,7 @@ export default function CommunityScreen({
 }) {
   void _playerAccountId
   const { t } = useI18n()
+  const cm = t.communityUi
   // Feed state
   const [suggestions, setSuggestions] = useState<CommunityPlayer[]>([])
   const [, setPosts] = useState<CommunityPost[]>([])
@@ -166,7 +168,7 @@ export default function CommunityScreen({
       await loadGroups()
       onOpenGroup(result.groupId)
     } else {
-      alert(result.error || 'Erro ao criar grupo')
+      alert(result.error || cm.createGroupError)
     }
     setCreatingGroup(false)
   }
@@ -262,16 +264,16 @@ export default function CommunityScreen({
       <div className="sticky top-0 z-30 -mx-4 px-4 py-2 mb-3 bg-white/95 backdrop-blur-sm border-b border-gray-100 flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2 min-w-0">
           <Users className="w-7 h-7 text-red-600 flex-shrink-0" />
-          <span className="truncate">Comunidade</span>
+          <span className="truncate">{cm.title}</span>
         </h1>
         <button
           type="button"
           onClick={() => setShowNewPost(true)}
-          aria-label="Nova publicação"
+          aria-label={cm.newPost}
           className="flex items-center gap-1.5 px-3 py-2 bg-red-600 text-white rounded-full shadow-sm hover:bg-red-700 transition-colors text-sm font-semibold flex-shrink-0"
         >
           <Plus className="w-5 h-5" />
-          <span>Publicar</span>
+          <span>{cm.publish}</span>
         </button>
       </div>
 
@@ -286,8 +288,8 @@ export default function CommunityScreen({
             <MessageCircle className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-gray-900">Mensagens</p>
-            <p className="text-[11px] text-gray-400 truncate">Conversas privadas</p>
+            <p className="text-sm font-semibold text-gray-900">{cm.messages}</p>
+            <p className="text-[11px] text-gray-400 truncate">{cm.privateChats}</p>
           </div>
         </button>
         <button
@@ -299,8 +301,8 @@ export default function CommunityScreen({
             <UserCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-gray-900">A seguir</p>
-            <p className="text-[11px] text-gray-400 truncate">E seguidores</p>
+            <p className="text-sm font-semibold text-gray-900">{cm.following}</p>
+            <p className="text-[11px] text-gray-400 truncate">{cm.andFollowers}</p>
           </div>
         </button>
       </div>
@@ -339,7 +341,7 @@ export default function CommunityScreen({
         {showPlayerSearch && (
           <div className="mt-2 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden max-h-80 overflow-y-auto">
             {playerSearching ? (
-              <div className="text-center py-6 text-gray-400 text-sm">A pesquisar...</div>
+              <div className="text-center py-6 text-gray-400 text-sm">{cm.searching}</div>
             ) : playerSearchResults.length > 0 ? (
               <div className="divide-y divide-gray-50">
                 {playerSearchResults.map(p => {
@@ -354,7 +356,7 @@ export default function CommunityScreen({
                       <div>
                         <p className="text-sm font-semibold text-gray-900">{p.name}</p>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          {lvl && <span className={`text-xs font-black px-2 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>Nv {lvl}</span>}
+                          {lvl && <span className={`text-xs font-black px-2 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>{cm.levelAbbr} {lvl}</span>}
                           {p.location && <span className="text-xs text-gray-400">{p.location}</span>}
                         </div>
                       </div>
@@ -364,14 +366,14 @@ export default function CommunityScreen({
                         onClick={(e) => { e.stopPropagation(); handleUnfollowFromSearch(p.user_id) }}
                         className="px-3 py-1.5 text-xs font-semibold border border-orange-300 text-orange-600 rounded-lg hover:bg-orange-50 transition-colors"
                       >
-                        A seguir
+                        {cm.following}
                       </button>
                     ) : (
                       <button
                         onClick={(e) => { e.stopPropagation(); handleFollowFromSearch(p.user_id) }}
                         className="px-3 py-1.5 text-xs font-semibold bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
                       >
-                        Seguir
+                        {cm.follow}
                       </button>
                     )}
                   </div>
@@ -380,12 +382,12 @@ export default function CommunityScreen({
               </div>
             ) : playerSearchQuery.trim().length >= 2 ? (
               <div className="text-center py-6">
-                <p className="text-sm text-gray-500">Nenhum jogador encontrado</p>
-                <p className="text-xs text-gray-400 mt-1">Tenta outro nome</p>
+                <p className="text-sm text-gray-500">{cm.noPlayerFound}</p>
+                <p className="text-xs text-gray-400 mt-1">{cm.tryOtherName}</p>
               </div>
             ) : (
               <div className="text-center py-6">
-                <p className="text-sm text-gray-400">Escreve pelo menos 2 letras para pesquisar</p>
+                <p className="text-sm text-gray-400">{cm.typeMin2}</p>
               </div>
             )}
           </div>
@@ -397,10 +399,10 @@ export default function CommunityScreen({
         <div className="flex items-center justify-between mb-3">
           <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
             <Users className="w-5 h-5 text-red-600" />
-            Meus Grupos
+            {cm.myGroups}
           </h2>
           <button onClick={() => setShowCreateGroup(true)} className="flex items-center gap-1 text-sm font-semibold text-red-600 hover:text-red-700">
-            <Plus className="w-4 h-4" /> Criar
+            <Plus className="w-4 h-4" /> {cm.create}
           </button>
         </div>
 
@@ -415,15 +417,15 @@ export default function CommunityScreen({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold text-gray-900 truncate">{inv.group_name}</p>
-                    <p className="text-xs text-gray-500">Convite de {inv.inviter_name}</p>
+                    <p className="text-xs text-gray-500">{fmt(cm.inviteFrom, { name: inv.inviter_name ?? '' })}</p>
                   </div>
                 </div>
                 {inv.group_description && (
                   <p className="text-xs text-gray-600 mt-2 ml-[52px] line-clamp-2">{inv.group_description}</p>
                 )}
                 <div className="flex gap-2 mt-3 ml-[52px]">
-                  <button onClick={() => handleRespondInvite(inv.id, true)} className="px-3 py-1.5 bg-green-600 text-white text-xs font-semibold rounded-lg">Aceitar</button>
-                  <button onClick={() => handleRespondInvite(inv.id, false)} className="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg">Recusar</button>
+                  <button onClick={() => handleRespondInvite(inv.id, true)} className="px-3 py-1.5 bg-green-600 text-white text-xs font-semibold rounded-lg">{cm.accept}</button>
+                  <button onClick={() => handleRespondInvite(inv.id, false)} className="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg">{cm.decline}</button>
                 </div>
               </div>
             ))}
@@ -443,7 +445,7 @@ export default function CommunityScreen({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-semibold text-gray-900 truncate">{group.name}</p>
-                    {group.my_role === 'admin' && <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-semibold">Admin</span>}
+                    {group.my_role === 'admin' && <span className="text-[10px] bg-red-100 text-red-700 px-1.5 py-0.5 rounded-full font-semibold">{cm.admin}</span>}
                   </div>
                   <p className="text-xs text-gray-500 truncate">
                     {group.member_count} {group.member_count === 1 ? 'membro' : 'membros'}
@@ -457,8 +459,8 @@ export default function CommunityScreen({
         ) : (
           <div className="text-center py-6 bg-gray-50 rounded-xl">
             <Users className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-            <p className="text-sm text-gray-500">Ainda não tens grupos</p>
-            <p className="text-xs text-gray-400 mt-1">Cria um grupo para jogar com os teus amigos</p>
+            <p className="text-sm text-gray-500">{cm.noGroups}</p>
+            <p className="text-xs text-gray-400 mt-1">{cm.noGroupsHint}</p>
           </div>
         )}
       </div>
@@ -469,27 +471,27 @@ export default function CommunityScreen({
           <div className="bg-white rounded-2xl w-full max-w-md shadow-xl" onClick={e => e.stopPropagation()}>
             <div className="p-5 border-b border-gray-100">
               <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-gray-900">Criar Grupo</h3>
+                <h3 className="text-lg font-bold text-gray-900">{cm.createGroup}</h3>
                 <button onClick={() => setShowCreateGroup(false)} className="p-1 hover:bg-gray-100 rounded-full"><X className="w-5 h-5 text-gray-500" /></button>
               </div>
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Nome do grupo *</label>
-                <input type="text" value={newGroupName} onChange={e => setNewGroupName(e.target.value)} placeholder="Ex: Padel às quintas" className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" maxLength={50} />
+                <label className="block text-sm font-medium text-gray-700 mb-1">{cm.groupName}</label>
+                <input type="text" value={newGroupName} onChange={e => setNewGroupName(e.target.value)} placeholder={cm.groupNamePh} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500" maxLength={50} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
-                <textarea value={newGroupDesc} onChange={e => setNewGroupDesc(e.target.value)} placeholder="Descreve o grupo..." className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500 resize-none" rows={3} maxLength={200} />
+                <label className="block text-sm font-medium text-gray-700 mb-1">{cm.description}</label>
+                <textarea value={newGroupDesc} onChange={e => setNewGroupDesc(e.target.value)} placeholder={cm.descriptionPh} className="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500 resize-none" rows={3} maxLength={200} />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Foto do grupo</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{cm.groupPhoto}</label>
                 <input type="file" accept="image/*" onChange={e => setNewGroupImage(e.target.files?.[0] || null)} className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100" />
               </div>
             </div>
             <div className="p-5 border-t border-gray-100">
               <button onClick={handleCreateGroup} disabled={!newGroupName.trim() || creatingGroup} className="w-full py-2.5 bg-red-600 hover:bg-red-700 disabled:bg-gray-300 text-white text-sm font-semibold rounded-xl transition-colors">
-                {creatingGroup ? 'A criar...' : 'Criar Grupo'}
+                {creatingGroup ? cm.creating : cm.createGroup}
               </button>
             </div>
           </div>
@@ -521,13 +523,13 @@ export default function CommunityScreen({
                         </div>
                         <p className="text-sm font-semibold text-gray-900 truncate">{player.name}</p>
                         {lvl && (
-                          <span className={`inline-block mt-1.5 text-xl font-black px-3 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>Nv {lvl}</span>
+                          <span className={`inline-block mt-1.5 text-xl font-black px-3 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>{cm.levelAbbr} {lvl}</span>
                         )}
                         <button
                           onClick={(e) => { e.stopPropagation(); handleFollow(player.user_id) }}
                           className="mt-3 w-full py-1.5 text-xs font-semibold bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors"
                         >
-                          Seguir
+                          {cm.follow}
                         </button>
                       </div>
                       )
@@ -540,8 +542,8 @@ export default function CommunityScreen({
               {feedItems.length === 0 ? (
                 <div className="text-center py-12">
                   <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                  <p className="text-gray-500 font-medium">O teu feed está vazio</p>
-                  <p className="text-sm text-gray-400 mt-1">Segue jogadores para ver as suas publicações e jogos aqui.</p>
+                  <p className="text-gray-500 font-medium">{cm.feedEmpty}</p>
+                  <p className="text-sm text-gray-400 mt-1">{cm.feedEmptyHint}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -671,7 +673,7 @@ export default function CommunityScreen({
                       disabled={loadingMoreMatches}
                       className="w-full py-3 text-sm font-semibold text-red-600 bg-white border border-red-100 rounded-xl hover:bg-red-50 disabled:opacity-60 transition-colors"
                     >
-                      {loadingMoreMatches ? 'A carregar…' : 'Ver mais jogos'}
+                      {loadingMoreMatches ? cm.loadingShort : cm.seeMoreGames}
                     </button>
                   )}
                 </div>
@@ -684,7 +686,7 @@ export default function CommunityScreen({
             <div className="fixed inset-0 bg-black/50 z-[9999] flex items-end sm:items-center justify-center" onClick={() => { setShowNewPost(false); setNewPostText(''); setNewPostImage(null); setNewPostVideo(null) }}>
               <div className="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-bold text-gray-900">Nova Publicação</h3>
+                  <h3 className="text-lg font-bold text-gray-900">{cm.newPostTitle}</h3>
                   <button type="button" onClick={() => { setShowNewPost(false); setNewPostText(''); setNewPostImage(null); setNewPostVideo(null) }}>
                     <X className="w-5 h-5 text-gray-400" />
                   </button>
@@ -692,19 +694,19 @@ export default function CommunityScreen({
                 <textarea
                   value={newPostText}
                   onChange={e => setNewPostText(e.target.value)}
-                  placeholder="O que queres partilhar?"
+                  placeholder={cm.sharePh}
                   rows={4}
                   className="w-full p-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500 resize-none"
                 />
                 <div className="flex items-center gap-3 mt-3">
                   <label className="flex items-center gap-1 text-sm text-gray-500 cursor-pointer hover:text-red-600">
                     <Image className="w-5 h-5" />
-                    <span>Foto</span>
+                    <span>{cm.photo}</span>
                     <input type="file" accept="image/*" className="hidden" onChange={e => { if (e.target.files?.[0]) { setNewPostImage(e.target.files[0]); setNewPostVideo(null) } }} />
                   </label>
                   <label className="flex items-center gap-1 text-sm text-gray-500 cursor-pointer hover:text-red-600">
                     <Video className="w-5 h-5" />
-                    <span>Vídeo</span>
+                    <span>{cm.video}</span>
                     <input type="file" accept="video/*" className="hidden" onChange={e => { if (e.target.files?.[0]) { setNewPostVideo(e.target.files[0]); setNewPostImage(null) } }} />
                   </label>
                 </div>
@@ -727,7 +729,7 @@ export default function CommunityScreen({
                   disabled={postingLoading || (!newPostText.trim() && !newPostImage && !newPostVideo)}
                   className="mt-4 w-full py-2.5 bg-red-600 text-white rounded-xl font-semibold disabled:opacity-40 hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
                 >
-                  {postingLoading ? 'A publicar...' : <><Send className="w-4 h-4" /> Publicar</>}
+                  {postingLoading ? cm.posting : <><Send className="w-4 h-4" /> {cm.publish}</>}
                 </button>
               </div>
             </div>,

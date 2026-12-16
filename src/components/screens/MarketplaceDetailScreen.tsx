@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useI18n } from '../../lib/i18nContext'
 import { ArrowLeft, MessageCircle, ShoppingBag, Store } from 'lucide-react'
 import {
   categoryLabel,
@@ -25,6 +26,8 @@ export default function MarketplaceDetailScreen({
   onOpenChat: (conversationId: string, otherUserId: string) => void
   onEdit: (id: string) => void
 }) {
+  const { t } = useI18n()
+  const mk = t.marketplaceUi
   const [listing, setListing] = useState<MarketplaceListing | null>(null)
   const [loading, setLoading] = useState(true)
   const [photoIndex, setPhotoIndex] = useState(0)
@@ -57,7 +60,7 @@ export default function MarketplaceDetailScreen({
     try {
       const result = await contactMarketplaceSeller({ myUserId, listing })
       if (!result.success) {
-        alert(result.error || 'Não foi possível contactar')
+        alert(result.error || mk.contactFail)
         return
       }
       if (result.mode === 'store_url' && result.storeUrl) {
@@ -69,7 +72,7 @@ export default function MarketplaceDetailScreen({
         if (isPushSupported()) {
           const subscribed = await checkIsSubscribed(myPlayerAccountId).catch(() => false)
           if (!subscribed) {
-            alert('Mensagem enviada. Activa as notificações no menu para saberes quando o vendedor responder.')
+            alert(mk.messageSentEnablePush)
           }
         }
         onOpenChat(result.conversationId, result.otherUserId)
@@ -93,7 +96,7 @@ export default function MarketplaceDetailScreen({
         <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded-full">
           <ArrowLeft className="w-5 h-5 text-gray-700" />
         </button>
-        <p className="text-center text-gray-500 py-12">Anúncio não encontrado.</p>
+        <p className="text-center text-gray-500 py-12">{mk.notFound}</p>
       </div>
     )
   }
@@ -104,13 +107,13 @@ export default function MarketplaceDetailScreen({
         <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
           <ArrowLeft className="w-5 h-5 text-gray-700" />
         </button>
-        <h1 className="text-xl font-bold text-gray-900 flex-1 truncate">Anúncio</h1>
+        <h1 className="text-xl font-bold text-gray-900 flex-1 truncate">{mk.listing}</h1>
         {isMine && (
           <button
             onClick={() => onEdit(listing.id)}
             className="text-sm font-semibold text-red-600 px-2 py-1"
           >
-            Editar
+            {mk.edit}
           </button>
         )}
       </div>
@@ -167,7 +170,7 @@ export default function MarketplaceDetailScreen({
 
       {listing.description && (
         <div className="card p-4">
-          <h3 className="text-sm font-semibold text-gray-900 mb-1">Descrição</h3>
+          <h3 className="text-sm font-semibold text-gray-900 mb-1">{mk.description}</h3>
           <p className="text-sm text-gray-600 whitespace-pre-wrap leading-relaxed">{listing.description}</p>
         </div>
       )}
@@ -181,9 +184,9 @@ export default function MarketplaceDetailScreen({
           </div>
         )}
         <div className="min-w-0">
-          <p className="text-xs text-gray-500">Vendedor</p>
+          <p className="text-xs text-gray-500">{mk.seller}</p>
           <p className="font-semibold text-gray-900 truncate">
-            {listing.seller_name || (listing.source === 'store' ? 'Padel1 Store' : 'Jogador')}
+            {listing.seller_name || (listing.source === 'store' ? 'Padel1 Store' : mk.player)}
           </p>
         </div>
       </div>
@@ -196,7 +199,7 @@ export default function MarketplaceDetailScreen({
             className="w-full max-w-lg mx-auto flex items-center justify-center gap-2 py-3.5 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 disabled:opacity-60"
           >
             <MessageCircle className="w-5 h-5" />
-            {contacting ? 'A abrir chat…' : 'Contactar'}
+            {contacting ? mk.openingChat : mk.contact}
           </button>
         </div>
       )}

@@ -126,12 +126,12 @@ export default function GamesScreen({
       ) : (
         <div className="card p-8 text-center">
           <span className="text-4xl mb-2 block">🎾</span>
-          <h3 className="text-lg font-semibold text-gray-900 mb-1">Sem jogos</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-1">{t.communityUi.noGames}</h3>
           <p className="text-gray-500 text-sm mb-4">
-            {canFindGame ? 'Cria um jogo ou inscreve-te num torneio para começar' : 'Inscreve-te num torneio ou regista um resultado para começar'}
+            {canFindGame ? t.communityUi.noGamesCanFind : t.communityUi.noGamesCannotFind}
           </p>
           {canFindGame && (
-          <button onClick={onOpenFindGame} className="px-6 py-3 btn-primary">Criar Jogo</button>
+          <button onClick={onOpenFindGame} className="px-6 py-3 btn-primary">{t.communityUi.createGame}</button>
           )}
         </div>
       )}

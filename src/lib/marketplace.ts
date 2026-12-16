@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 import { getOrCreateConversation, sendDirectMessage } from './directMessages'
 import { PADEL1_STORE_URL } from './store'
+import { fmt, getTranslations, currentLocale } from './translations'
 
 export type MarketplaceCategory = 'raquetes' | 'acessorios' | 'nutricao' | 'outros'
 export type MarketplaceCondition = 'novo' | 'usado'
@@ -80,7 +81,7 @@ function mapRow(
 }
 
 export function formatPriceEur(price: number): string {
-  return new Intl.NumberFormat('pt-PT', {
+  return new Intl.NumberFormat(currentLocale(), {
     style: 'currency',
     currency: 'EUR',
     maximumFractionDigits: price % 1 === 0 ? 0 : 2,
@@ -88,11 +89,20 @@ export function formatPriceEur(price: number): string {
 }
 
 export function categoryLabel(category: string): string {
-  return MARKETPLACE_CATEGORIES.find((c) => c.id === category)?.label || category
+  const mk = getTranslations().marketplaceUi
+  const map: Record<string, string> = {
+    raquetes: mk.catRaquetes,
+    acessorios: mk.catAcessorios,
+    nutricao: mk.catNutricao,
+    outros: mk.catOutros,
+  }
+  return map[category] || MARKETPLACE_CATEGORIES.find((c) => c.id === category)?.label || category
 }
 
 export function conditionLabel(condition: string): string {
-  return MARKETPLACE_CONDITIONS.find((c) => c.id === condition)?.label || condition
+  const mk = getTranslations().marketplaceUi
+  const map: Record<string, string> = { novo: mk.condNovo, usado: mk.condUsado }
+  return map[condition] || MARKETPLACE_CONDITIONS.find((c) => c.id === condition)?.label || condition
 }
 
 export async function fetchMarketplaceListings(opts?: {
@@ -264,7 +274,7 @@ export async function uploadListingPhoto(file: File, userId: string): Promise<st
 
 export function buildContactPrefill(listing: MarketplaceListing): string {
   const price = formatPriceEur(listing.price)
-  return `Olá! Tenho interesse no teu anúncio «${listing.title}» (${price} · ${conditionLabel(listing.condition)}). Ainda disponível?`
+  return fmt(getTranslations().marketplaceUi.contactPrefill, { title: listing.title, price, condition: conditionLabel(listing.condition) })
 }
 
 /**
@@ -292,15 +302,15 @@ export async function contactMarketplaceSeller(params: {
 
   const sellerUserId = listing.seller_user_id
   if (!sellerUserId) {
-    return { success: false, mode: 'dm', error: 'Vendedor sem conta de chat' }
+    return { success: false, mode: 'dm', error: getTranslations().marketplaceUi.sellerNoChat }
   }
   if (sellerUserId === params.myUserId) {
-    return { success: false, mode: 'dm', error: 'Este anúncio é teu' }
+    return { success: false, mode: 'dm', error: getTranslations().marketplaceUi.ownListing }
   }
 
   const conv = await getOrCreateConversation(params.myUserId, sellerUserId)
   if (!conv.success || !conv.conversationId) {
-    return { success: false, mode: 'dm', error: conv.error || 'Não foi possível abrir a conversa' }
+    return { success: false, mode: 'dm', error: conv.error || getTranslations().marketplaceUi.openChatFail }
   }
 
   // Push ao vendedor via infra existente em sendDirectMessage
@@ -311,7 +321,7 @@ export async function contactMarketplaceSeller(params: {
     recipientUserId: sellerUserId,
   })
   if (!msg.success) {
-    return { success: false, mode: 'dm', error: msg.error || 'Não foi possível enviar a mensagem' }
+    return { success: false, mode: 'dm', error: msg.error || getTranslations().marketplaceUi.sendFail }
   }
 
   return {

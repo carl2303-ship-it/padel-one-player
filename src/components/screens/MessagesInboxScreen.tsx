@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useI18n } from '../../lib/i18nContext'
 import { ChevronLeft, MessageCircle, Search } from 'lucide-react'
 import { getInitials, levelColors, searchPlayers, type CommunityPlayer } from '../../lib/communityData'
 import {
@@ -16,6 +17,8 @@ export default function MessagesInboxScreen({
   onBack: () => void
   onOpenChat: (conversationId: string, otherUserId: string) => void
 }) {
+  const { t } = useI18n()
+  const cm = t.communityUi
   const [conversations, setConversations] = useState<DmConversation[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
@@ -53,7 +56,7 @@ export default function MessagesInboxScreen({
     if (result.success && result.conversationId) {
       onOpenChat(result.conversationId, otherUserId)
     } else {
-      alert(result.error || 'Não foi possível abrir a conversa')
+      alert(result.error || cm.openChatFail)
     }
   }
 
@@ -71,11 +74,11 @@ export default function MessagesInboxScreen({
       <div className="mb-4">
         <button onClick={onBack} className="flex items-center gap-1 text-gray-600 hover:text-red-600 transition-colors mb-3">
           <ChevronLeft className="w-5 h-5" />
-          <span className="text-sm font-medium">Voltar</span>
+          <span className="text-sm font-medium">{t.common.back}</span>
         </button>
         <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
           <MessageCircle className="w-7 h-7 text-red-600" />
-          Mensagens
+          {cm.messages}
         </h1>
       </div>
 
@@ -85,7 +88,7 @@ export default function MessagesInboxScreen({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Nova mensagem — pesquisa um jogador"
+          placeholder={cm.newMessagePh}
           className="w-full pl-9 pr-3 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white"
         />
       </div>
@@ -93,9 +96,9 @@ export default function MessagesInboxScreen({
       {query.trim().length >= 2 && (
         <div className="mb-4 bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
           {searching ? (
-            <p className="text-center text-sm text-gray-400 py-4">A pesquisar…</p>
+            <p className="text-center text-sm text-gray-400 py-4">{cm.searchingShort}</p>
           ) : searchResults.length === 0 ? (
-            <p className="text-center text-sm text-gray-400 py-4">Nenhum jogador encontrado</p>
+            <p className="text-center text-sm text-gray-400 py-4">{cm.noPlayerFound}</p>
           ) : (
             <div className="divide-y divide-gray-50">
               {searchResults.map((p) => {
@@ -115,11 +118,11 @@ export default function MessagesInboxScreen({
                       <p className="text-sm font-semibold text-gray-900 truncate">{p.name}</p>
                       {p.level != null && (
                         <span className={`inline-block mt-0.5 text-[10px] font-black px-1.5 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>
-                          Nv {p.level}
+                          {cm.levelAbbr} {p.level}
                         </span>
                       )}
                     </div>
-                    <span className="text-xs font-semibold text-red-600">Mensagem</span>
+                    <span className="text-xs font-semibold text-red-600">{cm.message}</span>
                   </button>
                 )
               })}
@@ -135,8 +138,8 @@ export default function MessagesInboxScreen({
       ) : conversations.length === 0 ? (
         <div className="bg-gray-50 rounded-xl p-8 text-center">
           <MessageCircle className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-          <p className="text-sm font-medium text-gray-600">Ainda não tens mensagens</p>
-          <p className="text-xs text-gray-400 mt-1">Pesquisa um jogador em cima para começar uma conversa.</p>
+          <p className="text-sm font-medium text-gray-600">{cm.noMessagesYet}</p>
+          <p className="text-xs text-gray-400 mt-1">{cm.noMessagesHint}</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden divide-y divide-gray-50">
@@ -160,7 +163,7 @@ export default function MessagesInboxScreen({
                   <div className="flex items-center gap-2 mt-0.5">
                     {c.otherLevel != null && (
                       <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${colors.bg} ${colors.text}`}>
-                        Nv {c.otherLevel}
+                        {cm.levelAbbr} {c.otherLevel}
                       </span>
                     )}
                     <p className={`text-xs truncate ${c.unreadCount > 0 ? 'text-gray-900 font-semibold' : 'text-gray-500'}`}>

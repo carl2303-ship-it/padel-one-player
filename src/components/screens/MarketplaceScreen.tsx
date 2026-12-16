@@ -26,6 +26,7 @@ export default function MarketplaceScreen({
   onCreate: () => void
 }) {
   const { t } = useI18n()
+  const mk = t.marketplaceUi
   const [listings, setListings] = useState<MarketplaceListing[]>([])
   const [loading, setLoading] = useState(true)
   const [category, setCategory] = useState<MarketplaceCategory | 'all'>('all')
@@ -58,13 +59,13 @@ export default function MarketplaceScreen({
         <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
           <ArrowLeft className="w-5 h-5 text-gray-700" />
         </button>
-        <h1 className="text-xl font-bold text-gray-900 flex-1">Marketplace</h1>
+        <h1 className="text-xl font-bold text-gray-900 flex-1">{mk.title}</h1>
         <button
           onClick={onCreate}
           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700"
         >
           <Plus className="w-4 h-4" />
-          Vender
+          {mk.sell}
         </button>
       </div>
 
@@ -98,7 +99,7 @@ export default function MarketplaceScreen({
             tab === 'all' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600'
           }`}
         >
-          Explorar
+          {mk.explore}
         </button>
         <button
           onClick={() => setTab('mine')}
@@ -106,7 +107,7 @@ export default function MarketplaceScreen({
             tab === 'mine' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600'
           }`}
         >
-          Os meus
+          {mk.mine}
         </button>
       </div>
 
@@ -118,7 +119,7 @@ export default function MarketplaceScreen({
               category === 'all' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
-            Todas
+            {mk.all}
           </button>
           {MARKETPLACE_CATEGORIES.map((c) => (
             <button
@@ -128,7 +129,7 @@ export default function MarketplaceScreen({
                 category === c.id ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              {c.label}
+              {categoryLabel(c.id)}
             </button>
           ))}
         </div>
@@ -141,7 +142,7 @@ export default function MarketplaceScreen({
             condition === 'all' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
-          Novo + Usado
+          {mk.newAndUsed}
         </button>
         {MARKETPLACE_CONDITIONS.map((c) => (
           <button
@@ -151,7 +152,7 @@ export default function MarketplaceScreen({
               condition === c.id ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
-            {c.label}
+            {conditionLabel(c.id)}
           </button>
         ))}
       </div>
@@ -164,7 +165,7 @@ export default function MarketplaceScreen({
         <div className="text-center py-16">
           <ShoppingBag className="w-12 h-12 text-gray-300 mx-auto mb-3" />
           <p className="text-gray-500 mb-4">
-            {tab === 'mine' ? 'Ainda não tens anúncios.' : 'Nenhum anúncio activo com estes filtros.'}
+            {tab === 'mine' ? mk.noMine : mk.noActive}
           </p>
           {tab === 'mine' && (
             <button
@@ -172,7 +173,7 @@ export default function MarketplaceScreen({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold"
             >
               <Plus className="w-4 h-4" />
-              Criar anúncio
+              {mk.createListing}
             </button>
           )}
         </div>

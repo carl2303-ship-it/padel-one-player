@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { useI18n } from '../../lib/i18nContext'
+import { fmt } from '../../lib/translations'
 import { ArrowLeft, Bell, Camera, Trash2, X } from 'lucide-react'
 import {
   MARKETPLACE_CATEGORIES,
   MARKETPLACE_CONDITIONS,
+  categoryLabel,
+  conditionLabel,
   createMarketplaceListing,
   fetchMarketplaceListing,
   removeMarketplaceListing,
@@ -33,6 +37,8 @@ export default function MarketplaceFormScreen({
   onBack: () => void
   onSaved: (id: string) => void
 }) {
+  const { t } = useI18n()
+  const mk = t.marketplaceUi
   const isEdit = Boolean(listingId)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -59,7 +65,7 @@ export default function MarketplaceFormScreen({
       .then((row) => {
         if (!active || !row) return
         if (row.seller_user_id !== userId || row.source !== 'player') {
-          setError('Só podes editar os teus anúncios.')
+          setError(mk.editOwnOnly)
           return
         }
         setTitle(row.title)
@@ -85,7 +91,7 @@ export default function MarketplaceFormScreen({
 
     const remaining = MAX_PHOTOS - photos.length
     if (remaining <= 0) {
-      setError(`Máximo ${MAX_PHOTOS} fotografias`)
+      setError(fmt(mk.maxPhotos, { n: MAX_PHOTOS }))
       return
     }
 
@@ -94,16 +100,16 @@ export default function MarketplaceFormScreen({
     const next: string[] = []
     for (const file of files.slice(0, remaining)) {
       if (!file.type.startsWith('image/')) {
-        setError('Só imagens (JPG, PNG, WEBP)')
+        setError(mk.onlyImages)
         continue
       }
       if (file.size > MAX_PHOTO_BYTES) {
-        setError('Cada foto pode ter no máximo 5 MB')
+        setError(mk.photoMax5mb)
         continue
       }
       const url = await uploadListingPhoto(file, userId)
       if (url) next.push(url)
-      else setError('Falha no upload da foto')
+      else setError(mk.uploadFail)
     }
     if (next.length) setPhotos((prev) => [...prev, ...next].slice(0, MAX_PHOTOS))
     setUploading(false)
@@ -142,15 +148,15 @@ export default function MarketplaceFormScreen({
     const trimmed = title.trim()
     const priceNum = Number(String(price).replace(',', '.'))
     if (!trimmed) {
-      setError('Indica um título')
+      setError(mk.needTitle)
       return
     }
     if (!Number.isFinite(priceNum) || priceNum < 0) {
-      setError('Preço inválido')
+      setError(mk.invalidPrice)
       return
     }
     if (photos.length > MAX_PHOTOS) {
-      setError(`Máximo ${MAX_PHOTOS} fotografias`)
+      setError(fmt(mk.maxPhotos, { n: MAX_PHOTOS }))
       return
     }
 
@@ -172,7 +178,7 @@ export default function MarketplaceFormScreen({
           },
         })
         if (!result.success) {
-          setError(result.error || 'Erro ao guardar')
+          setError(result.error || mk.saveError)
           return
         }
         onSaved(listingId)
@@ -190,7 +196,7 @@ export default function MarketplaceFormScreen({
           },
         })
         if (!result.success || !result.id) {
-          setError(result.error || 'Erro ao criar anúncio')
+          setError(result.error || mk.createError)
           return
         }
         await maybeRemindPushThenFinish(result.id, true)
@@ -202,12 +208,12 @@ export default function MarketplaceFormScreen({
 
   const handleRemove = async () => {
     if (!listingId) return
-    if (!confirm('Remover este anúncio?')) return
+    if (!confirm(mk.removeConfirm)) return
     setSaving(true)
     const result = await removeMarketplaceListing({ id: listingId, sellerUserId: userId })
     setSaving(false)
     if (!result.success) {
-      setError(result.error || 'Erro ao remover')
+      setError(result.error || mk.removeError)
       return
     }
     onBack()
@@ -228,7 +234,7 @@ export default function MarketplaceFormScreen({
           <ArrowLeft className="w-5 h-5 text-gray-700" />
         </button>
         <h1 className="text-xl font-bold text-gray-900 flex-1">
-          {isEdit ? 'Editar anúncio' : 'Vender'}
+          {isEdit ? mk.editListing : mk.sell}
         </h1>
       </div>
 
@@ -238,18 +244,18 @@ export default function MarketplaceFormScreen({
 
       <div className="card p-4 space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Título</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{mk.fieldTitle}</label>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             maxLength={80}
-            placeholder="Ex.: Raquete Babolat Technical Viper"
+            placeholder={mk.titlePh}
             className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
           />
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Categoria</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{mk.category}</label>
           <div className="flex flex-wrap gap-2">
             {MARKETPLACE_CATEGORIES.map((c) => (
               <button
@@ -262,14 +268,14 @@ export default function MarketplaceFormScreen({
                     : 'bg-white text-gray-700 border-gray-300'
                 }`}
               >
-                {c.label}
+                {categoryLabel(c.id)}
               </button>
             ))}
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Estado</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{mk.condition}</label>
           <div className="flex gap-2">
             {MARKETPLACE_CONDITIONS.map((c) => (
               <button
@@ -282,14 +288,14 @@ export default function MarketplaceFormScreen({
                     : 'bg-white text-gray-700 border-gray-300'
                 }`}
               >
-                {c.label}
+                {conditionLabel(c.id)}
               </button>
             ))}
           </div>
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Preço (EUR)</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{mk.priceEur}</label>
           <input
             type="number"
             inputMode="decimal"
@@ -304,7 +310,7 @@ export default function MarketplaceFormScreen({
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Fotografias ({photos.length}/{MAX_PHOTOS})
+            {mk.photos} ({photos.length}/{MAX_PHOTOS})
           </label>
           <div className="grid grid-cols-4 gap-2">
             {photos.map((url) => (
@@ -342,20 +348,20 @@ export default function MarketplaceFormScreen({
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{mk.description}</label>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={4}
             maxLength={800}
-            placeholder="Detalhes do produto, tamanho, marca…"
+            placeholder={mk.descriptionPh}
             className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 resize-none"
           />
         </div>
 
         {isEdit && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Estado do anúncio</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{mk.listingStatus}</label>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -366,7 +372,7 @@ export default function MarketplaceFormScreen({
                     : 'bg-white text-gray-700 border-gray-300'
                 }`}
               >
-                Activo
+                {mk.active}
               </button>
               <button
                 type="button"
@@ -377,7 +383,7 @@ export default function MarketplaceFormScreen({
                     : 'bg-white text-gray-700 border-gray-300'
                 }`}
               >
-                Vendido
+                {mk.sold}
               </button>
             </div>
           </div>
@@ -389,7 +395,7 @@ export default function MarketplaceFormScreen({
         disabled={saving || uploading}
         className="w-full py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 disabled:opacity-60"
       >
-        {saving ? 'A guardar…' : isEdit ? 'Guardar' : 'Publicar anúncio'}
+        {saving ? mk.saving : isEdit ? mk.save : mk.publishListing}
       </button>
 
       {isEdit && (
@@ -399,7 +405,7 @@ export default function MarketplaceFormScreen({
           className="w-full py-3 rounded-xl border border-red-200 text-red-600 font-semibold flex items-center justify-center gap-2 hover:bg-red-50 disabled:opacity-60"
         >
           <Trash2 className="w-4 h-4" />
-          Remover anúncio
+          {mk.removeListing}
         </button>
       )}
 
@@ -418,13 +424,12 @@ export default function MarketplaceFormScreen({
                   <Bell className="w-5 h-5 text-red-600" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">Anúncio publicado!</h3>
-                  <p className="text-xs text-gray-500">Quase a receber ofertas</p>
+                  <h3 className="text-lg font-bold text-gray-900">{mk.published}</h3>
+                  <p className="text-xs text-gray-500">{mk.almostOffers}</p>
                 </div>
               </div>
               <p className="text-sm text-gray-600 leading-relaxed">
-                Activa as notificações para receberes alertas quando alguém contactar o teu anúncio.
-                Sem notificações, podes perder ofertas de compradores.
+                {mk.pushReminder}
               </p>
               <div className="space-y-2 pt-1">
                 <button
@@ -433,7 +438,7 @@ export default function MarketplaceFormScreen({
                   disabled={pushEnabling}
                   className="w-full py-3 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 disabled:opacity-60"
                 >
-                  {pushEnabling ? 'A activar…' : 'Ativar notificações'}
+                  {pushEnabling ? mk.enabling : mk.enablePush}
                 </button>
                 <button
                   type="button"
@@ -441,7 +446,7 @@ export default function MarketplaceFormScreen({
                   disabled={pushEnabling}
                   className="w-full py-3 rounded-xl border border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 disabled:opacity-60"
                 >
-                  Agora não
+                  {mk.notNow}
                 </button>
               </div>
             </div>
