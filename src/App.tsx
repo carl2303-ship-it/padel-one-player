@@ -13,6 +13,7 @@ import PlayerLandingPage from './components/PlayerLandingPage'
 import ClubLandingPage from './components/ClubLandingPage'
 import OrganizersLandingPage from './components/OrganizersLandingPage'
 import BlogPage from './components/BlogPage'
+import EmailVerifyPanel from './components/shared/EmailVerifyPanel'
 import PublicTournamentPage, { PublicTournamentsListPage } from './components/PublicTournamentPage'
 import { blogPath, clubsPath, organizersPath, parseBlogPath, parseClubsPath, parseOrganizersPath } from './lib/store'
 import { parseTournamentPath } from './lib/publicTournaments'
@@ -242,17 +243,22 @@ function App() {
   /** Bolinha Reservar: ≥1 clube com pack manager/total — não só o favorito. */
   const [canBook, setCanBook] = useState(false)
   const playerFeatures = useMemo(() => {
+    // Rewards (saldo, Welcome Pack, Top 10 do Mês) são Padel1-globais: sem clube favorito
+    // não escondem; com clube sem Bar/Manager só se mantêm se já há pontos ou pack por reclamar.
+    const rewardsAlwaysOn =
+      (player?.total_reward_points ?? 0) > 0 || player?.welcome_pack_claimed === false
     if (!player?.favorite_club_id) {
       return {
         isLiteMode: true,
         canBook: false,
         canFindGame: true,
         canLearn: false,
-        canRewards: false,
+        canRewards: true,
       }
     }
-    return derivePlayerFeatures(clientModules)
-  }, [clientModules, player?.favorite_club_id])
+    const derived = derivePlayerFeatures(clientModules)
+    return { ...derived, canRewards: derived.canRewards || rewardsAlwaysOn }
+  }, [clientModules, player?.favorite_club_id, player?.total_reward_points, player?.welcome_pack_claimed])
   const { isLiteMode, canFindGame, canLearn, canRewards } = playerFeatures
 
   const clearDashboardSession = () => {
@@ -1593,6 +1599,7 @@ function App() {
             <RewardsScreen
               player={player}
               onBack={() => setCurrentScreen('home')}
+              onOpenGames={() => setCurrentScreen('find-game')}
             />
           </Suspense>
         )}
@@ -2531,8 +2538,11 @@ function HomeScreen({
     emailVerified: boolean
     pushOk: boolean
   } | null>(null)
-  const [welcomeBusy, setWelcomeBusy] = useState<'email' | 'push' | null>(null)
+  const [welcomeBusy, setWelcomeBusy] = useState<'push' | null>(null)
   const [welcomeMsg, setWelcomeMsg] = useState<string | null>(null)
+  const [showWelcomeEmailPanel, setShowWelcomeEmailPanel] = useState(false)
+  const [raceMy, setRaceMy] = useState<{ rank: number | null; points: number; eligible: boolean } | null>(null)
+  const [emailLanding, setEmailLanding] = useState<{ text: string; error: boolean } | null>(null)
 
   useEffect(() => {
     if (player?.id) {
@@ -2580,27 +2590,41 @@ function HomeScreen({
     }
   }
 
-  const handleWelcomeVerifyEmail = async () => {
-    if (!player?.email) {
-      setWelcomeMsg(t.appUi.welcomeAddEmail)
+  useEffect(() => {
+    if (!player?.id || !canRewards) {
+      setRaceMy(null)
       return
     }
-    setWelcomeBusy('email')
-    setWelcomeMsg(null)
-    try {
-      const { resendEmailVerification, syncEmailVerified } = await import('./lib/welcomeReferral')
-      const resend = await resendEmailVerification(player.email)
-      await syncEmailVerified(player.id)
-      await refreshWelcomeStatus()
-      setWelcomeMsg(
-        resend.ok
-          ? t.appUi.welcomeEmailSent
-          : (resend.error || t.appUi.welcomeResendFail),
-      )
-    } finally {
-      setWelcomeBusy(null)
+    let cancelled = false
+    import('./lib/monthlyRace').then(({ fetchMonthlyRace }) =>
+      fetchMonthlyRace().then((r) => {
+        if (cancelled) return
+        setRaceMy(r?.my ? { rank: r.my.rank, points: r.my.points, eligible: r.my.eligible } : null)
+      }),
+    )
+    return () => { cancelled = true }
+  }, [player?.id, canRewards, welcomeStatus?.welcomePackClaimed, welcomeStatus?.emailVerified, welcomeStatus?.pushOk])
+
+  useEffect(() => {
+    if (!player?.id) return
+    const params = new URLSearchParams(window.location.search)
+    const status = params.get('email_verified')
+    if (!status) return
+    const reason = params.get('reason')
+    params.delete('email_verified')
+    params.delete('reason')
+    const qs = params.toString()
+    window.history.replaceState({}, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`)
+    if (status === 'ok') {
+      setEmailLanding({ text: t.emailVerify.landingOk, error: false })
+      void refreshWelcomeStatus().then(() => onRefresh())
+    } else {
+      setEmailLanding({
+        text: reason === 'email_in_use' ? t.emailVerify.landingInUse : t.emailVerify.landingError,
+        error: true,
+      })
     }
-  }
+  }, [player?.id])
 
   const handleWelcomeEnablePush = async () => {
     if (!player?.id) return
@@ -2945,37 +2969,65 @@ function HomeScreen({
         </div>
       </div>
 
+      {emailLanding && (
+        <div
+          className={`rounded-xl px-4 py-3 text-base font-medium flex items-start justify-between gap-3 ${
+            emailLanding.error ? 'bg-red-50 text-red-800 border border-red-200' : 'bg-green-50 text-green-800 border border-green-200'
+          }`}
+        >
+          <span>{emailLanding.text}</span>
+          <button type="button" onClick={() => setEmailLanding(null)} className="text-lg leading-none px-1" aria-label="close">×</button>
+        </div>
+      )}
+
       {/* Welcome Pack banner — só se ainda não claimed */}
       {canRewards && welcomeStatus && !welcomeStatus.welcomePackClaimed && (
         <div className="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-4 space-y-3 shadow-sm">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+              <p className="text-lg font-bold text-gray-900 flex items-center gap-1.5">
                 <span>🎁</span> {t.appUi.packTitle}
               </p>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-base text-gray-600 mt-0.5">
                 {t.appUi.packDesc}
               </p>
             </div>
           </div>
-          <ul className="space-y-2">
-            <li className="flex items-center justify-between gap-2">
-              <span className={`text-xs font-medium ${welcomeStatus.emailVerified ? 'text-green-700' : 'text-gray-700'}`}>
-                {welcomeStatus.emailVerified ? '✓' : '○'} {t.appUi.packEmail}
-              </span>
-              {!welcomeStatus.emailVerified && (
-                <button
-                  type="button"
-                  disabled={welcomeBusy === 'email'}
-                  onClick={handleWelcomeVerifyEmail}
-                  className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-800 hover:bg-amber-50 disabled:opacity-60"
-                >
-                  {welcomeBusy === 'email' ? '…' : t.appUi.packVerify}
-                </button>
+          {!welcomeStatus.emailVerified && (
+            <p className="text-base font-semibold text-amber-900 bg-amber-100 rounded-xl px-3 py-2.5 leading-snug">
+              {t.appUi.packFixEmail}
+            </p>
+          )}
+          <ul className="space-y-3">
+            <li className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className={`text-base font-medium ${welcomeStatus.emailVerified ? 'text-green-700' : 'text-gray-900'}`}>
+                  {welcomeStatus.emailVerified ? '✓' : '○'} {t.appUi.packEmail}
+                </span>
+                {!welcomeStatus.emailVerified && !showWelcomeEmailPanel && (
+                  <button
+                    type="button"
+                    onClick={() => setShowWelcomeEmailPanel(true)}
+                    className="min-h-[44px] text-base font-semibold px-4 rounded-xl bg-white border border-amber-300 text-amber-800 hover:bg-amber-50"
+                  >
+                    {t.appUi.packVerify}
+                  </button>
+                )}
+              </div>
+              {!welcomeStatus.emailVerified && showWelcomeEmailPanel && player?.id && (
+                <EmailVerifyPanel
+                  playerAccountId={player.id}
+                  currentEmail={player.email}
+                  onVerified={async () => {
+                    setShowWelcomeEmailPanel(false)
+                    await refreshWelcomeStatus()
+                    await onRefresh()
+                  }}
+                />
               )}
             </li>
             <li className="flex items-center justify-between gap-2">
-              <span className={`text-xs font-medium ${welcomeStatus.pushOk ? 'text-green-700' : 'text-gray-700'}`}>
+              <span className={`text-base font-medium ${welcomeStatus.pushOk ? 'text-green-700' : 'text-gray-900'}`}>
                 {welcomeStatus.pushOk ? '✓' : '○'} {t.appUi.packPush}
               </span>
               {!welcomeStatus.pushOk && (
@@ -2983,7 +3035,7 @@ function HomeScreen({
                   type="button"
                   disabled={welcomeBusy === 'push'}
                   onClick={handleWelcomeEnablePush}
-                  className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-60"
+                  className="min-h-[44px] text-base font-semibold px-4 rounded-xl bg-red-600 text-white hover:bg-red-700 disabled:opacity-60"
                 >
                   {welcomeBusy === 'push' ? '…' : t.appUi.packEnable}
                 </button>
@@ -2991,15 +3043,8 @@ function HomeScreen({
             </li>
           </ul>
           {welcomeMsg && (
-            <p className="text-[11px] text-amber-800 bg-amber-100/60 rounded-lg px-2.5 py-1.5">{welcomeMsg}</p>
+            <p className="text-base text-amber-900 bg-amber-100/60 rounded-xl px-3 py-2">{welcomeMsg}</p>
           )}
-          <button
-            type="button"
-            onClick={onOpenInviteFriends}
-            className="w-full text-[11px] font-semibold text-red-600 underline"
-          >
-            {t.invite.seeRulesInvites}
-          </button>
         </div>
       )}
 
@@ -3017,9 +3062,20 @@ function HomeScreen({
             {wins >= 50 && <span className="text-3xl" title={`50+ ${t.home.wins}`}>🏆</span>}
             {wins >= 100 && <span className="text-3xl" title={`100+ ${t.home.wins}`}>🥇</span>}
             {totalMatches >= 100 && <span className="text-3xl" title={`100+ ${t.home.games}`}>⭐</span>}
-            {wins < 50 && totalMatches < 100 && <span className="text-2xl opacity-30">🏅</span>}
           </div>
         </div>
+        {raceMy && (
+          <div className="mt-3 rounded-lg bg-white/80 border border-black/5 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-base font-semibold text-gray-900">🏆 {t.monthlyRace.title}</span>
+              <span className="text-base font-bold text-gray-900">
+                {raceMy.rank ? `#${raceMy.rank}` : '—'} · {fmt(t.monthlyRace.points, { n: raceMy.points })}
+              </span>
+            </div>
+            {!raceMy.rank && <p className="text-[15px] text-gray-700 mt-0.5">{t.monthlyRace.notRanked}</p>}
+            {!raceMy.eligible && <p className="text-[15px] text-gray-700 mt-0.5">{t.monthlyRace.homeMissing}</p>}
+          </div>
+        )}
         <button
           onClick={(e) => { e.stopPropagation(); onOpenRewards() }}
           className={`mt-3 w-full py-2 rounded-lg text-sm font-semibold flex items-center justify-center gap-2 transition-all

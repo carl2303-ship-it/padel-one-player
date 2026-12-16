@@ -32,7 +32,15 @@ const EARN_ACTION_EMOJI: Record<string, string> = {
   custom: '🎁',
 }
 
-export default function RewardsScreen({ player, onBack }: { player: PlayerAccount; onBack: () => void }) {
+export default function RewardsScreen({
+  player,
+  onBack,
+  onOpenGames,
+}: {
+  player: PlayerAccount
+  onBack: () => void
+  onOpenGames?: () => void
+}) {
   const { t, language } = useI18n()
   const ru = t.rewardsUi
   const earnTable = ru.earn as Record<string, [string, string]>
@@ -212,7 +220,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
         </h1>
       </div>
 
-      <MonthlyRaceCard />
+      <MonthlyRaceCard player={player} onOpenGames={onOpenGames} />
 
       {/* Points Summary Card */}
       <div className={`rounded-xl shadow-sm p-5 ${tier.bgColor}`}>

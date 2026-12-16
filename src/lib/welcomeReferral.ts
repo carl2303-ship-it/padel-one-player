@@ -185,20 +185,3 @@ export async function listMyReferrals(): Promise<ReferralFriend[]> {
     status: r.status || 'pending',
   }))
 }
-
-/** Resend Supabase signup confirmation to the current auth email. */
-export async function resendEmailVerification(email: string): Promise<{ ok: boolean; error?: string }> {
-  const trimmed = email.trim()
-  if (!trimmed || !trimmed.includes('@')) {
-    return { ok: false, error: 'email_invalid' }
-  }
-  const { error } = await supabase.auth.resend({
-    type: 'signup',
-    email: trimmed,
-  })
-  if (error) {
-    console.error('[WelcomeReferral] resendEmailVerification', error)
-    return { ok: false, error: error.message }
-  }
-  return { ok: true }
-}
