@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { getTranslations } from './translations'
 
 // ============================
 // Types
@@ -254,7 +255,7 @@ export async function getGroupMembers(groupId: string): Promise<GroupMember[]> {
       user_id: m.user_id,
       role: m.role,
       joined_at: m.joined_at,
-      name: p?.name || 'Jogador',
+      name: p?.name || getTranslations().common.player,
       avatar_url: p?.avatar_url || null,
       level: p?.level || null,
       player_category: p?.player_category || null,
@@ -358,7 +359,7 @@ export async function getMyGroupInvites(userId: string): Promise<GroupInvite[]> 
       group_name: g?.name || 'Grupo',
       group_description: g?.description || null,
       group_image_url: g?.image_url || null,
-      inviter_name: inviterMap.get(inv.invited_by) || 'Jogador',
+      inviter_name: inviterMap.get(inv.invited_by) || getTranslations().common.player,
     }
   })
 }

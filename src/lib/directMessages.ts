@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import { sendPushToPlayer } from './pushNotifications'
+import { getTranslations } from './translations'
 
 export interface DmConversation {
   id: string
@@ -114,7 +115,7 @@ export async function getMyConversations(myUserId: string): Promise<DmConversati
     return {
       id: r.id,
       otherUserId,
-      otherName: p?.name || 'Jogador',
+      otherName: p?.name || getTranslations().common.player,
       otherAvatar: p?.avatar_url || null,
       otherLevel: p?.level ?? null,
       lastMessagePreview: r.last_message_preview,

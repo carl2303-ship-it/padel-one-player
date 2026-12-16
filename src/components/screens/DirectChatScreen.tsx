@@ -46,7 +46,7 @@ export default function DirectChatScreen({
         .eq('user_id', otherUserId)
         .maybeSingle()
       if (active && data) {
-        setOtherName(data.name || 'Jogador')
+        setOtherName(data.name || t.common.player)
         setOtherAvatar(data.avatar_url || null)
         setOtherLevel(data.level ?? null)
       }

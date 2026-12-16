@@ -1578,7 +1578,7 @@ export default function CompeteScreen({
                     {pendingPartnerInvites.map((inv) => (
                       <div key={inv.id} className="border border-amber-200 bg-amber-50/40 rounded-lg p-3">
                         <p className="text-sm text-gray-800">
-                          <span className="font-semibold">{inv.requester_name || 'Jogador'}</span> {(t as any).partner?.invitedYouTo || 'convidou-te para o torneio'} <span className="font-semibold">{inv.tournament_name || 'Torneio'}</span>
+                          <span className="font-semibold">{inv.requester_name || t.common.player}</span> {(t as any).partner?.invitedYouTo || 'convidou-te para o torneio'} <span className="font-semibold">{inv.tournament_name || 'Torneio'}</span>
                           {inv.category_name ? <span className="text-gray-600"> · {inv.category_name}</span> : null}.
                         </p>
                         <div className="flex gap-2 mt-3">
@@ -1602,7 +1602,7 @@ export default function CompeteScreen({
                           className={`border rounded-lg p-3 ${awaiting ? 'border-green-200 bg-green-50/50' : 'border-blue-100 bg-blue-50/40'}`}
                         >
                           <p className="text-sm text-gray-800">
-                            <span className="font-semibold">{item.tournament_name || 'Torneio'}</span>
+                            <span className="font-semibold">{item.tournament_name || t.common.tournament}</span>
                             {item.category_name ? <span className="text-gray-600"> · {item.category_name}</span> : null}
                           </p>
                           <p className="text-xs text-gray-600 mt-1">

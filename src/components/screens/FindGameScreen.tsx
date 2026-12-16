@@ -1130,7 +1130,7 @@ export default function FindGameScreen({
                               )}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-medium text-gray-900 truncate">{pp.name || 'Jogador'}</p>
+                              <p className="text-sm font-medium text-gray-900 truncate">{pp.name || t.common.player}</p>
                               <div className="flex items-center gap-1">
                                 {pp.level != null && (
                                   <span className="text-[9px] font-bold text-white px-1.5 py-0 rounded-full" style={{ backgroundColor: ppColors?.hex || '#9ca3af' }}>

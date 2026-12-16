@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { getTranslations } from './translations'
 
 // ============================
 // Types
@@ -152,10 +153,10 @@ export async function getMessages(params: {
 
     return {
       ...m,
-      author_name: author?.name || 'Jogador',
+      author_name: author?.name || getTranslations().common.player,
       author_avatar: author?.avatar_url || null,
       reply_preview: replyMsg
-        ? { content: replyMsg.content, author_name: replyAuthor?.name || 'Jogador' }
+        ? { content: replyMsg.content, author_name: replyAuthor?.name || getTranslations().common.player }
         : null,
       reactions: reactionGroups,
     }

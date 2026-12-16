@@ -3210,7 +3210,7 @@ function HomeScreen({
                         type="button"
                         className="font-semibold text-blue-700 hover:underline cursor-pointer"
                         onClick={() => { if (inv.requester_user_id) onOpenPlayerProfile(inv.requester_user_id) }}
-                      >{inv.requester_name || 'Jogador'}</button>
+                      >{inv.requester_name || t.common.player}</button>
                       {' '}{(t as any).partner?.invitedYouTo || 'convidou-te para o torneio'}{' '}
                       <span className="font-semibold">{inv.tournament_name || t.appUi.tournamentFallback}</span>
                       {inv.category_name ? (
@@ -3247,7 +3247,7 @@ function HomeScreen({
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-blue-700 mb-1">
                     {(t as any).partner?.sentRequests || 'Pedidos que enviaste'}
                   </p>
-                  <p className="text-sm text-gray-800 font-semibold">{item.tournament_name || 'Torneio'}</p>
+                  <p className="text-sm text-gray-800 font-semibold">{item.tournament_name || t.common.tournament}</p>
                   <p className="text-xs text-gray-600 mt-1">
                     {awaiting
                       ? ((t as any).partner?.someoneAccepted || '{name} aceitou — confirma a inscrição.')

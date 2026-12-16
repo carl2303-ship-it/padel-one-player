@@ -591,21 +591,25 @@ const fixKeys = sec(
     register: { gender: 'Género', male: 'Masculino', female: 'Feminino' },
     games: { createError: 'Erro ao criar jogo', fullCourt: 'Campo inteiro' },
     learn: { footerProStore: 'Padel1 Store', allLevels: 'Todos os níveis' },
+    common: { tournament: 'Torneio' },
   },
   {
     register: { gender: 'Gender', male: 'Male', female: 'Female' },
     games: { createError: 'Error creating game', fullCourt: 'Full court' },
     learn: { footerProStore: 'Padel1 Store', allLevels: 'All levels' },
+    common: { tournament: 'Tournament' },
   },
   {
     register: { gender: 'Género', male: 'Masculino', female: 'Femenino' },
     games: { createError: 'Error al crear el partido', fullCourt: 'Pista completa' },
     learn: { footerProStore: 'Padel1 Store', allLevels: 'Todos los niveles' },
+    common: { tournament: 'Torneo' },
   },
   {
     register: { gender: 'Genre', male: 'Masculin', female: 'Féminin' },
     games: { createError: 'Erreur lors de la création du match', fullCourt: 'Terrain entier' },
     learn: { footerProStore: 'Padel1 Store', allLevels: 'Tous les niveaux' },
+    common: { tournament: 'Tournoi' },
   },
 )
 

@@ -7,6 +7,7 @@
  */
 
 import { supabase } from './supabase'
+import { getTranslations } from './translations'
 
 // ============================================
 // Tiers & tabelas de pontos
@@ -627,7 +628,7 @@ export async function fetchRolling12mRankings(options?: {
   const entries: Rolling12mEntry[] = []
   for (const row of aggregated) {
     const acct = byUser.get(row.user_id)
-    const name = acct?.name || 'Jogador'
+    const name = acct?.name || getTranslations().common.player
     if (search && !name.toLowerCase().includes(search)) continue
     const gender = resolveGender(acct)
     if (genderFilter && gender !== genderFilter) continue

@@ -91,7 +91,7 @@ export default function GroupDetailScreen({
       onNewMessage: async (raw) => {
         if (raw.user_id === userId) return
         const { data: pa } = await supabase.from('player_accounts').select('name, avatar_url').eq('user_id', raw.user_id).maybeSingle()
-        setMessages(prev => [{ ...raw, author_name: pa?.name || 'Jogador', author_avatar: pa?.avatar_url, reactions: [], reply_preview: null }, ...prev])
+        setMessages(prev => [{ ...raw, author_name: pa?.name || t.common.player, author_avatar: pa?.avatar_url, reactions: [], reply_preview: null }, ...prev])
         setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)
       },
       onDeleteMessage: (id) => {

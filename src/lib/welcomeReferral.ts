@@ -175,7 +175,7 @@ export async function listMyReferrals(): Promise<ReferralFriend[]> {
   }
   return ((data as any[]) || []).map((r) => ({
     friendId: r.friend_id,
-    friendName: r.friend_name || 'Jogador',
+    friendName: r.friend_name || getTranslations().common.player,
     friendAvatar: r.friend_avatar || null,
     createdAt: r.created_at,
     emailVerified: !!r.email_verified,
