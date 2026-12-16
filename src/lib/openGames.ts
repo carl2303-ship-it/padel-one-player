@@ -3019,9 +3019,16 @@ export async function fetchRewardTransactions(playerAccountId: string, limit: nu
 // Reward Catalog & Redemption (Player side)
 // ============================
 
+export type RewardOwnerType = 'club' | 'organizer'
+
 export interface CatalogItem {
   id: string
   club_id: string | null
+  organizer_id: string | null
+  owner_type: RewardOwnerType
+  owner_key: string
+  owner_name: string | null
+  owner_logo_url: string | null
   club_name: string
   club_logo_url: string | null
   title: string
@@ -3037,6 +3044,8 @@ export interface RedemptionEntry {
   id: string
   item_title: string
   club_name: string
+  owner_type: RewardOwnerType
+  owner_name: string | null
   points_spent: number
   status: string
   redeemed_at: string
@@ -3066,7 +3075,7 @@ export async function fetchRewardCatalog(playerAccountId: string): Promise<{
   // Get all active catalog items (from all clubs for now)
   const { data: catalogData, error } = await supabase
     .from('reward_catalog')
-    .select('id, club_id, title, description, image_url, cost_points, category, stock, is_active')
+    .select('id, club_id, organizer_id, title, description, image_url, cost_points, category, stock, is_active')
     .eq('is_active', true)
     .order('sort_order', { ascending: true })
 
@@ -3074,9 +3083,15 @@ export async function fetchRewardCatalog(playerAccountId: string): Promise<{
 
   // Get club names (catalog items + clubs where the player has points); global items have club_id null
   const allClubIds = [...new Set([...catalogData.map(c => c.club_id).filter((id): id is string => !!id), ...clubIds])]
-  const { data: clubs } = allClubIds.length > 0
-    ? await supabase.from('clubs').select('id, name, logo_url').in('id', allClubIds)
-    : { data: [] as { id: string; name: string; logo_url: string | null }[] }
+  const allOrganizerIds = [...new Set(
+    catalogData.filter(c => !c.club_id && c.organizer_id).map(c => c.organizer_id as string),
+  )]
+  const [{ data: clubs }, organizerMap] = await Promise.all([
+    allClubIds.length > 0
+      ? supabase.from('clubs').select('id, name, logo_url').in('id', allClubIds)
+      : Promise.resolve({ data: [] as { id: string; name: string; logo_url: string | null }[] }),
+    fetchRewardOrganizerOwners(allOrganizerIds),
+  ])
 
   const clubMap = new Map((clubs || []).map(c => [c.id, c]))
   const clubNames = new Map((clubs || []).map(c => [c.id, c.name as string]))
@@ -3085,8 +3100,14 @@ export async function fetchRewardCatalog(playerAccountId: string): Promise<{
     .filter(c => c.stock === null || c.stock > 0) // Hide out-of-stock
     .map(c => {
       const club = c.club_id ? clubMap.get(c.club_id) : undefined
+      const organizer = !c.club_id && c.organizer_id ? organizerMap.get(c.organizer_id) : undefined
+      const ownerType: RewardOwnerType = c.club_id ? 'club' : 'organizer'
       return {
         ...c,
+        owner_type: ownerType,
+        owner_key: c.club_id ? `club:${c.club_id}` : `org:${c.organizer_id}`,
+        owner_name: ownerType === 'club' ? (club?.name || null) : (organizer?.name || null),
+        owner_logo_url: ownerType === 'club' ? (club?.logo_url || null) : (organizer?.logo_url || null),
         club_name: c.club_id
           ? club?.name || (typeof window !== 'undefined' ? getTranslations().common.club : 'Clube')
           : 'Padel1',
@@ -3095,6 +3116,22 @@ export async function fetchRewardCatalog(playerAccountId: string): Promise<{
     })
 
   return { items, pointsByClub, clubNames }
+}
+
+async function fetchRewardOrganizerOwners(
+  organizerIds: string[],
+): Promise<Map<string, { name: string | null; logo_url: string | null }>> {
+  const map = new Map<string, { name: string | null; logo_url: string | null }>()
+  if (organizerIds.length === 0) return map
+  const { data, error } = await supabase.rpc('get_reward_catalog_owners', { p_organizer_ids: organizerIds })
+  if (error || !Array.isArray(data)) {
+    console.warn('[Rewards] get_reward_catalog_owners:', error?.message)
+    return map
+  }
+  data.forEach((row: { organizer_id: string; name: string | null; logo_url: string | null }) => {
+    map.set(row.organizer_id, { name: row.name, logo_url: row.logo_url })
+  })
+  return map
 }
 
 export async function redeemReward(catalogItemId: string, playerAccountId: string): Promise<{
@@ -3130,21 +3167,38 @@ export async function redeemReward(catalogItemId: string, playerAccountId: strin
 export async function fetchMyRedemptions(playerAccountId: string): Promise<RedemptionEntry[]> {
   const { data, error } = await supabase
     .from('reward_redemptions')
-    .select('id, points_spent, status, redeemed_at, catalog_item:reward_catalog(title), club:clubs(name)')
+    .select('id, points_spent, status, redeemed_at, club_id, organizer_id, catalog_item:reward_catalog(title, organizer_id), club:clubs(name)')
     .eq('player_account_id', playerAccountId)
     .order('redeemed_at', { ascending: false })
     .limit(30)
 
   if (error || !data) return []
 
-  return data.map((r: any) => ({
-    id: r.id,
-    item_title: (r.catalog_item as any)?.title || 'Item',
-    club_name: (r.club as any)?.name || 'Padel1',
-    points_spent: r.points_spent,
-    status: r.status,
-    redeemed_at: r.redeemed_at,
-  }))
+  const organizerIds = [...new Set(
+    data
+      .filter((r: any) => !r.club_id)
+      .map((r: any) => r.organizer_id || r.catalog_item?.organizer_id)
+      .filter((id: string | null | undefined): id is string => !!id),
+  )]
+  const organizerMap = await fetchRewardOrganizerOwners(organizerIds)
+
+  return data.map((r: any) => {
+    const ownerType: RewardOwnerType = r.club_id ? 'club' : 'organizer'
+    const organizerId = r.organizer_id || r.catalog_item?.organizer_id
+    const ownerName = ownerType === 'club'
+      ? (r.club?.name || null)
+      : (organizerId ? organizerMap.get(organizerId)?.name || null : null)
+    return {
+      id: r.id,
+      item_title: r.catalog_item?.title || 'Item',
+      club_name: r.club?.name || 'Padel1',
+      owner_type: ownerType,
+      owner_name: ownerName,
+      points_spent: r.points_spent,
+      status: r.status,
+      redeemed_at: r.redeemed_at,
+    }
+  })
 }
 
 // ============================

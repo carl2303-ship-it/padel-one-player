@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, Gift, ShoppingBag, CheckCircle, AlertCircle, Star, X, Building2 } from 'lucide-react'
+import { ArrowLeft, Gift, ShoppingBag, CheckCircle, AlertCircle, Star, X, Building2, Trophy } from 'lucide-react'
 import type { PlayerAccount } from '../../lib/supabase'
 import { useI18n } from '../../lib/i18nContext'
 import RewardRuleModal from '../shared/RewardRuleModal'
@@ -120,7 +120,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       const { redeemReward } = await import('../../lib/openGames')
       const result = await redeemReward(item.id, player.id)
       if (result.success) {
-        setSuccessMessage(`✅ Resgataste "${result.itemTitle}"! Gastaste ${result.pointsSpent} pontos. Restam ${result.remainingPoints} pontos.`)
+        setSuccessMessage(`✅ Resgataste "${result.itemTitle}"! Gastaste ${result.pointsSpent} pontos. Restam ${result.remainingPoints} pontos. ${t.common.rewardAskTo}: ${ownerDisplayName(item)}.`)
         // Refresh data
         await loadData()
         // Auto-dismiss after 5 seconds
@@ -139,15 +139,42 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
     : catalogItems.filter(i => i.category === filterCategory)
 
   // Group items by club
-  const GLOBAL_KEY = '__padel1__'
-  const availablePointsFor = (clubId: string | null) =>
-    clubId ? pointsByClub.get(clubId) || 0 : totalPoints
-  const itemsByClub = new Map<string, import('../../lib/openGames').CatalogItem[]>()
+  type CatalogItemT = import('../../lib/openGames').CatalogItem
+
+  const ownerDisplayName = (item: CatalogItemT) =>
+    item.owner_name || (item.owner_type === 'club' ? t.common.club : t.common.rewardOrganizerFallback)
+
+  // Club items spend that club's balance; organizer (global) items spend any valid balance.
+  const availablePointsFor = (item: CatalogItemT) =>
+    item.club_id ? (pointsByClub.get(item.club_id) || 0) : totalPoints
+
+  const OwnerAvatar = ({ item, size }: { item: CatalogItemT; size: 'sm' | 'md' }) => {
+    const dim = size === 'md' ? 'w-9 h-9' : 'w-6 h-6'
+    const icon = size === 'md' ? 'w-5 h-5' : 'w-3.5 h-3.5'
+    return item.owner_logo_url ? (
+      <img src={item.owner_logo_url} alt="" className={`${dim} rounded-full object-cover bg-white border border-gray-200 flex-shrink-0`} />
+    ) : (
+      <div className={`${dim} rounded-full bg-gray-100 flex items-center justify-center flex-shrink-0`}>
+        {item.owner_type === 'club'
+          ? <Building2 className={`${icon} text-gray-400`} />
+          : <Trophy className={`${icon} text-amber-500`} />}
+      </div>
+    )
+  }
+
+  const ownerTypeLabel = (item: CatalogItemT) =>
+    item.owner_type === 'club' ? t.common.rewardTypeClub : t.common.rewardTypeOrganizer
+
+  const claimInstruction = (item: CatalogItemT) =>
+    (item.owner_type === 'club' ? t.common.rewardClaimClub : t.common.rewardClaimOrganizer)
+      .replace('{name}', ownerDisplayName(item))
+
+  // Group items by owner (club or organizer)
+  const itemsByOwner = new Map<string, CatalogItemT[]>()
   filteredItems.forEach(item => {
-    const key = item.club_id ?? GLOBAL_KEY
-    const list = itemsByClub.get(key) || []
+    const list = itemsByOwner.get(item.owner_key) || []
     list.push(item)
-    itemsByClub.set(key, list)
+    itemsByOwner.set(item.owner_key, list)
   })
 
   const STATUS_LABELS: Record<string, { label: string; color: string; emoji: string }> = {
@@ -186,7 +213,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               {Array.from(pointsByClub.entries()).map(([clubId, pts]) => {
                 return (
                   <p key={clubId} className={`text-xs ${tier.textColor} opacity-80`}>
-                    {clubNames.get(clubId) || 'Clube'}: {pts} pts
+                    {clubNames.get(clubId) || t.common.club}: {pts} pts
                   </p>
                 )
               })}
@@ -454,25 +481,23 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               <p className="text-xs text-gray-400 mt-1">Joga mais para acumular pontos e desbloquear recompensas!</p>
             </div>
           ) : (
-            // Render items grouped by club
-            Array.from(itemsByClub.entries()).map(([clubId, items]) => {
-              const clubPoints = clubId === GLOBAL_KEY ? totalPoints : pointsByClub.get(clubId) || 0
-              const clubName = items[0]?.club_name || 'Clube'
+            // Render items grouped by owner (club or organizer)
+            Array.from(itemsByOwner.entries()).map(([ownerKey, items]) => {
+              const groupOwner = items[0]
 
               return (
-                <div key={clubId} className="space-y-3">
-                  {/* Club header */}
-                  {itemsByClub.size > 1 && (
+                <div key={ownerKey} className="space-y-3">
+                  {/* Owner header */}
+                  {itemsByOwner.size > 1 && (
                     <div className="flex items-center justify-between px-1">
-                      <div className="flex items-center gap-2">
-                        {items[0]?.club_logo_url ? (
-                          <img src={items[0].club_logo_url} alt="" className="w-6 h-6 rounded-full object-cover" />
-                        ) : (
-                          <Building2 className="w-5 h-5 text-gray-400" />
-                        )}
-                        <p className="text-sm font-bold text-gray-800">{clubName}</p>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <OwnerAvatar item={groupOwner} size="sm" />
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-gray-800 truncate">{ownerDisplayName(groupOwner)}</p>
+                          <p className="text-[10px] text-gray-400 leading-none">{ownerTypeLabel(groupOwner)}</p>
+                        </div>
                       </div>
-                      <p className="text-xs font-medium text-gray-500">{clubPoints} pts disponíveis</p>
+                      <p className="text-xs font-medium text-gray-500 flex-shrink-0 ml-2">{availablePointsFor(groupOwner)} pts disponíveis</p>
                     </div>
                   )}
 
@@ -480,7 +505,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                   <div className="grid grid-cols-2 gap-3">
                     {items.map(item => {
                       const catInfo = CATEGORY_LABELS[item.category] || CATEGORY_LABELS.other
-                      const canAfford = clubPoints >= item.cost_points
+                      const canAfford = availablePointsFor(item) >= item.cost_points
                       const isRedeeming = redeeming === item.id
 
                       return (
@@ -516,6 +541,16 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                               {item.stock !== null && (
                                 <span className="text-[10px] text-gray-400">Stock: {item.stock}</span>
                               )}
+                            </div>
+
+                            <div className="flex items-center gap-2 pt-2 border-t border-gray-100" title={`${t.common.rewardAskTo}: ${ownerDisplayName(item)}`}>
+                              <OwnerAvatar item={item} size="sm" />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-[9px] uppercase tracking-wide text-gray-400 leading-none">
+                                  {t.common.rewardAskTo} · {ownerTypeLabel(item)}
+                                </p>
+                                <p className="text-[11px] font-semibold text-gray-700 truncate mt-0.5">{ownerDisplayName(item)}</p>
+                              </div>
                             </div>
 
                             <button
@@ -634,7 +669,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">{r.item_title}</p>
-                    <p className="text-[11px] text-gray-500">{r.club_name} · {new Date(r.redeemed_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
+                    <p className="text-[11px] text-gray-500">{r.owner_name || (r.owner_type === 'club' ? t.common.rewardTypeClub : t.common.rewardOrganizerFallback)} · {new Date(r.redeemed_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <p className="text-sm font-bold text-red-600">-{r.points_spent} pts</p>
@@ -670,7 +705,18 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                 {confirmItem.description && (
                   <p className="text-sm text-gray-600 mt-1">{confirmItem.description}</p>
                 )}
-                <p className="text-xs text-gray-400 mt-2">{confirmItem.club_name}</p>
+              </div>
+
+              <div className={`rounded-xl border p-3 space-y-2 ${confirmItem.owner_type === 'club' ? 'border-blue-100 bg-blue-50' : 'border-amber-100 bg-amber-50'}`}>
+                <p className="text-[10px] uppercase tracking-wide font-semibold text-gray-500">{t.common.rewardClaimTitle}</p>
+                <div className="flex items-center gap-3">
+                  <OwnerAvatar item={confirmItem} size="md" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-gray-900 truncate">{ownerDisplayName(confirmItem)}</p>
+                    <p className="text-[11px] text-gray-500">{ownerTypeLabel(confirmItem)}</p>
+                  </div>
+                </div>
+                <p className="text-xs text-gray-700 leading-snug">{claimInstruction(confirmItem)}</p>
               </div>
 
               <div className="bg-red-50 rounded-lg p-3 flex items-center justify-between">
@@ -681,7 +727,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               <div className="bg-gray-50 rounded-lg p-3 flex items-center justify-between">
                 <span className="text-sm text-gray-600">Pontos após resgate:</span>
                 <span className="text-lg font-bold text-gray-800">
-                  {availablePointsFor(confirmItem.club_id) - confirmItem.cost_points}
+                  {availablePointsFor(confirmItem) - confirmItem.cost_points}
                 </span>
               </div>
 
@@ -704,10 +750,6 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                   )}
                 </button>
               </div>
-
-              <p className="text-[10px] text-gray-400 text-center">
-                Após o resgate, apresenta a confirmação no clube para receber a tua recompensa.
-              </p>
             </div>
           </div>
         </div>
