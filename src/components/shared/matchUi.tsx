@@ -199,7 +199,7 @@ export function PlayerCircle({ name, bgClass, textClass, avatarUrl, currentPlaye
   avatarUrl?: string | null
   currentPlayerName?: string
   onClick?: () => void
-  /** Ex.: 🎯🏹 — Alvo / Caçador / séries */
+  /** Ex.: 🔥📅 — séries / 4/4 do mês */
   badgeIcons?: string | null
 }) {
   // Sempre mostrar avatar se existir, independentemente de ser o jogador atual

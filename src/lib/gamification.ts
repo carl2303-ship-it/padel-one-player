@@ -1,6 +1,6 @@
 import { supabase } from './supabase'
 
-export type BadgeId = 'target_bounty' | 'bounty_hunter' | 'full_month' | 'unbeaten_streak' | string
+export type BadgeId = 'full_month' | 'unbeaten_streak' | string
 
 export interface BadgeDef {
   id: BadgeId
@@ -256,11 +256,11 @@ export async function fetchCreditCutoff(): Promise<CreditCutoffInfo> {
 }
 
 export function badgeIconsFor(badges: PlayerBadge[]): string {
-  const preferred = ['target_bounty', 'bounty_hunter', 'unbeaten_streak', 'full_month']
+  const preferred = ['unbeaten_streak', 'full_month']
   const icons: string[] = []
   for (const id of preferred) {
     const b = badges.find((x) => x.badge_id === id)
-    if (b) icons.push(b.badge?.icon || (id === 'target_bounty' ? '🎯' : id === 'bounty_hunter' ? '🏹' : id === 'unbeaten_streak' ? '🔥' : '📅'))
+    if (b) icons.push(b.badge?.icon || (id === 'unbeaten_streak' ? '🔥' : '📅'))
   }
   return icons.join('')
 }

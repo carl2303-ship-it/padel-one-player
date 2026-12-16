@@ -20,7 +20,6 @@ const EARN_ACTION_META: Record<string, { emoji: string; action: string; fallback
   first_game: { emoji: '⭐', action: 'Primeiro jogo', fallbackDesc: 'Bónus pelo teu primeiro jogo na plataforma' },
   streak_3: { emoji: '🔥', action: '3 jogos seguidos', fallbackDesc: 'Joga 3 jogos consecutivos numa semana' },
   streak_7: { emoji: '💪', action: '7 jogos seguidos', fallbackDesc: 'Joga 7 jogos consecutivos' },
-  bounty_hunt: { emoji: '🏹', action: 'Caçar um Alvo', fallbackDesc: 'Vence um campeão (badge Alvo) em jogo aberto ou torneio' },
   honor_bet_win: { emoji: '⚖️', action: 'Aposta de honra', fallbackDesc: 'Aposta opcional 15 créditos antes do jogo — vencedores recebem as apostas' },
   full_month: { emoji: '📅', action: '4/4 do Mês', fallbackDesc: 'Participa em 100% dos torneios da tua categoria no mês civil' },
   win_streak: { emoji: '🔥', action: 'Série de vitórias', fallbackDesc: 'Atinge marcos de vitórias consecutivas em jogos abertos (ex. 3)' },
@@ -56,9 +55,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   // Total points across all clubs
   const totalPoints = Array.from(pointsByClub.values()).reduce((s, p) => s + p, 0)
   const getRewardTier = (pts: number) => {
-    if (pts >= 1000) return { name: 'Diamond', emoji: '💎', bgColor: 'bg-gradient-to-br from-cyan-50 to-cyan-100', textColor: 'text-cyan-700' }
-    if (pts >= 500) return { name: 'Platinum', emoji: '🏅', bgColor: 'bg-gradient-to-br from-purple-50 to-purple-100', textColor: 'text-purple-700' }
-    if (pts >= 200) return { name: 'Gold', emoji: '🥇', bgColor: 'bg-gradient-to-br from-yellow-50 to-amber-100', textColor: 'text-amber-700' }
+    if (pts >= 2000) return { name: 'Diamond', emoji: '💎', bgColor: 'bg-gradient-to-br from-cyan-50 to-cyan-100', textColor: 'text-cyan-700' }
+    if (pts >= 1000) return { name: 'Platinum', emoji: '🏅', bgColor: 'bg-gradient-to-br from-purple-50 to-purple-100', textColor: 'text-purple-700' }
+    if (pts >= 400) return { name: 'Gold', emoji: '🥇', bgColor: 'bg-gradient-to-br from-yellow-50 to-amber-100', textColor: 'text-amber-700' }
     return { name: 'Silver', emoji: '🥈', bgColor: 'bg-gradient-to-br from-gray-100 to-gray-200', textColor: 'text-gray-700' }
   }
   const tier = getRewardTier(totalPoints)
@@ -286,9 +285,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                     <div className="grid grid-cols-2 gap-2">
                       {[
                         { name: 'Silver', emoji: '🥈', min: 0, color: 'bg-gray-100 text-gray-700' },
-                        { name: 'Gold', emoji: '🥇', min: 200, color: 'bg-amber-50 text-amber-700' },
-                        { name: 'Platinum', emoji: '🏅', min: 500, color: 'bg-purple-50 text-purple-700' },
-                        { name: 'Diamond', emoji: '💎', min: 1000, color: 'bg-cyan-50 text-cyan-700' },
+                        { name: 'Gold', emoji: '🥇', min: 400, color: 'bg-amber-50 text-amber-700' },
+                        { name: 'Platinum', emoji: '🏅', min: 1000, color: 'bg-purple-50 text-purple-700' },
+                        { name: 'Diamond', emoji: '💎', min: 2000, color: 'bg-cyan-50 text-cyan-700' },
                       ].map(tierRow => (
                         <div key={tierRow.name} className={`p-3 rounded-xl ${tierRow.color} text-center`}>
                           <span className="text-xl">{tierRow.emoji}</span>

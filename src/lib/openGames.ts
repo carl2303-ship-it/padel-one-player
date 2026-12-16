@@ -2979,7 +2979,7 @@ export async function fetchPlayerRewards(playerAccountId: string): Promise<{
     }
   })
 
-  const tier = totalPoints >= 1000 ? 'diamond' : totalPoints >= 500 ? 'platinum' : totalPoints >= 200 ? 'gold' : 'silver'
+  const tier = totalPoints >= 2000 ? 'diamond' : totalPoints >= 1000 ? 'platinum' : totalPoints >= 400 ? 'gold' : 'silver'
 
   return { totalPoints, tier, rewards }
 }
