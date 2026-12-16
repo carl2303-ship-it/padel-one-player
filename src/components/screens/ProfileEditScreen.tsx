@@ -23,6 +23,7 @@ export default function ProfileEditScreen({
 }) {
   void _onLogout
   const { t } = useI18n()
+  const pu = t.profileUi
   const [clubs, setClubs] = useState<ClubDetail[]>([])
   const [loadingClubs, setLoadingClubs] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -314,7 +315,7 @@ export default function ProfileEditScreen({
                     }, () => {})
                   }}
                   className="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap"
-                  title="Usar GPS"
+                  title={pu.useGps}
                 >
                   📍
                 </button>
@@ -437,7 +438,7 @@ export default function ProfileEditScreen({
             <h3 className="font-semibold text-gray-900">{t.settings.favoriteClub}</h3>
           </div>
           <p className="text-sm text-gray-500 mt-1">{t.settings.favoriteClubDesc}</p>
-          <p className="text-xs text-gray-400 mt-1">Toca na estrela para definir o clube favorito; no check para adicionar/remover dos teus clubes.</p>
+          <p className="text-xs text-gray-400 mt-1">{pu.clubsHint}</p>
         </div>
         <div className="divide-y divide-gray-100 max-h-64 overflow-y-auto">
           {loadingClubs ? (
@@ -462,7 +463,7 @@ export default function ProfileEditScreen({
                         if (!isFavorite) await onSaveFavoriteClub(club.id)
                       }}
                       className="shrink-0"
-                      title={isFavorite ? 'Clube favorito' : 'Definir como favorito'}
+                      title={isFavorite ? pu.favoriteClub : pu.setFavorite}
                     >
                       <Star className={`w-5 h-5 transition-colors ${isFavorite ? 'text-amber-500 fill-amber-500' : 'text-gray-300 hover:text-amber-400'}`} />
                     </button>
@@ -489,10 +490,10 @@ export default function ProfileEditScreen({
                     <div className="flex-1 min-w-0">
                       <span className="font-medium text-gray-900 truncate block">{club.name}</span>
                       {isFavorite && (
-                        <span className="text-xs text-amber-600 font-medium">Clube favorito</span>
+                        <span className="text-xs text-amber-600 font-medium">{pu.favoriteClub}</span>
                       )}
                       {club.is_managed === false && !club.owner_id && (
-                        <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-200 text-gray-500">Ainda não na plataforma</span>
+                        <span className="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-gray-200 text-gray-500">{pu.notOnPlatform}</span>
                       )}
                     </div>
                     <div className={`w-6 h-6 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${isSelected ? 'bg-red-600 border-red-600' : 'border-gray-300'}`}>

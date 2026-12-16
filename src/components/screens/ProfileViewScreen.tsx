@@ -35,6 +35,7 @@ export default function ProfileViewScreen({
   onRefresh?: () => Promise<void>
 }) {
   const { t, language } = useI18n()
+  const pu = t.profileUi
   const d = dashboardData
   const totalMatches = d?.stats?.totalMatches ?? 0
   const wins = d?.stats?.wins ?? 0
@@ -278,9 +279,9 @@ export default function ProfileViewScreen({
     return [{ index: 0, level: currentLevel, levelBefore: currentLevel, delta: 0, won: null as boolean | null, date: new Date(), matchType: 'tournament' as const }]
   }, [levelHistory, recentMatches, player?.level, player?.wins, player?.losses])
 
-  const getHandLabel = (h?: string) => ({ right: 'Direita', left: 'Esquerda', ambidextrous: 'Ambidestro' }[h || ''] || '—')
-  const getPositionLabel = (p?: string) => ({ right: 'Direita', left: 'Esquerda', both: 'Ambas' }[p || ''] || '—')
-  const getGameTypeLabel = (g?: string) => ({ competitive: 'Competitivo', friendly: 'Amigável', both: 'Ambos' }[g || ''] || '—')
+  const getHandLabel = (h?: string) => ({ right: pu.right, left: pu.left, ambidextrous: pu.ambidextrous }[h || ''] || '—')
+  const getPositionLabel = (p?: string) => ({ right: pu.right, left: pu.left, both: pu.both }[p || ''] || '—')
+  const getGameTypeLabel = (g?: string) => ({ competitive: pu.competitive, friendly: pu.friendly, both: pu.bothM }[g || ''] || '—')
   const getTimeLabel = (timeStr?: string) => ({ morning: t.common.morning, afternoon: t.common.afternoon, evening: t.common.evening, all_day: t.common.allDay }[timeStr || ''] || '—')
 
   const splitName = (fullName: string): { firstName: string; lastName: string } => {
@@ -307,7 +308,7 @@ export default function ProfileViewScreen({
             <h2 className="font-bold text-xl text-gray-900">{player?.name || t.common.player}</h2>
             {truncatedBio && <p className="text-sm text-gray-600 mt-1 leading-relaxed">{truncatedBio}</p>}
             {myBadges.length === 0 && (
-              <p className="text-[11px] text-gray-400 mt-3">🏅 Ainda sem badges — vê como ganhar em Rewards → Os meus badges.</p>
+              <p className="text-[11px] text-gray-400 mt-3">{pu.noBadges}</p>
             )}
             {myBadges.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-3">
@@ -352,10 +353,10 @@ export default function ProfileViewScreen({
             <div className="flex items-center justify-between">
               <div className="flex-1">
                 <p className={`text-5xl font-bold ${hasGradient ? 'text-white' : 'text-red-600'}`}>
-                  Nível {player?.level?.toFixed(2) || '3.00'}
+                  {pu.level} {player?.level?.toFixed(2) || '3.00'}
                 </p>
                 <p className={`text-sm mt-2 flex items-center gap-1.5 ${hasGradient ? 'text-white/90' : 'text-gray-600'}`}>
-                  <span>📊</span> Fiabilidade {player?.level_reliability_percent?.toFixed(0) ?? '85'}%
+                  <span>📊</span> {pu.reliability} {player?.level_reliability_percent?.toFixed(0) ?? '85'}%
                 </p>
               </div>
               <div className="flex flex-col gap-2 self-start">
@@ -409,7 +410,7 @@ export default function ProfileViewScreen({
             <div className="flex items-center justify-between mb-3">
               <h3 className="font-bold text-gray-900 flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-blue-600" />
-                Evolução do nível
+                {pu.levelEvolution}
               </h3>
               {data.length > 1 && (
                 <span className={`text-xs font-bold px-2 py-1 rounded-full ${isPositive ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
@@ -458,14 +459,14 @@ export default function ProfileViewScreen({
 
             {data.length > 1 && (
               <div className="flex items-center justify-center gap-4 mt-2 text-[10px] text-gray-400">
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500 inline-block" /> Vitória</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500 inline-block" /> Empate</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500 inline-block" /> Derrota</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-green-500 inline-block" /> {pu.win}</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500 inline-block" /> {pu.draw}</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500 inline-block" /> {pu.loss}</span>
               </div>
             )}
 
             {levelHistory.length === 0 && recentMatches.length > 0 && (
-              <p className="text-[10px] text-gray-400 text-center mt-1 italic">Valores estimados com base nos resultados recentes</p>
+              <p className="text-[10px] text-gray-400 text-center mt-1 italic">{pu.estimatedValues}</p>
             )}
           </div>
         )
@@ -476,27 +477,27 @@ export default function ProfileViewScreen({
         <div className="card p-3 text-center">
           <p className="text-lg mb-0.5">🎾</p>
           <p className="text-xl font-bold text-gray-900">{totalMatches}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Jogos</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.games}</p>
         </div>
         <div className="card p-3 text-center">
           <p className="text-lg mb-0.5">🏆</p>
           <p className="text-xl font-bold text-green-600">{wins}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Vitórias</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.wins}</p>
         </div>
         <div className="card p-3 text-center">
           <p className="text-lg mb-0.5">📊</p>
           <p className="text-xl font-bold text-blue-600">{winRate}%</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Vitórias %</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.winsPct}</p>
         </div>
         <div className="card p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => userId && onOpenFollowsList(userId)}>
           <p className="text-lg mb-0.5">👀</p>
           <p className="text-xl font-bold text-gray-900">{followingCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">A seguir</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.following}</p>
         </div>
         <div className="card p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => userId && onOpenFollowsList(userId)}>
           <p className="text-lg mb-0.5">❤️</p>
           <p className="text-xl font-bold text-red-600">{followersCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Seguidores</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.followers}</p>
         </div>
       </div>
 
@@ -504,23 +505,23 @@ export default function ProfileViewScreen({
       <div className="card p-5">
         <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
           <Target className="w-5 h-5 text-red-600" />
-          Preferências de jogador
+          {pu.playerPrefs}
         </h3>
         <div className="grid grid-cols-2 gap-3">
           <div className="p-3 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 mb-0.5">Mão dominante</p>
+            <p className="text-xs text-gray-500 mb-0.5">{pu.dominantHand}</p>
             <p className="font-medium text-gray-900">{getHandLabel(player?.preferred_hand)}</p>
           </div>
           <div className="p-3 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 mb-0.5">Posição no campo</p>
+            <p className="text-xs text-gray-500 mb-0.5">{pu.courtPosition}</p>
             <p className="font-medium text-gray-900">{getPositionLabel(player?.court_position)}</p>
           </div>
           <div className="p-3 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 mb-0.5">Tipo de jogo</p>
+            <p className="text-xs text-gray-500 mb-0.5">{pu.gameType}</p>
             <p className="font-medium text-gray-900">{getGameTypeLabel(player?.game_type)}</p>
           </div>
           <div className="p-3 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 mb-0.5">Horário preferido</p>
+            <p className="text-xs text-gray-500 mb-0.5">{pu.preferredTime}</p>
             <p className="font-medium text-gray-900">{getTimeLabel(player?.preferred_time)}</p>
           </div>
         </div>
@@ -626,7 +627,7 @@ export default function ProfileViewScreen({
                     )}
                   </div>
                   <p className="font-semibold text-gray-900 text-xs leading-tight line-clamp-2 break-words" title={name}>{display}</p>
-                  <p className="text-[10px] text-gray-500 mt-1">{count} jogos</p>
+                  <p className="text-[10px] text-gray-500 mt-1">{count} {pu.gamesLower}</p>
                 </div>
                 )
               })}
@@ -634,7 +635,7 @@ export default function ProfileViewScreen({
           </div>
         ) : (
           <div className="card p-4 text-center">
-            <p className="text-sm text-gray-500">Os jogadores com quem jogas aparecerão aqui</p>
+            <p className="text-sm text-gray-500">{pu.noPartnersYet}</p>
           </div>
         )}
       </div>
@@ -660,7 +661,7 @@ export default function ProfileViewScreen({
                   <div className="p-3">
                     <p className="font-medium text-gray-900 text-sm truncate" title={club.name}>{club.name}</p>
                     {club.plan_type === 'preview' && (
-                      <p className="text-[10px] text-amber-700 mt-1 leading-tight">Clube ainda não ativo na Padel One</p>
+                      <p className="text-[10px] text-amber-700 mt-1 leading-tight">{pu.clubNotActive}</p>
                     )}
                   </div>
                 </div>
@@ -669,7 +670,7 @@ export default function ProfileViewScreen({
           </div>
         ) : (
           <div className="card p-4 text-center">
-            <p className="text-sm text-gray-500">Os clubes onde jogas aparecerão aqui</p>
+            <p className="text-sm text-gray-500">{pu.noClubsYet}</p>
           </div>
         )}
       </div>

@@ -35,6 +35,7 @@ export default function OtherPlayerProfileScreen({
   onOpenDirectMessage: (otherUserId: string) => void
 }) {
   const { t, language } = useI18n()
+  const pu = t.profileUi
   const [profile, setProfile] = useState<PlayerProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [isFollowing, setIsFollowing] = useState(false)
@@ -137,9 +138,9 @@ export default function OtherPlayerProfileScreen({
     return () => { active = false }
   }, [profile?.topPlayers?.map(p => p.name).join(',')])
 
-  const getHandLabel = (h?: string) => ({ right: 'Direita', left: 'Esquerda', ambidextrous: 'Ambidestro' }[h || ''] || '—')
-  const getPositionLabel = (p?: string) => ({ right: 'Direita', left: 'Esquerda', both: 'Ambas' }[p || ''] || '—')
-  const getGameTypeLabel = (g?: string) => ({ competitive: 'Competitivo', friendly: 'Amigável', both: 'Ambos' }[g || ''] || '—')
+  const getHandLabel = (h?: string) => ({ right: pu.right, left: pu.left, ambidextrous: pu.ambidextrous }[h || ''] || '—')
+  const getPositionLabel = (p?: string) => ({ right: pu.right, left: pu.left, both: pu.both }[p || ''] || '—')
+  const getGameTypeLabel = (g?: string) => ({ competitive: pu.competitive, friendly: pu.friendly, both: pu.bothM }[g || ''] || '—')
   const getTimeLabel = (timeStr?: string) => ({ morning: t.common.morning, afternoon: t.common.afternoon, evening: t.common.evening, all_day: t.common.allDay }[timeStr || ''] || '—')
 
   const splitName = (fullName: string): { firstName: string; lastName: string } => {
@@ -173,9 +174,9 @@ export default function OtherPlayerProfileScreen({
     return (
       <div className="text-center py-20">
         <button onClick={onBack} className="text-red-600 font-medium mb-4 flex items-center gap-1 mx-auto">
-          <ChevronLeft className="w-4 h-4" /> Voltar
+          <ChevronLeft className="w-4 h-4" /> {pu.back}
         </button>
-        <p className="text-gray-500">Perfil não encontrado</p>
+        <p className="text-gray-500">{pu.notFound}</p>
       </div>
     )
   }
@@ -196,7 +197,7 @@ export default function OtherPlayerProfileScreen({
       <div className="flex items-center gap-3 mb-1">
         <button onClick={onBack} className="flex items-center gap-1 text-gray-600 hover:text-red-600 transition-colors">
           <ChevronLeft className="w-5 h-5" />
-          <span className="text-sm font-medium">Comunidade</span>
+          <span className="text-sm font-medium">{pu.community}</span>
         </button>
       </div>
 
@@ -249,7 +250,7 @@ export default function OtherPlayerProfileScreen({
                     : 'bg-orange-500 text-white hover:bg-orange-600'
                 }`}
               >
-                {isFollowing ? 'A seguir' : 'Seguir'}
+                {isFollowing ? pu.following : pu.follow}
               </button>
               {targetUserId !== myUserId && (
                 <button
@@ -258,7 +259,7 @@ export default function OtherPlayerProfileScreen({
                   className="px-4 py-2 text-sm font-semibold rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition-colors inline-flex items-center gap-1.5"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  Mensagem
+                  {pu.message}
                 </button>
               )}
             </div>
@@ -280,10 +281,10 @@ export default function OtherPlayerProfileScreen({
             <div className="flex items-center justify-between">
               <div className="flex-1">
                 <p className={`text-5xl font-bold ${hasGradient ? 'text-white' : 'text-red-600'}`}>
-                  Nível {profile.level?.toFixed(2) || '3.00'}
+                  {pu.level} {profile.level?.toFixed(2) || '3.00'}
                 </p>
                 <p className={`text-sm mt-2 flex items-center gap-1.5 ${hasGradient ? 'text-white/90' : 'text-gray-600'}`}>
-                  <span>📊</span> Fiabilidade {profile.level_reliability_percent?.toFixed(0) ?? '85'}%
+                  <span>📊</span> {pu.reliability} {profile.level_reliability_percent?.toFixed(0) ?? '85'}%
                 </p>
               </div>
               <div className="flex flex-col gap-2 self-start">
@@ -303,27 +304,27 @@ export default function OtherPlayerProfileScreen({
         <div className="card p-3 text-center">
           <p className="text-lg mb-0.5">🎾</p>
           <p className="text-xl font-bold text-gray-900">{totalMatches}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Jogos</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.games}</p>
         </div>
         <div className="card p-3 text-center">
           <p className="text-lg mb-0.5">🏆</p>
           <p className="text-xl font-bold text-green-600">{profileWins}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Vitórias</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.wins}</p>
         </div>
         <div className="card p-3 text-center">
           <p className="text-lg mb-0.5">📊</p>
           <p className="text-xl font-bold text-blue-600">{winRate}%</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Vitórias %</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.winsPct}</p>
         </div>
         <div className="card p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => onOpenFollowsList(targetUserId)}>
           <p className="text-lg mb-0.5">👀</p>
           <p className="text-xl font-bold text-gray-900">{profile.followingCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">A seguir</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.following}</p>
         </div>
         <div className="card p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => onOpenFollowsList(targetUserId)}>
           <p className="text-lg mb-0.5">❤️</p>
           <p className="text-xl font-bold text-red-600">{profile.followersCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Seguidores</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{pu.followers}</p>
         </div>
       </div>
 
@@ -331,23 +332,23 @@ export default function OtherPlayerProfileScreen({
       <div className="card p-5">
         <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
           <Target className="w-5 h-5 text-red-600" />
-          Preferências de jogador
+          {pu.playerPrefs}
         </h3>
         <div className="grid grid-cols-2 gap-3">
           <div className="p-3 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 mb-0.5">Mão dominante</p>
+            <p className="text-xs text-gray-500 mb-0.5">{pu.dominantHand}</p>
             <p className="font-medium text-gray-900">{getHandLabel(profile.preferred_hand)}</p>
           </div>
           <div className="p-3 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 mb-0.5">Posição no campo</p>
+            <p className="text-xs text-gray-500 mb-0.5">{pu.courtPosition}</p>
             <p className="font-medium text-gray-900">{getPositionLabel(profile.court_position)}</p>
           </div>
           <div className="p-3 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 mb-0.5">Tipo de jogo</p>
+            <p className="text-xs text-gray-500 mb-0.5">{pu.gameType}</p>
             <p className="font-medium text-gray-900">{getGameTypeLabel(profile.game_type)}</p>
           </div>
           <div className="p-3 bg-gray-50 rounded-lg">
-            <p className="text-xs text-gray-500 mb-0.5">Horário preferido</p>
+            <p className="text-xs text-gray-500 mb-0.5">{pu.preferredTime}</p>
             <p className="font-medium text-gray-900">{getTimeLabel(profile.preferred_time)}</p>
           </div>
         </div>
@@ -356,7 +357,7 @@ export default function OtherPlayerProfileScreen({
       {/* 5 Últimos Jogos - Cards estilo Playtomic */}
       <div>
         <h2 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
-          <span>📊</span> Resultados Recentes
+          <span>📊</span> {pu.recentResults}
         </h2>
         {profile.recentMatches.length > 0 ? (
           <div className="overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory scroll-smooth">
@@ -396,7 +397,7 @@ export default function OtherPlayerProfileScreen({
         ) : (
           <div className="card p-6 text-center">
             <span className="text-4xl mb-2 block">🎾</span>
-            <p className="text-gray-700 font-medium">Sem jogos recentes</p>
+            <p className="text-gray-700 font-medium">{pu.noRecentGames}</p>
           </div>
         )}
       </div>
@@ -426,7 +427,7 @@ export default function OtherPlayerProfileScreen({
                     )}
                   </div>
                   <p className="font-semibold text-gray-900 text-xs leading-tight line-clamp-2 break-words" title={name}>{display}</p>
-                  <p className="text-[10px] text-gray-500 mt-1">{count} jogos</p>
+                  <p className="text-[10px] text-gray-500 mt-1">{count} {pu.gamesLower}</p>
                 </div>
                 )
               })}
