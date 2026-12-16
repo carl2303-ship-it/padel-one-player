@@ -75,7 +75,6 @@ import {
   TrendingUp,
   Target,
   Bell,
-  Search,
   Smartphone,
   Lock,
   Eye,
@@ -1129,9 +1128,6 @@ function App() {
             >
               {t.learn?.footerProStore || t.menu.proStore}
             </a>
-            <button className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">
-              <Search className="w-5 h-5" />
-            </button>
             <button 
               onClick={() => setMenuOpen(true)}
               className="p-2 rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors"
@@ -3032,23 +3028,29 @@ function HomeScreen({
         >
           🎁 {t.home.spendPoints}
         </button>
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); onOpenInviteFriends() }}
+          className="mt-2 w-full py-2.5 rounded-lg bg-white/80 hover:bg-white text-sm font-semibold text-gray-900 flex items-center justify-center gap-2 border border-black/5 transition-colors"
+        >
+          🤝 Convidar Amigo <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+75</span>
+        </button>
       </div>
       )}
-
-      {/* Convidar Amigo — sempre visível (não depende do módulo de rewards do clube) */}
-      {player && (
+      {!(canRewards && (!isLiteMode || !canBook)) && player && (
+      <div className="rounded-xl shadow-sm overflow-hidden p-5 bg-gradient-to-br from-gray-50 to-gray-100">
+        <p className="text-sm font-medium mb-1 flex items-center gap-1.5 text-gray-700">
+          <span className="text-lg">🎁</span> Rewards
+        </p>
+        <p className="text-xs text-gray-500">Convida amigos e ganha +75 créditos por cada um que jogue o 1.º jogo.</p>
         <button
           type="button"
           onClick={onOpenInviteFriends}
-          className="w-full rounded-xl border border-red-100 bg-gradient-to-br from-red-50 to-white p-4 flex items-center gap-3 text-left shadow-sm hover:shadow-md transition-shadow"
+          className="mt-3 w-full py-2.5 rounded-lg bg-white hover:bg-gray-50 text-sm font-semibold text-gray-900 flex items-center justify-center gap-2 border border-black/5 transition-colors"
         >
-          <span className="text-3xl">🤝</span>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-bold text-gray-900">Convidar Amigo</p>
-            <p className="text-xs text-gray-500 mt-0.5">Partilha o teu link no WhatsApp e ganha +75 créditos por amigo</p>
-          </div>
-          <span className="text-xs font-semibold text-white bg-[#25D366] px-3 py-1.5 rounded-lg whitespace-nowrap">Convidar</span>
+          🤝 Convidar Amigo <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+75</span>
         </button>
+      </div>
       )}
 
       {/* Próximos Jogos — cards full-width (mesma card que Jogos Abertos) */}
