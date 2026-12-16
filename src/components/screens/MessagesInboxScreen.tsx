@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { currentLocale } from '../../lib/translations'
 import { useI18n } from '../../lib/i18nContext'
 import { ChevronLeft, MessageCircle, Search } from 'lucide-react'
 import { getInitials, levelColors, searchPlayers, type CommunityPlayer } from '../../lib/communityData'
@@ -64,9 +65,9 @@ export default function MessagesInboxScreen({
     const d = new Date(dateStr)
     const now = new Date()
     const diffH = (now.getTime() - d.getTime()) / 3600000
-    if (diffH < 24) return d.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
-    if (diffH < 168) return d.toLocaleDateString('pt-PT', { weekday: 'short' })
-    return d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' })
+    if (diffH < 24) return d.toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' })
+    if (diffH < 168) return d.toLocaleDateString(currentLocale(), { weekday: 'short' })
+    return d.toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short' })
   }
 
   return (

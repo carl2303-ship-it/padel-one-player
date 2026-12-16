@@ -2364,7 +2364,7 @@ function LevelAndRankingCards({
         onClick={onOpenRankings}
         className="rounded-xl shadow-sm overflow-hidden p-4 bg-gradient-to-br from-rose-500 to-rose-700 text-left hover:shadow-md transition-shadow"
       >
-        <p className="text-xs font-medium mb-1 text-white/80">Ranking Padel 1</p>
+        <p className="text-xs font-medium mb-1 text-white/80">{t.miscUi.rankingPadel1}</p>
         {rankLoading ? (
           <div className="w-5 h-5 border-2 border-white/70 border-t-transparent rounded-full animate-spin mt-1" />
         ) : (
@@ -2803,7 +2803,7 @@ function HomeScreen({
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-gray-900 truncate">{club.name}</p>
                   <p className="text-xs text-gray-500 truncate">
-                    {club.distance_km} km{club.city ? ` · ${club.city}` : ''}
+                    {club.distance_km} {t.miscUi.km}{club.city ? ` · ${club.city}` : ''}
                   </p>
                 </div>
                 <button
@@ -2936,12 +2936,12 @@ function HomeScreen({
         <div className="card p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => userId && onOpenFollowsList(userId)}>
           <p className="text-lg mb-0.5">👀</p>
           <p className="text-xl font-bold text-gray-900">{followingCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">A seguir</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{t.home.following}</p>
         </div>
         <div className="card p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => userId && onOpenFollowsList(userId)}>
           <p className="text-lg mb-0.5">❤️</p>
           <p className="text-xl font-bold text-red-600">{followersCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Seguidores</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{t.home.followers}</p>
         </div>
       </div>
 

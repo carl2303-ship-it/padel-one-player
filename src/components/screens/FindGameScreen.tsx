@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Building2, Check, ChevronLeft, Lock, Plus, RefreshCw, Search, X } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
-import { fmt, LOCALE_BY_LANG } from '../../lib/translations'
+import { fmt, LOCALE_BY_LANG, currentLocale } from '../../lib/translations'
 import { supabase, type PlayerAccount } from '../../lib/supabase'
 import { levelColors, searchPlayers, type CommunityPlayer } from '../../lib/communityData'
 import { createPlayerSuggestedClub, fetchAllClubs } from '../../lib/clubAndTournaments'
@@ -1225,9 +1225,9 @@ export default function FindGameScreen({
             {game.price_per_player > 0 && (
               <p className="text-lg font-bold text-blue-600">{game.price_per_player.toFixed(2)}€</p>
             )}
-            <p className="text-[10px] text-gray-500">{game.duration_minutes}min</p>
+            <p className="text-[10px] text-gray-500">{game.duration_minutes}{t.miscUi.min}</p>
             {game.club_payment_method && game.club_payment_method !== 'at_club' && game.price_per_player > 0 && (
-              <span className="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-medium">💳 Online</span>
+              <span className="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-medium">{t.miscUi.online}</span>
             )}
             {isInGame && myPlayer?.payment_status === 'paid' && (
               <span className="text-[9px] bg-green-100 text-green-700 px-1.5 py-0.5 rounded-full font-medium mt-0.5 inline-block">✅ {t.common.paid}</span>
@@ -1642,7 +1642,7 @@ export default function FindGameScreen({
                         onClick={() => setCreateDuration(d)}
                         className={`flex-1 py-2 rounded-xl text-sm font-semibold border ${createDuration === d ? 'bg-red-600 text-white border-red-600' : 'bg-white text-gray-700 border-gray-200'}`}
                       >
-                        {d} min
+                        {d} {t.miscUi.min}
                       </button>
                     ))}
                   </div>
@@ -2591,7 +2591,7 @@ export default function FindGameScreen({
                     <div className="flex items-center gap-2 mb-2">
                       <Building2 className="w-4 h-4 text-gray-400" />
                       <span className="text-sm font-medium text-gray-700">{qrClubName}</span>
-                      <span className="text-xs text-gray-400 ml-auto">{new Date(qrDate).toLocaleDateString('pt-PT')}</span>
+                      <span className="text-xs text-gray-400 ml-auto">{new Date(qrDate).toLocaleDateString(currentLocale())}</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="flex-1 text-center">
@@ -2722,16 +2722,16 @@ export default function FindGameScreen({
                     <div className="bg-gray-50 rounded-xl p-4">
                       <div className="grid grid-cols-3 gap-3 text-center">
                         <div>
-                          <p className="text-[10px] text-gray-500 mb-1">Set 1</p>
+                          <p className="text-[10px] text-gray-500 mb-1">{t.miscUi.set} 1</p>
                           <p className="text-lg font-bold text-gray-900">{r.team1_score_set1} - {r.team2_score_set1}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] text-gray-500 mb-1">Set 2</p>
+                          <p className="text-[10px] text-gray-500 mb-1">{t.miscUi.set} 2</p>
                           <p className="text-lg font-bold text-gray-900">{r.team1_score_set2} - {r.team2_score_set2}</p>
                         </div>
                         {(r.team1_score_set3 > 0 || r.team2_score_set3 > 0) && (
                           <div>
-                            <p className="text-[10px] text-gray-500 mb-1">Set 3</p>
+                            <p className="text-[10px] text-gray-500 mb-1">{t.miscUi.set} 3</p>
                             <p className="text-lg font-bold text-gray-900">{r.team1_score_set3} - {r.team2_score_set3}</p>
                           </div>
                         )}
@@ -2869,7 +2869,7 @@ export default function FindGameScreen({
                         createDuration === d ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
                     >
-                      {d} min
+                      {d} {t.miscUi.min}
                     </button>
                   ))}
                 </div>

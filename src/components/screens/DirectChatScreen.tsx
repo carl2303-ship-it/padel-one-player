@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { currentLocale } from '../../lib/translations'
 import { useI18n } from '../../lib/i18nContext'
 import { ChevronLeft, Image as ImageIcon, Send, X } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
@@ -169,7 +170,7 @@ export default function DirectChatScreen({
                 )}
                 {m.content && <p className="whitespace-pre-wrap break-words">{m.content}</p>}
                 <p className={`text-[10px] mt-1 ${m.is_mine ? 'text-white/70' : 'text-gray-400'}`}>
-                  {new Date(m.created_at).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(m.created_at).toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
             </div>

@@ -2,6 +2,7 @@ import { useState, useEffect, Fragment } from 'react'
 import { createPortal } from 'react-dom'
 import { Building2, Calendar, ChevronRight, MapPin, Search, TrendingUp, Trophy, UserPlus, X } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
+import { fmt } from '../../lib/translations'
 import { levelColors, getInitials } from '../../lib/communityData'
 import { getCachedPlayerData } from '../../lib/playerDataCache'
 import { resolveFourPlayerNames, isLikelyTeamLabel } from '../../lib/matchPlayerNames'
@@ -67,6 +68,8 @@ export const cardPlayerNameClass =
 
 // Tipos para os dados integrados do Tour (PlayerMatch = formato do dashboardData)
 export function OpenGameResultScores({ result }: { result: import('../../lib/openGames').OpenGameResult }) {
+  const { t } = useI18n()
+  const mu = t.miscUi
   const s1 = [result.team1_score_set1 || 0, result.team2_score_set1 || 0]
   const s2 = [result.team1_score_set2 || 0, result.team2_score_set2 || 0]
   const s3 = [result.team1_score_set3 || 0, result.team2_score_set3 || 0]
@@ -79,22 +82,22 @@ export function OpenGameResultScores({ result }: { result: import('../../lib/ope
     <div className="bg-gray-50 rounded-xl p-3">
       <div className="flex items-center justify-between mb-2">
         <div className={`flex-1 text-center ${team1Won ? 'font-bold text-green-700' : 'text-gray-500'}`}>
-          <span className="text-xs">Eq. 1 {team1Won ? '🏆' : ''}</span>
+          <span className="text-xs">{mu.team1Short} {team1Won ? '🏆' : ''}</span>
         </div>
         <div className="w-8" />
         <div className={`flex-1 text-center ${!team1Won ? 'font-bold text-green-700' : 'text-gray-500'}`}>
-          <span className="text-xs">Eq. 2 {!team1Won ? '🏆' : ''}</span>
+          <span className="text-xs">{mu.team2Short} {!team1Won ? '🏆' : ''}</span>
         </div>
       </div>
       <div className="flex items-center justify-center gap-3">
         {sets.map((s, i) => (
           <div key={i} className="text-center">
-            <p className="text-[9px] text-gray-400">Set {i + 1}</p>
+            <p className="text-[9px] text-gray-400">{mu.set} {i + 1}</p>
             <p className="text-sm font-bold text-gray-800">{s[0]} - {s[1]}</p>
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-gray-400 text-center mt-1">Submetido pela Equipa {result.submitted_by_team}</p>
+      <p className="text-[10px] text-gray-400 text-center mt-1">{fmt(mu.submittedByTeam, { n: result.submitted_by_team })}</p>
     </div>
   )
 }
@@ -149,7 +152,7 @@ export function MatchCard({ match }: { match: PlayerMatchForCard }) {
               {t.common.court} {match.court || '-'}
             </span>
           </div>
-          <p className="text-sm text-gray-600 mt-1">{match.team1_name} vs {match.team2_name}</p>
+          <p className="text-sm text-gray-600 mt-1">{match.team1_name} {t.clubLeagueUi.vs} {match.team2_name}</p>
         </div>
         <ChevronRight className="w-5 h-5 text-gray-400" />
       </div>
@@ -350,9 +353,9 @@ export function PlayerPreviewPopup({
                 {loading ? (
                   <div className="h-4 w-16 bg-gray-100 rounded animate-pulse mt-1" />
                 ) : data?.level != null ? (
-                  <p className="text-sm font-semibold text-red-600 mt-0.5">Nível {data.level.toFixed(2)}</p>
+                  <p className="text-sm font-semibold text-red-600 mt-0.5">{t.profileUi.level} {data.level.toFixed(2)}</p>
                 ) : (
-                  <p className="text-sm text-gray-400 mt-0.5">Nível —</p>
+                  <p className="text-sm text-gray-400 mt-0.5">{t.profileUi.level} —</p>
                 )}
               </div>
             </div>
@@ -360,7 +363,7 @@ export function PlayerPreviewPopup({
               type="button"
               onClick={onClose}
               className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-600"
-              aria-label="Fechar"
+              aria-label={t.home.close}
             >
               <X className="w-5 h-5" />
             </button>
@@ -393,15 +396,15 @@ export function PlayerPreviewPopup({
               <div className="grid grid-cols-3 gap-2 mb-4">
                 <div className="bg-gray-50 rounded-xl p-3 text-center">
                   <p className="text-xl font-bold text-gray-900">{totalMatches}</p>
-                  <p className="text-[10px] text-gray-500 font-medium">Jogos</p>
+                  <p className="text-[10px] text-gray-500 font-medium">{t.home.games}</p>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-3 text-center">
                   <p className="text-xl font-bold text-green-600">{data?.wins ?? 0}</p>
-                  <p className="text-[10px] text-gray-500 font-medium">Vitórias</p>
+                  <p className="text-[10px] text-gray-500 font-medium">{t.home.wins}</p>
                 </div>
                 <div className="bg-gray-50 rounded-xl p-3 text-center">
                   <p className="text-xl font-bold text-gray-900">{winRate}%</p>
-                  <p className="text-[10px] text-gray-500 font-medium">Taxa</p>
+                  <p className="text-[10px] text-gray-500 font-medium">{t.home.rate}</p>
                 </div>
               </div>
 

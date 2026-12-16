@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { Plus, Settings, Camera, ArrowLeft, X, Send } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
-import { fmt } from '../../lib/translations'
+import { fmt, currentLocale } from '../../lib/translations'
 import { supabase } from '../../lib/supabase'
 import {
   levelColors,
@@ -298,7 +298,7 @@ export default function GroupDetailScreen({
     const yesterday = new Date(today)
     yesterday.setDate(today.getDate() - 1)
     if (d.toDateString() === yesterday.toDateString()) return 'Ontem'
-    return d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })
+    return d.toLocaleDateString(currentLocale(), { day: 'numeric', month: 'long', year: 'numeric' })
   }
 
   const groupedMessages = useMemo(() => {
@@ -564,7 +564,7 @@ export default function GroupDetailScreen({
                 return (
                   <div key={game.id} className="border border-gray-200 rounded-xl p-4 bg-white">
                     <div className="flex items-center justify-between mb-2">
-                      <p className="text-sm font-bold text-gray-900">{gameDate.toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' })} · {String(gameDate.getHours()).padStart(2, '0')}:{String(gameDate.getMinutes()).padStart(2, '0')}</p>
+                      <p className="text-sm font-bold text-gray-900">{gameDate.toLocaleDateString(currentLocale(), { weekday: 'short', day: 'numeric', month: 'short' })} · {String(gameDate.getHours()).padStart(2, '0')}:{String(gameDate.getMinutes()).padStart(2, '0')}</p>
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${spotsLeft <= 1 ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
                         {spotsLeft} {spotsLeft === 1 ? 'lugar' : 'lugares'}
                       </span>

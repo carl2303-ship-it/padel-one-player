@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { currentLocale } from '../../lib/translations'
 import { ArrowLeft, CreditCard } from 'lucide-react'
 import { supabase, type PlayerAccount } from '../../lib/supabase'
 import { useI18n } from '../../lib/i18nContext'
@@ -130,7 +131,7 @@ export default function PaymentsScreen({ player, userId, onBack }: { player: Pla
                       <p className="text-sm font-semibold text-gray-900">{p.club_name}</p>
                       {gameDate && (
                         <p className="text-xs text-gray-500 mt-0.5">
-                          {t.payments.game}: {gameDate.toLocaleDateString(language === 'pt' ? 'pt-PT' : language === 'es' ? 'es-ES' : language === 'fr' ? 'fr-FR' : 'en-GB')} {language === 'pt' ? 'às' : language === 'es' ? 'a las' : language === 'fr' ? 'à' : 'at'} {gameDate.getHours().toString().padStart(2, '0')}:{gameDate.getMinutes().toString().padStart(2, '0')}
+                          {t.payments.game}: {gameDate.toLocaleDateString(currentLocale())} {language === 'pt' ? 'às' : language === 'es' ? 'a las' : language === 'fr' ? 'à' : 'at'} {gameDate.getHours().toString().padStart(2, '0')}:{gameDate.getMinutes().toString().padStart(2, '0')}
                         </p>
                       )}
                       <div className="flex items-center gap-2 mt-1.5">
@@ -140,7 +141,7 @@ export default function PaymentsScreen({ player, userId, onBack }: { player: Pla
                         <span className="text-[10px] text-gray-400">{typeLabel(p.payment_type)}</span>
                       </div>
                       <p className="text-[10px] text-gray-400 mt-1">
-                        {payDate.toLocaleDateString('pt-PT')} {payDate.getHours().toString().padStart(2, '0')}:{payDate.getMinutes().toString().padStart(2, '0')}
+                        {payDate.toLocaleDateString(currentLocale())} {payDate.getHours().toString().padStart(2, '0')}:{payDate.getMinutes().toString().padStart(2, '0')}
                       </p>
                     </div>
                     <div className="text-right flex-shrink-0">

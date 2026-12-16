@@ -7,6 +7,7 @@ import {
 } from '../lib/rankingEngine'
 import { findDefaultRankingClub } from '../lib/playerRankings'
 import { useI18n } from '../lib/i18nContext'
+import { fmt } from '../lib/translations'
 
 type Scope = 'club' | 'global'
 
@@ -89,8 +90,8 @@ export default function ClubRankingTab({
   }, [scope, club?.id, deferredSearch, gender])
 
   const clubRankingLabel = useMemo(() => {
-    return club?.name ? `Ranking ${club.name}` : t.rankings.byClub
-  }, [club?.name, t.rankings.byClub])
+    return club?.name ? fmt(t.clubsUi.clubRanking, { name: club.name }) : t.rankings.byClub
+  }, [club?.name, t.rankings.byClub, t.clubsUi.clubRanking])
 
   const subtitle = useMemo(() => {
     if (scope === 'global') return 'Ranking Global Padel ONE — todos os torneios e jogos (12 meses)'
@@ -117,7 +118,7 @@ export default function ClubRankingTab({
             scope === 'global' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
           }`}
         >
-          Ranking Global Padel ONE
+          {t.miscUi.globalRanking}
         </button>
       </div>
 
@@ -166,7 +167,7 @@ export default function ClubRankingTab({
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 hover:text-rose-700"
       >
-        Saber mais sobre os níveis
+        {t.miscUi.learnLevels}
         <ExternalLink className="w-3.5 h-3.5" />
       </a>
 
@@ -176,7 +177,7 @@ export default function ClubRankingTab({
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Pesquisar por nome..."
+          placeholder={t.miscUi.searchByName}
           className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-rose-300"
         />
       </div>
@@ -184,24 +185,24 @@ export default function ClubRankingTab({
       {loading ? (
         <div className="card p-10 text-center">
           <div className="animate-spin w-8 h-8 border-2 border-rose-500 border-t-transparent rounded-full mx-auto mb-3" />
-          <p className="text-sm text-gray-500">A carregar ranking 12 meses...</p>
+          <p className="text-sm text-gray-500">{t.miscUi.loadingRolling}</p>
         </div>
       ) : entries.length === 0 ? (
         <div className="card p-8 text-center">
           <span className="text-4xl block mb-2">📊</span>
-          <p className="text-gray-600 font-medium">Sem pontos nos últimos 12 meses</p>
+          <p className="text-gray-600 font-medium">{t.miscUi.noPointsRolling}</p>
           <p className="text-xs text-gray-400 mt-1">
-            Torneios e jogos validados geram pontos automaticamente.
+            {t.miscUi.pointsAuto}
           </p>
         </div>
       ) : (
         <div className="card overflow-hidden">
           <div className="grid grid-cols-[2.5rem_1fr_3.25rem_3.5rem_2.75rem] gap-1 px-3 py-2 bg-gray-50 border-b border-gray-100 text-[10px] font-semibold text-gray-500 uppercase tracking-wide">
-            <span>Pos.</span>
-            <span>Jogador</span>
+            <span>{t.rankings.position}</span>
+            <span>{t.rankings.player}</span>
             <span className="text-right">ELO</span>
             <span className="text-right">Pts</span>
-            <span className="text-right">Evt</span>
+            <span className="text-right">{t.miscUi.colEvents}</span>
           </div>
           <div className="divide-y divide-gray-100">
             {entries.map((entry) => (

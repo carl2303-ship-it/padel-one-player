@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronRight, Search, Plus, Users, X, Heart, Image, Video, Send, Trash2, MessageCircle, UserCheck } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
-import { fmt } from '../../lib/translations'
+import { fmt, currentLocale } from '../../lib/translations'
 import { isLikelyTeamLabel } from '../../lib/matchPlayerNames'
 import {
   followUser,
@@ -255,7 +255,7 @@ export default function CommunityScreen({
     if (hours < 24) return `${hours}h`
     const days = Math.floor(hours / 24)
     if (days < 7) return `${days}d`
-    return d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' })
+    return d.toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short' })
   }
 
   return (
