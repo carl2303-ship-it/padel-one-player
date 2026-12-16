@@ -35,6 +35,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   const [activeTab, setActiveTab] = useState<'catalog' | 'history' | 'ledger' | 'invites'>('catalog')
   const [catalogItems, setCatalogItems] = useState<import('../../lib/openGames').CatalogItem[]>([])
   const [pointsByClub, setPointsByClub] = useState<Map<string, number>>(new Map())
+  const [clubNames, setClubNames] = useState<Map<string, string>>(new Map())
   const [redemptions, setRedemptions] = useState<import('../../lib/openGames').RedemptionEntry[]>([])
   const [earnRules, setEarnRules] = useState<import('../../lib/openGames').ActiveRewardRule[]>([])
   const [ledger, setLedger] = useState<Awaited<ReturnType<typeof import('../../lib/openGames').fetchRewardTransactions>>>([])
@@ -98,6 +99,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
         ])
       setCatalogItems(catalogResult.items)
       setPointsByClub(catalogResult.pointsByClub)
+      setClubNames(catalogResult.clubNames)
       setRedemptions(redemptionResult)
       setEarnRules(activeRules)
       setLedger(tx)
@@ -137,11 +139,15 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
     : catalogItems.filter(i => i.category === filterCategory)
 
   // Group items by club
+  const GLOBAL_KEY = '__padel1__'
+  const availablePointsFor = (clubId: string | null) =>
+    clubId ? pointsByClub.get(clubId) || 0 : totalPoints
   const itemsByClub = new Map<string, import('../../lib/openGames').CatalogItem[]>()
   filteredItems.forEach(item => {
-    const list = itemsByClub.get(item.club_id) || []
+    const key = item.club_id ?? GLOBAL_KEY
+    const list = itemsByClub.get(key) || []
     list.push(item)
-    itemsByClub.set(item.club_id, list)
+    itemsByClub.set(key, list)
   })
 
   const STATUS_LABELS: Record<string, { label: string; color: string; emoji: string }> = {
@@ -178,10 +184,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           {pointsByClub.size > 1 && (
             <div className="text-right space-y-1">
               {Array.from(pointsByClub.entries()).map(([clubId, pts]) => {
-                const clubItem = catalogItems.find(i => i.club_id === clubId)
                 return (
                   <p key={clubId} className={`text-xs ${tier.textColor} opacity-80`}>
-                    {clubItem?.club_name || 'Clube'}: {pts} pts
+                    {clubNames.get(clubId) || 'Clube'}: {pts} pts
                   </p>
                 )
               })}
@@ -451,7 +456,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           ) : (
             // Render items grouped by club
             Array.from(itemsByClub.entries()).map(([clubId, items]) => {
-              const clubPoints = pointsByClub.get(clubId) || 0
+              const clubPoints = clubId === GLOBAL_KEY ? totalPoints : pointsByClub.get(clubId) || 0
               const clubName = items[0]?.club_name || 'Clube'
 
               return (
@@ -676,7 +681,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               <div className="bg-gray-50 rounded-lg p-3 flex items-center justify-between">
                 <span className="text-sm text-gray-600">Pontos após resgate:</span>
                 <span className="text-lg font-bold text-gray-800">
-                  {(pointsByClub.get(confirmItem.club_id) || 0) - confirmItem.cost_points}
+                  {availablePointsFor(confirmItem.club_id) - confirmItem.cost_points}
                 </span>
               </div>
 

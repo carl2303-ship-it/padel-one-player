@@ -3021,7 +3021,7 @@ export async function fetchRewardTransactions(playerAccountId: string, limit: nu
 
 export interface CatalogItem {
   id: string
-  club_id: string
+  club_id: string | null
   club_name: string
   club_logo_url: string | null
   title: string
@@ -3045,6 +3045,7 @@ export interface RedemptionEntry {
 export async function fetchRewardCatalog(playerAccountId: string): Promise<{
   items: CatalogItem[]
   pointsByClub: Map<string, number>
+  clubNames: Map<string, string>
 }> {
   // Get clubs where the player has rewards
   const { data: playerRewards } = await supabase
@@ -3069,29 +3070,31 @@ export async function fetchRewardCatalog(playerAccountId: string): Promise<{
     .eq('is_active', true)
     .order('sort_order', { ascending: true })
 
-  if (error || !catalogData) return { items: [], pointsByClub }
+  if (error || !catalogData) return { items: [], pointsByClub, clubNames: new Map() }
 
-  // Get club names
-  const allClubIds = [...new Set(catalogData.map(c => c.club_id))]
-  const { data: clubs } = await supabase
-    .from('clubs')
-    .select('id, name, logo_url')
-    .in('id', allClubIds)
+  // Get club names (catalog items + clubs where the player has points); global items have club_id null
+  const allClubIds = [...new Set([...catalogData.map(c => c.club_id).filter((id): id is string => !!id), ...clubIds])]
+  const { data: clubs } = allClubIds.length > 0
+    ? await supabase.from('clubs').select('id, name, logo_url').in('id', allClubIds)
+    : { data: [] as { id: string; name: string; logo_url: string | null }[] }
 
   const clubMap = new Map((clubs || []).map(c => [c.id, c]))
+  const clubNames = new Map((clubs || []).map(c => [c.id, c.name as string]))
 
   const items: CatalogItem[] = catalogData
     .filter(c => c.stock === null || c.stock > 0) // Hide out-of-stock
     .map(c => {
-      const club = clubMap.get(c.club_id)
+      const club = c.club_id ? clubMap.get(c.club_id) : undefined
       return {
         ...c,
-        club_name: club?.name || (typeof window !== 'undefined' ? getTranslations().common.club : 'Clube'),
+        club_name: c.club_id
+          ? club?.name || (typeof window !== 'undefined' ? getTranslations().common.club : 'Clube')
+          : 'Padel1',
         club_logo_url: club?.logo_url || null,
       }
     })
 
-  return { items, pointsByClub }
+  return { items, pointsByClub, clubNames }
 }
 
 export async function redeemReward(catalogItemId: string, playerAccountId: string): Promise<{
@@ -3137,7 +3140,7 @@ export async function fetchMyRedemptions(playerAccountId: string): Promise<Redem
   return data.map((r: any) => ({
     id: r.id,
     item_title: (r.catalog_item as any)?.title || 'Item',
-    club_name: (r.club as any)?.name || 'Clube',
+    club_name: (r.club as any)?.name || 'Padel1',
     points_spent: r.points_spent,
     status: r.status,
     redeemed_at: r.redeemed_at,
