@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { ArrowLeft, TrendingUp } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
+import { fmt } from '../../lib/translations'
 import { levelColors } from '../../lib/communityData'
 import ClubRankingTab from '../ClubRankingTab'
 
@@ -18,6 +19,7 @@ export default function RankingsScreen({
   onOpenPlayerProfile: (userId: string, opts?: { accountId?: string | null; nameHint?: string | null }) => void
 }) {
   const { t } = useI18n()
+  const cu = t.clubsUi
   const [mode, setMode] = useState<Mode>('rolling12m')
   const [scope, setScope] = useState<'general' | 'club'>('general')
   const [gender, setGender] = useState<'male' | 'female'>('male')
@@ -76,7 +78,7 @@ export default function RankingsScreen({
         </h1>
         <p className="text-xs text-gray-500 mt-1">
           {mode === 'rolling12m'
-            ? 'Pontos dos últimos 12 meses (torneios + jogos validados)'
+            ? cu.rolling12mDesc
             : t.rankings.basedOnLevel}
         </p>
       </div>
@@ -87,14 +89,14 @@ export default function RankingsScreen({
           onClick={() => setMode('rolling12m')}
           className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors ${mode === 'rolling12m' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'}`}
         >
-          Ranking 12 Meses
+          {cu.rolling12m}
         </button>
         <button
           type="button"
           onClick={() => setMode('level')}
           className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors ${mode === 'level' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'}`}
         >
-          Por Nível ELO
+          {cu.byEloLevel}
         </button>
       </div>
 
@@ -121,7 +123,7 @@ export default function RankingsScreen({
               disabled={!club}
               className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors ${scope === 'club' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'} disabled:opacity-40`}
             >
-              {club ? `Ranking ${club.name}` : t.rankings.byClub}
+              {club ? fmt(cu.clubRanking, { name: club.name }) : t.rankings.byClub}
             </button>
           </div>
 

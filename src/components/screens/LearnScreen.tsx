@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { ArrowLeft, CreditCard, ExternalLink, Globe, GraduationCap, Mail, MapPin, Phone, Plus, TrendingUp, User, Users, X } from 'lucide-react'
 import { useI18n } from '../../lib/i18nContext'
+import { LOCALE_BY_LANG } from '../../lib/translations'
 import { fetchAvailableClasses, fetchMyClasses, enrollInClass, type Class as ClassData } from '../../lib/classes'
 
 type ClassGender = 'M' | 'F' | 'Misto'
@@ -19,7 +20,7 @@ export default function LearnScreen({
   onOpenPlayerProfile: (userId: string, opts?: { accountId?: string | null; nameHint?: string | null }) => void
   onOpenClub: (clubId: string) => void
 }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const [activeTab, setActiveTab] = useState<'inscrever' | 'minhas-aulas'>('inscrever')
   const [availableClasses, setAvailableClasses] = useState<ClassData[]>([])
   const [myClasses, setMyClasses] = useState<ClassData[]>([])
@@ -102,15 +103,13 @@ export default function LearnScreen({
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr)
     const days = t.common.dayNamesFull
-    const months = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'] // TODO: traduzir meses
-    return `${days[date.getDay()]}, ${date.getDate()} de ${months[date.getMonth()]}`
+    return `${days[date.getDay()]}, ${date.toLocaleDateString(LOCALE_BY_LANG[language], { day: 'numeric', month: 'long' })}`
   }
 
   const formatDateShort = (dateStr: string) => {
     const date = new Date(dateStr)
     const days = t.common.dayNamesFull.map(d => d.toUpperCase())
-    const months = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'] // TODO: traduzir meses
-    return `${days[date.getDay()]}, ${date.getDate()} de ${months[date.getMonth()]}`
+    return `${days[date.getDay()]}, ${date.toLocaleDateString(LOCALE_BY_LANG[language], { day: 'numeric', month: 'long' })}`
   }
 
   const formatTime = (dateStr: string) => {
@@ -264,6 +263,7 @@ function ClassDetailsModal({
   onOpenClub?: (clubId: string) => void
 }) {
   const { t } = useI18n()
+  const bl = t.bookLearnUi
   const { scheduled_at, title, professor, professor_phone, professor_avatar, club, club_id, level, gender, maxPlayers, participants, price, court_name, notes, club_address, club_city, club_phone, club_email, club_website } = classItem
   const timeStr = formatTime(scheduled_at)
   const filledSlots = participants.length
@@ -288,7 +288,7 @@ function ClassDetailsModal({
             <div className="flex-1">
               <h3 className="font-bold text-2xl text-gray-900 mb-2">{title}</h3>
               <p className="text-sm text-gray-600 mb-1">
-                {formatDate(scheduled_at)} às {timeStr}
+                {formatDate(scheduled_at)} {bl.at} {timeStr}
               </p>
               {court_name && (
                 <p className="text-sm text-gray-600">{t.common.court}: {court_name}</p>
@@ -376,21 +376,21 @@ function ClassDetailsModal({
                       {professor.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <span className="text-red-600 hover:text-red-700 hover:underline font-medium">Prof. {professor === 'Sem professor' ? t.common.noProfessor : professor}</span>
+                  <span className="text-red-600 hover:text-red-700 hover:underline font-medium">{bl.prof} {professor === 'Sem professor' ? t.common.noProfessor : professor}</span>
                 </button>
               ) : (
-                <span className="text-gray-700">Prof. {professor === 'Sem professor' ? t.common.noProfessor : professor}</span>
+                <span className="text-gray-700">{bl.prof} {professor === 'Sem professor' ? t.common.noProfessor : professor}</span>
               )}
             </div>
 
             <div className="flex items-center gap-3 text-sm">
               <Users className="w-5 h-5 text-gray-400" />
-              <span className="text-gray-700">Participantes: <span className="font-medium">{filledSlots}/{maxPlayers}</span></span>
+              <span className="text-gray-700">{bl.participants}: <span className="font-medium">{filledSlots}/{maxPlayers}</span></span>
             </div>
 
             <div className="flex items-center gap-3 text-sm">
               <CreditCard className="w-5 h-5 text-gray-400" />
-              <span className="text-gray-700">Preço: <span className="font-medium">{price}€</span></span>
+              <span className="text-gray-700">{bl.price}: <span className="font-medium">{price}€</span></span>
             </div>
           </div>
 
@@ -403,9 +403,9 @@ function ClassDetailsModal({
 
           {/* Lista de Participantes */}
           <div className="border-t border-gray-200 pt-4">
-            <h4 className="font-semibold text-gray-900 mb-4">Participantes ({filledSlots}/{maxPlayers})</h4>
+            <h4 className="font-semibold text-gray-900 mb-4">{bl.participants} ({filledSlots}/{maxPlayers})</h4>
             {participants.length === 0 ? (
-              <p className="text-gray-500 text-sm">Ainda não há participantes inscritos</p>
+              <p className="text-gray-500 text-sm">{bl.noParticipants}</p>
             ) : (
               <div className="space-y-2">
                 {participants.map((participant) => (
@@ -447,7 +447,7 @@ function ClassDetailsModal({
                     <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center">
                       <Plus className="w-5 h-5 text-gray-400" />
                     </div>
-                    <span className="text-gray-400 text-sm">Vaga disponível</span>
+                    <span className="text-gray-400 text-sm">{bl.vacancy}</span>
                   </div>
                 ))}
               </div>
@@ -488,6 +488,7 @@ function ClassCard({
   onClick?: () => void
 }) {
   const { t } = useI18n()
+  const bl = t.bookLearnUi
   const { scheduled_at, title, professor, professor_phone, professor_avatar, club, club_id, level, gender, maxPlayers, participants, price } = classItem
   const dateStr = scheduled_at.split('T')[0]
   const timeStr = formatTime(scheduled_at)
@@ -567,10 +568,10 @@ function ClassCard({
                       {professor.charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <span className="text-red-600 hover:text-red-700 hover:underline font-medium">Prof. {professor}</span>
+                  <span className="text-red-600 hover:text-red-700 hover:underline font-medium">{bl.prof} {professor}</span>
                 </button>
               ) : (
-                <span>Prof. {professor === 'Sem professor' ? t.common.noProfessor : professor}</span>
+                <span>{bl.prof} {professor === 'Sem professor' ? t.common.noProfessor : professor}</span>
               )}
             </div>
           </div>
@@ -615,7 +616,7 @@ function ClassCard({
             {/* Sign up button */}
             {isMyClass ? (
               <div className="px-4 py-2 bg-emerald-100 text-emerald-700 text-sm font-semibold rounded-lg text-center">
-                Inscrito
+                {bl.enrolled}
               </div>
             ) : (
               <button 

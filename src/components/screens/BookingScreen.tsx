@@ -18,6 +18,7 @@ export default function BookingScreen({
   onRefresh?: () => Promise<void>
 }) {
   const { t } = useI18n()
+  const bl = t.bookLearnUi
   // Wizard step: 1=club, 2=date/time, 3=config, 4=players/teams, 5=confirmation
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1)
   const [loading, setLoading] = useState(false)
@@ -363,7 +364,7 @@ export default function BookingScreen({
         >
           <UserPlus className="w-5 h-5 text-indigo-400" />
         </button>
-        <span className="text-[10px] text-indigo-600 font-medium mt-1">Adicionar</span>
+        <span className="text-[10px] text-indigo-600 font-medium mt-1">{bl.add}</span>
       </div>
     )
   }
@@ -564,7 +565,7 @@ export default function BookingScreen({
           {/* Selected court info (single court) */}
           {selectedTime && availableCourts.length === 1 && selectedCourt && (
             <div className="p-3 bg-indigo-50 rounded-xl flex items-center gap-2">
-              <span className="text-sm text-gray-600">🏟️ Campo:</span>
+              <span className="text-sm text-gray-600">🏟️ {bl.court}</span>
               <span className="font-semibold text-indigo-700 text-sm">
                 {selectedCourt.court_name}
                 {selectedCourt.court_type && (
@@ -594,7 +595,7 @@ export default function BookingScreen({
           {/* Summary */}
           <div className="p-4 bg-gray-50 rounded-xl space-y-1">
             <p className="font-bold text-gray-900 text-sm">{selectedClub.name}</p>
-            <p className="text-xs text-gray-500">{selectedCourt.court_name} • {formatDateLabel(selectedDate)} às {selectedTime}</p>
+            <p className="text-xs text-gray-500">{selectedCourt.court_name} • {formatDateLabel(selectedDate)} {bl.at} {selectedTime}</p>
           </div>
 
           {/* Public / Private */}
@@ -639,7 +640,7 @@ export default function BookingScreen({
                     duration === d ? 'bg-lime-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
-                  {d} min
+                  {d} {bl.min}
                 </button>
               ))}
             </div>
@@ -670,8 +671,8 @@ export default function BookingScreen({
             </div>
             <p className="text-xs text-gray-500 mt-1.5">
               {gameType === 'competitive'
-                ? 'Competitivo conta para o teu nível.'
-                : 'Amigável não altera o nível.'}
+                ? bl.competitiveNote
+                : bl.friendlyNote}
             </p>
           </div>
 
@@ -700,7 +701,7 @@ export default function BookingScreen({
 
           {/* Price info */}
           <div className="p-3 bg-blue-50 rounded-xl flex items-center justify-between">
-            <span className="text-sm text-gray-700">Preço por jogador</span>
+            <span className="text-sm text-gray-700">{t.booking.pricePerPlayer}</span>
             <span className="font-bold text-blue-600 text-lg">{pricePerPlayer.toFixed(2)}€</span>
           </div>
 
@@ -708,7 +709,7 @@ export default function BookingScreen({
             onClick={() => setStep(4)}
             className="w-full py-3 bg-lime-600 text-white rounded-xl font-bold text-sm hover:bg-lime-700 transition-colors"
           >
-            Continuar →
+            {bl.continue}
           </button>
         </div>
       )}
@@ -720,14 +721,14 @@ export default function BookingScreen({
           <div className="p-4 bg-gray-50 rounded-xl space-y-1">
             <p className="font-bold text-gray-900 text-sm">{selectedClub?.name}</p>
             <p className="text-xs text-gray-500">
-              {selectedCourt?.court_name} • {formatDateLabel(selectedDate)} às {selectedTime} • {duration}min
+              {selectedCourt?.court_name} • {formatDateLabel(selectedDate)} {bl.at} {selectedTime} • {duration}{bl.min}
             </p>
             <div className="flex items-center gap-2 mt-1">
               <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${isPublic ? 'bg-blue-100 text-blue-700' : 'bg-gray-200 text-gray-600'}`}>
-                {isPublic ? '🌍 Público' : '🔒 Privado'}
+                {isPublic ? `🌍 ${t.booking.public}` : `🔒 ${t.booking.private}`}
               </span>
               <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gray-200 text-gray-600">
-                {gameType === 'competitive' ? '🏆 Competitivo' : '🤝 Amigável'}
+                {gameType === 'competitive' ? `🏆 ${t.booking.competitive}` : `🤝 ${t.booking.friendly}`}
               </span>
             </div>
           </div>
@@ -850,7 +851,7 @@ export default function BookingScreen({
           {/* Price summary */}
           <div className="p-4 bg-green-50 border border-green-200 rounded-xl space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-700">Preço por jogador</span>
+              <span className="text-sm text-gray-700">{t.booking.pricePerPlayer}</span>
               <span className="font-bold text-green-700">{pricePerPlayer.toFixed(2)}€</span>
             </div>
             {paymentChoice === 'full_court' ? (
@@ -912,7 +913,7 @@ export default function BookingScreen({
             {creating ? (
               <span className="flex items-center justify-center gap-2">
                 <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
-                A criar...
+                {t.booking.creating}
               </span>
             ) : paymentChoice !== 'at_club' && pricePerPlayer > 0 ? (
               `💳 ${t.booking.createAndPay} ${paymentChoice === 'full_court' ? (pricePerPlayer * 4).toFixed(2) : pricePerPlayer.toFixed(2)}€`
@@ -947,11 +948,11 @@ export default function BookingScreen({
             </div>
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4 text-gray-400" />
-              <span className="text-sm text-gray-700">{formatDateLabel(selectedDate)} às {selectedTime}</span>
+              <span className="text-sm text-gray-700">{formatDateLabel(selectedDate)} {bl.at} {selectedTime}</span>
             </div>
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4 text-gray-400" />
-              <span className="text-sm text-gray-700">{duration} minutos</span>
+              <span className="text-sm text-gray-700">{duration} {t.booking.minutes}</span>
             </div>
             {selectedCourt && (
               <div className="flex items-center gap-2">

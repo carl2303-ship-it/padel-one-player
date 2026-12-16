@@ -12,6 +12,7 @@ export default function ClubDetailScreen({ clubId, onBack, isSelected, isFavorit
   onSaveFavoriteClub?: (clubId: string | null) => Promise<void>
 }) {
   const { t } = useI18n()
+  const cu = t.clubsUi
   const [club, setClub] = useState<ClubDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [activePhotoIdx, setActivePhotoIdx] = useState(0)
@@ -59,7 +60,7 @@ export default function ClubDetailScreen({ clubId, onBack, isSelected, isFavorit
         </button>
         <div className="text-center py-16">
           <Building2 className="w-16 h-16 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500">Clube não encontrado</p>
+          <p className="text-gray-500">{cu.notFound}</p>
         </div>
       </div>
     )
@@ -156,9 +157,9 @@ export default function ClubDetailScreen({ clubId, onBack, isSelected, isFavorit
               } ${toggling ? 'opacity-50' : ''}`}
             >
               {isSelected ? (
-                <><Check className="w-4 h-4" /> Jogo aqui</>
+                <><Check className="w-4 h-4" /> {cu.playHere}</>
               ) : (
-                <><Plus className="w-4 h-4" /> Adicionar aos meus clubes</>
+                <><Plus className="w-4 h-4" /> {cu.addToMyClubs}</>
               )}
             </button>
             {isSelected && onSaveFavoriteClub && (
@@ -183,7 +184,7 @@ export default function ClubDetailScreen({ clubId, onBack, isSelected, isFavorit
         {club.plan_type === 'preview' && (
           <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
             <p className="text-sm text-amber-800 font-medium">
-              Este clube ainda não está ativo na Padel One. Entre em contacto com o seu clube!
+              {cu.inactiveClub}
             </p>
           </div>
         )}
@@ -243,7 +244,7 @@ export default function ClubDetailScreen({ clubId, onBack, isSelected, isFavorit
         {mapsEmbedUrl && (
           <div className="space-y-2">
             <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-red-500" /> Localização
+              <MapPin className="w-4 h-4 text-red-500" /> {cu.location}
             </h3>
             <div className="rounded-2xl overflow-hidden border border-gray-200 shadow-sm">
               <iframe
@@ -259,7 +260,7 @@ export default function ClubDetailScreen({ clubId, onBack, isSelected, isFavorit
             </div>
             {mapsUrl && (
               <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 text-sm text-red-600 font-medium hover:underline py-1">
-                <Navigation className="w-4 h-4" /> Abrir no Google Maps
+                <Navigation className="w-4 h-4" /> {cu.openMaps}
               </a>
             )}
           </div>

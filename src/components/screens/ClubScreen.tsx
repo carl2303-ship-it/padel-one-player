@@ -5,6 +5,7 @@ import { fetchClubById, type ClubDetail } from '../../lib/clubAndTournaments'
 
 export default function ClubScreen({ favoriteClubId, onBack }: { favoriteClubId: string | null; onBack: () => void }) {
   const { t } = useI18n()
+  const cu = t.clubsUi
   const [club, setClub] = useState<ClubDetail | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -58,7 +59,7 @@ export default function ClubScreen({ favoriteClubId, onBack }: { favoriteClubId:
   return (
     <div className="space-y-4 animate-fade-in">
       <button onClick={onBack} className="flex items-center gap-2 text-gray-600 hover:text-gray-900">
-        <ArrowLeft className="w-5 h-5" /> Voltar
+        <ArrowLeft className="w-5 h-5" /> {cu.back}
       </button>
       <div className="card overflow-hidden">
         {club.logo_url && (
@@ -69,7 +70,7 @@ export default function ClubScreen({ favoriteClubId, onBack }: { favoriteClubId:
           {club.plan_type === 'preview' && (
             <div className="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
               <p className="text-sm text-amber-800 font-medium">
-                Este clube ainda não está ativo na Padel One. Entre em contacto com o seu clube! Obrigado.
+                {cu.inactiveClubThanks}
               </p>
             </div>
           )}

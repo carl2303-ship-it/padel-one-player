@@ -14,6 +14,7 @@ export default function ClubsListScreen({
   onToggleClub: (clubId: string, add: boolean) => Promise<void>
 }) {
   const { t } = useI18n()
+  const cu = t.clubsUi
   const [clubs, setClubs] = useState<ClubDetail[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
@@ -50,7 +51,7 @@ export default function ClubsListScreen({
         <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
           <ArrowLeft className="w-5 h-5 text-gray-700" />
         </button>
-        <h1 className="text-xl font-bold text-gray-900 flex-1">Clubes</h1>
+        <h1 className="text-xl font-bold text-gray-900 flex-1">{cu.clubs}</h1>
       </div>
 
       <div className="relative">
@@ -59,7 +60,7 @@ export default function ClubsListScreen({
           type="text"
           value={searchQuery}
           onChange={e => setSearchQuery(e.target.value)}
-          placeholder="Pesquisar clubes..."
+          placeholder={cu.searchPh}
           className="w-full pl-10 pr-4 py-2.5 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
         />
       </div>
@@ -71,7 +72,7 @@ export default function ClubsListScreen({
       ) : filtered.length === 0 ? (
         <div className="text-center py-16">
           <Building2 className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-          <p className="text-gray-500">{searchQuery ? 'Nenhum clube encontrado' : t.settings.noClubsAvailable}</p>
+          <p className="text-gray-500">{searchQuery ? cu.noClubFound : t.settings.noClubsAvailable}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -96,12 +97,12 @@ export default function ClubsListScreen({
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   {isFavorite && (
                     <div className="absolute top-3 left-3 flex items-center gap-1 bg-amber-500 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                      <Star className="w-3 h-3 fill-white" /> Favorito
+                      <Star className="w-3 h-3 fill-white" /> {cu.favorite}
                     </div>
                   )}
                   {isSelected && !isFavorite && (
                     <div className="absolute top-3 left-3 flex items-center gap-1 bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                      <Check className="w-3 h-3" /> Selecionado
+                      <Check className="w-3 h-3" /> {cu.selected}
                     </div>
                   )}
                   {club.logo_url && coverImg !== club.logo_url && (
@@ -125,7 +126,7 @@ export default function ClubsListScreen({
                       <div className="flex items-center gap-4 text-xs text-gray-500">
                         {club.num_courts && (
                           <span className="flex items-center gap-1">
-                            <span className="font-semibold text-gray-700">{club.num_courts}</span> campos
+                            <span className="font-semibold text-gray-700">{club.num_courts}</span> {cu.courts}
                           </span>
                         )}
                         {club.phone && (
