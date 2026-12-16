@@ -904,7 +904,7 @@ export default function CompeteScreen({
                 <p className="text-lg font-bold text-gray-900">
                   {td.total_enrolled}{' '}
                   <span className="text-sm font-medium text-gray-600">
-                    {td.total_enrolled === 1 ? 'jogador' : 'jogadores'}
+                    {td.total_enrolled === 1 ? t.booking.players : t.booking.playersPlural}
                   </span>
                 </p>
                 <p className="text-xs text-amber-800/80 mt-0.5">{cu.viewByCategory}</p>
@@ -947,7 +947,7 @@ export default function CompeteScreen({
                   </div>
                 )}
                 <div>
-                  <p className="text-xs text-gray-500">{td.club_name!.includes(' · ') ? 'Clubes' : 'Clube'}</p>
+                  <p className="text-xs text-gray-500">{td.club_name!.includes(' · ') ? t.clubsUi.clubs : t.common.club}</p>
                   <p className="text-sm font-semibold text-gray-900">{td.club_name}</p>
                 </div>
               </div>
@@ -1124,7 +1124,7 @@ export default function CompeteScreen({
                           td.organizer_phone,
                           ((t as any).partner?.outOfLevelWhatsAppMessage ||
                             'Olá! Sou {playerName} (nível {playerLevel}). Queria inscrever-me no torneio "{tournamentName}" mas estou fora da categoria/nível. Podes adicionar-me manualmente?')
-                            .replace('{playerName}', player?.name || 'jogador')
+                            .replace('{playerName}', player?.name || t.common.player.toLowerCase())
                             .replace(
                               '{playerLevel}',
                               player?.level != null

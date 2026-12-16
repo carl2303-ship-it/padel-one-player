@@ -2,6 +2,7 @@
  * Funções para buscar e inscrever-se em aulas
  */
 import { supabase } from './supabase'
+import { getTranslations } from './translations'
 
 /** Busca user_id do player_account pelo telefone */
 export async function findPlayerUserIdByPhone(phone: string | null): Promise<string | null> {
@@ -515,7 +516,7 @@ export async function fetchAvailableClasses(clubId?: string | null, userId?: str
       professor: coach?.name || 'Sem professor', // TODO: traduzir
       professor_phone: coach?.phone || null,
       professor_avatar: professorAvatar,
-      club: club?.name || 'Clube',
+      club: club?.name || getTranslations().common.club,
       club_id: club?.id || '',
       club_description: club?.description || null,
       club_address: club?.address || null,
@@ -846,7 +847,7 @@ export async function fetchMyClasses(userId: string, playerAccountId?: string | 
       professor: coach?.name || cls.coach?.name || 'Sem professor',
       professor_phone: coach?.phone || null,
       professor_avatar: professorAvatar,
-      club: club?.name || 'Clube',
+      club: club?.name || getTranslations().common.club,
       club_id: club?.id || '',
       club_description: club?.description || null,
       club_address: club?.address || null,

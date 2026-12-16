@@ -493,7 +493,7 @@ export function GameCardPlaytomic({
           <div 
             className="mt-0.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white"
             style={{ backgroundColor: colors?.hex || '#9ca3af' }}
-            title={`Nível ${level.toFixed(2)}`}
+            title={`${t.profileUi.level} ${level.toFixed(2)}`}
           >
             {level.toFixed(2)}
           </div>

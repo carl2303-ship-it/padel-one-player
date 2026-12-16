@@ -911,7 +911,7 @@ async function createCourtBookingForGame(gameId: string): Promise<{
     await notifyManagerBookingCreated({
       ownerId: club.owner_id,
       bookingId: bookingData.id,
-      courtName: courtData?.name || 'Campo',
+      courtName: courtData?.name || getTranslations().miscUi.court,
       playerName: bookingName,
       scheduledAt: startDate.toISOString(),
     })
@@ -1203,7 +1203,7 @@ export async function createOpenGame(params: {
           gender: params.gender,
           scheduledAt: scheduledAtISO,
           clubId: params.clubId,
-          clubName: clubForNotif?.name || 'Clube',
+          clubName: clubForNotif?.name || getTranslations().common.club,
           gameType: params.gameType,
         }),
       }).then(async (resp) => {
@@ -1720,7 +1720,7 @@ export async function cancelOpenGame(gameId: string): Promise<boolean> {
         notifyPayload = {
           userId: club.owner_id,
           bookingId: booking!.id,
-          courtName: court?.name || 'Campo',
+          courtName: court?.name || getTranslations().miscUi.court,
           playerName: booking?.player1_name || booking?.booked_by_name || 'Cliente',
           playerNames: names.length ? names : undefined,
           scheduledAt: booking?.start_time || game.scheduled_at,
@@ -3006,7 +3006,7 @@ export async function fetchRewardTransactions(playerAccountId: string, limit: nu
       actionType: t.action_type,
       points: t.points,
       description: t.description || '',
-      clubName: (t.club as any)?.name || 'Clube',
+      clubName: (t.club as any)?.name || getTranslations().common.club,
       createdAt: t.created_at,
       expiresAt,
       remainingPoints: t.remaining_points ?? null,

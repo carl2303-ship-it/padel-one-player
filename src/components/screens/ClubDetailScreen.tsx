@@ -255,7 +255,7 @@ export default function ClubDetailScreen({ clubId, onBack, isSelected, isFavorit
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                title={`Localização de ${club.name}`}
+                title={`${cu.location}: ${club.name}`}
               />
             </div>
             {mapsUrl && (

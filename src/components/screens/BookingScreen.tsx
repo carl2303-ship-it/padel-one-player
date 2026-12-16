@@ -474,14 +474,14 @@ export default function BookingScreen({
               {selectedClub.photo_url_1 && (
                 <img
                   src={selectedClub.photo_url_1}
-                  alt="Instalações"
+                  alt={t.miscUi.facilities}
                   className="h-32 w-auto rounded-xl object-cover flex-shrink-0"
                 />
               )}
               {selectedClub.photo_url_2 && (
                 <img
                   src={selectedClub.photo_url_2}
-                  alt="Instalações"
+                  alt={t.miscUi.facilities}
                   className="h-32 w-auto rounded-xl object-cover flex-shrink-0"
                 />
               )}

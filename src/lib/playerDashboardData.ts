@@ -10,6 +10,7 @@ import {
 } from './resolveTeamPlayerNames'
 import { resolvePlayerAccountForUser } from './resolvePlayerAccount'
 import { normalizePhoneKey } from './phoneUtils'
+import { getTranslations } from './translations'
 
 /** Evita 2 cargas cargas simultâneas do mesmo dashboard (ex.: React Strict Mode). */
 const dashboardInflight = new Map<string, Promise<PlayerDashboardData>>()
@@ -436,7 +437,7 @@ async function fetchOpenGameMatches(playerAccountId: string, userId?: string): P
       const players = playersByGame.get(game.id) || []
       const count = players.length
       const club = clubsMap.get(game.club_id)
-      const courtName = courtsMap.get(game.court_id) || 'Campo'
+      const courtName = courtsMap.get(game.court_id) || getTranslations().miscUi.court
       const nameAt = (pos: number) => {
         const row = players.find((p) => p.position === pos)
         if (!row) return undefined

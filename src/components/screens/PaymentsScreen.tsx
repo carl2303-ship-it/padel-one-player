@@ -51,7 +51,7 @@ export default function PaymentsScreen({ player, userId, onBack }: { player: Pla
 
         setPayments(data.map((p: any) => ({
           ...p,
-          club_name: clubsMap[(p.open_games as any)?.club_id] || 'Clube',
+          club_name: clubsMap[(p.open_games as any)?.club_id] || t.common.club,
           game_date: (p.open_games as any)?.scheduled_at || null,
         })))
       }

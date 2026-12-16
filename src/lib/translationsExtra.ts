@@ -2556,6 +2556,8 @@ const miscUi = sec(
     noPointsRolling: 'Sem pontos nos últimos 12 meses',
     pointsAuto: 'Torneios e jogos validados geram pontos automaticamente.',
     colEvents: 'Evt',
+    facilities: 'Instalações',
+    court: 'Campo',
   },
   {
     team1Short: 'Team 1',
@@ -2573,6 +2575,8 @@ const miscUi = sec(
     noPointsRolling: 'No points in the last 12 months',
     pointsAuto: 'Tournaments and validated games earn points automatically.',
     colEvents: 'Evt',
+    facilities: 'Facilities',
+    court: 'Court',
   },
   {
     team1Short: 'Eq. 1',
@@ -2590,6 +2594,8 @@ const miscUi = sec(
     noPointsRolling: 'Sin puntos en los últimos 12 meses',
     pointsAuto: 'Los torneos y partidos validados generan puntos automáticamente.',
     colEvents: 'Evt',
+    facilities: 'Instalaciones',
+    court: 'Pista',
   },
   {
     team1Short: 'Éq. 1',
@@ -2607,6 +2613,8 @@ const miscUi = sec(
     noPointsRolling: 'Aucun point sur les 12 derniers mois',
     pointsAuto: 'Les tournois et matchs validés rapportent des points automatiquement.',
     colEvents: 'Évt',
+    facilities: 'Installations',
+    court: 'Terrain',
   },
 )
 
