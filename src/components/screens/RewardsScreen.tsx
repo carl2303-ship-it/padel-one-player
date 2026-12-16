@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { ArrowLeft, Gift, ShoppingBag, CheckCircle, AlertCircle, Star, X, Building2, Trophy } from 'lucide-react'
 import type { PlayerAccount } from '../../lib/supabase'
 import { useI18n } from '../../lib/i18nContext'
+import { fmt, LOCALE_BY_LANG } from '../../lib/translations'
 import RewardRuleModal from '../shared/RewardRuleModal'
 import InviteFriendsPanel from '../shared/InviteFriendsPanel'
 import {
@@ -11,27 +12,41 @@ import {
   type RuleExplainContent,
 } from '../../lib/gamificationRules'
 
-const EARN_ACTION_META: Record<string, { emoji: string; action: string; fallbackDesc: string }> = {
-  create_game: { emoji: '🎾', action: 'Criar um jogo aberto', fallbackDesc: 'Organiza um jogo e convida outros jogadores' },
-  join_game: { emoji: '🤝', action: 'Entrar num jogo', fallbackDesc: 'Junta-te a um jogo criado por outro jogador' },
-  submit_result: { emoji: '📝', action: 'Submeter resultado', fallbackDesc: 'Regista o resultado do jogo após terminar' },
-  confirm_result: { emoji: '✅', action: 'Confirmar resultado', fallbackDesc: 'Confirma o resultado submetido pela outra equipa' },
-  tournament_played: { emoji: '🏆', action: 'Participar num torneio', fallbackDesc: 'Inscreve-te e participa num torneio' },
-  bar_spend: { emoji: '🍺', action: 'Consumo no bar', fallbackDesc: 'Pontos por consumo no bar do clube' },
-  first_game: { emoji: '⭐', action: 'Primeiro jogo', fallbackDesc: 'Bónus pelo teu primeiro jogo na plataforma' },
-  streak_3: { emoji: '🔥', action: '3 jogos seguidos', fallbackDesc: 'Joga 3 jogos consecutivos numa semana' },
-  streak_7: { emoji: '💪', action: '7 jogos seguidos', fallbackDesc: 'Joga 7 jogos consecutivos' },
-  honor_bet_win: { emoji: '⚖️', action: 'Aposta de honra', fallbackDesc: 'Aposta opcional 15 créditos antes do jogo — vencedores recebem as apostas' },
-  full_month: { emoji: '📅', action: '4/4 do Mês', fallbackDesc: 'Participa em 100% dos torneios da tua categoria no mês civil' },
-  win_streak: { emoji: '🔥', action: 'Série de vitórias', fallbackDesc: 'Atinge marcos de vitórias consecutivas em jogos abertos (ex. 3)' },
-  streak_break: { emoji: '💥', action: 'Quebrar série', fallbackDesc: 'Derrota um jogador com série de 3+ vitórias' },
-  welcome_pack: { emoji: '🎁', action: 'Welcome Pack', fallbackDesc: 'Verifica o email real e activa notificações push (+100, 1x)' },
-  referral_bonus: { emoji: '🤝', action: 'Convidar amigo', fallbackDesc: 'Amigo activa email+push e joga o 1.º jogo validado (+75)' },
-  custom: { emoji: '🎁', action: 'Personalizado', fallbackDesc: 'Regra personalizada do clube' },
+const EARN_ACTION_EMOJI: Record<string, string> = {
+  create_game: '🎾',
+  join_game: '🤝',
+  submit_result: '📝',
+  confirm_result: '✅',
+  tournament_played: '🏆',
+  bar_spend: '🍺',
+  first_game: '⭐',
+  streak_3: '🔥',
+  streak_7: '💪',
+  honor_bet_win: '⚖️',
+  full_month: '📅',
+  win_streak: '🔥',
+  streak_break: '💥',
+  welcome_pack: '🎁',
+  referral_bonus: '🤝',
+  custom: '🎁',
 }
 
 export default function RewardsScreen({ player, onBack }: { player: PlayerAccount; onBack: () => void }) {
   const { t, language } = useI18n()
+  const ru = t.rewardsUi
+  const earnTable = ru.earn as Record<string, [string, string]>
+  const locale = LOCALE_BY_LANG[language]
+  const fmtDate = (d: string | Date, opts?: Intl.DateTimeFormatOptions) => new Date(d).toLocaleDateString(locale, opts)
+  const earnMeta = (actionType: string) => {
+    const row = earnTable[actionType]
+    return {
+      emoji: EARN_ACTION_EMOJI[actionType] || '🎁',
+      action: row ? row[0] : actionType,
+      fallbackDesc: row ? row[1] : ru.clubRule,
+    }
+  }
+  const badgeLabel = (def?: { id?: string; name_pt?: string; name_en?: string } | null, fallbackId?: string) =>
+    language === 'pt' ? def?.name_pt || fallbackId || '' : def?.name_en || def?.name_pt || fallbackId || ''
   const [activeTab, setActiveTab] = useState<'catalog' | 'history' | 'ledger' | 'invites'>('catalog')
   const [catalogItems, setCatalogItems] = useState<import('../../lib/openGames').CatalogItem[]>([])
   const [pointsByClub, setPointsByClub] = useState<Map<string, number>>(new Map())
@@ -62,14 +77,14 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   const tier = getRewardTier(totalPoints)
 
   const CATEGORY_LABELS: Record<string, { emoji: string; label: string }> = {
-    drink: { emoji: '🍺', label: 'Bebidas' },
-    food: { emoji: '🍕', label: 'Comida' },
+    drink: { emoji: '🍺', label: ru.catBeverages },
+    food: { emoji: '🍕', label: ru.catFood },
     court: { emoji: '🏟️', label: t.games.court },
-    merchandise: { emoji: '👕', label: 'Merchandise' },
-    lesson: { emoji: '🎓', label: 'Aulas' },
-    discount: { emoji: '💰', label: 'Descontos' },
-    experience: { emoji: '✨', label: 'Experiências' },
-    other: { emoji: '🎁', label: 'Outros' },
+    merchandise: { emoji: '👕', label: ru.catMerch },
+    lesson: { emoji: '🎓', label: ru.catLessons },
+    discount: { emoji: '💰', label: ru.catDiscounts },
+    experience: { emoji: '✨', label: ru.catExperiences },
+    other: { emoji: '🎁', label: ru.catOther },
   }
 
   useEffect(() => {
@@ -120,7 +135,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       const { redeemReward } = await import('../../lib/openGames')
       const result = await redeemReward(item.id, player.id)
       if (result.success) {
-        setSuccessMessage(`✅ Resgataste "${result.itemTitle}"! Gastaste ${result.pointsSpent} pontos. Restam ${result.remainingPoints} pontos. ${t.common.rewardAskTo}: ${ownerDisplayName(item)}.`)
+        setSuccessMessage(`✅ ${fmt(ru.redeemSuccess, { title: result.itemTitle ?? item.title, spent: result.pointsSpent ?? item.cost_points, left: result.remainingPoints ?? 0 })} ${t.common.rewardAskTo}: ${ownerDisplayName(item)}.`)
         // Refresh data
         await loadData()
         // Auto-dismiss after 5 seconds
@@ -178,10 +193,10 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   })
 
   const STATUS_LABELS: Record<string, { label: string; color: string; emoji: string }> = {
-    pending: { label: 'Pendente', color: 'text-yellow-600 bg-yellow-50', emoji: '⏳' },
-    approved: { label: 'Aprovado', color: 'text-green-600 bg-green-50', emoji: '✅' },
-    used: { label: 'Utilizado', color: 'text-blue-600 bg-blue-50', emoji: '🎉' },
-    cancelled: { label: 'Cancelado', color: 'text-red-600 bg-red-50', emoji: '❌' },
+    pending: { label: ru.statusPending, color: 'text-yellow-600 bg-yellow-50', emoji: '⏳' },
+    approved: { label: ru.statusApproved, color: 'text-green-600 bg-green-50', emoji: '✅' },
+    used: { label: ru.statusUsed, color: 'text-blue-600 bg-blue-50', emoji: '🎉' },
+    cancelled: { label: ru.statusCancelled, color: 'text-red-600 bg-red-50', emoji: '❌' },
   }
 
   return (
@@ -192,7 +207,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           <ArrowLeft className="w-5 h-5 text-gray-700" />
         </button>
         <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-          🎁 Gastar os meus pontos
+          🎁 {ru.title}
         </h1>
       </div>
 
@@ -205,8 +220,8 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             </p>
             <p className={`text-4xl font-bold ${tier.textColor}`}>{totalPoints}</p>
             <p className={`text-xs mt-1 ${tier.textColor} opacity-70`}>{creditCutoff?.from
-                ? `pontos desde ${creditCutoff.from.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })} (válidos 12 meses)`
-                : 'pontos disponíveis (válidos 12 meses)'}</p>
+                ? fmt(ru.pointsSince, { date: fmtDate(creditCutoff.from, { day: 'numeric', month: 'long', year: 'numeric' }) })
+                : ru.pointsAvailable}</p>
           </div>
           {pointsByClub.size > 1 && (
             <div className="text-right space-y-1">
@@ -228,7 +243,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
         className="w-full py-3 rounded-xl border-2 border-dashed border-amber-300 bg-amber-50 hover:bg-amber-100 transition-colors flex items-center justify-center gap-2"
       >
         <span className="text-lg">💡</span>
-        <span className="text-sm font-semibold text-amber-700">Como ganhar pontos?</span>
+        <span className="text-sm font-semibold text-amber-700">{ru.howToEarnBtn}</span>
       </button>
 
       {/* Modal Como Ganhar Pontos */}
@@ -237,7 +252,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           <div className="bg-white w-full sm:max-w-md sm:rounded-2xl h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[85vh] overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]" onClick={e => e.stopPropagation()}>
             <div className="sticky top-0 z-10 bg-white border-b border-gray-100 px-5 pb-4 pt-[max(1rem,env(safe-area-inset-top))] sm:pt-4 flex items-center justify-between sm:rounded-t-2xl">
               <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-                💡 Como ganhar pontos
+                💡 {ru.howToEarnTitle}
               </h2>
               <button onClick={() => setShowHowToEarn(false)} className="p-1.5 rounded-full hover:bg-gray-100">
                 <X className="w-5 h-5 text-gray-500" />
@@ -247,23 +262,19 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               {earnRules.length === 0 ? (
                 <div className="text-center py-10 px-2">
                   <Gift className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                  <p className="text-sm font-medium text-gray-700">Nenhuma forma activa de ganhar pontos</p>
+                  <p className="text-sm font-medium text-gray-700">{ru.noEarnRules}</p>
                   <p className="text-xs text-gray-400 mt-2 leading-relaxed">
-                    O programa de recompensas é definido pelo clube no Manager. Quando houver regras activas, aparecem aqui.
+                    {ru.noEarnRulesHint}
                   </p>
                 </div>
               ) : (
                 <>
                   {earnRules.map((rule) => {
-                    const meta = EARN_ACTION_META[rule.actionType] || {
-                      emoji: '🎁',
-                      action: rule.actionType,
-                      fallbackDesc: 'Regra do clube',
-                    }
+                    const meta = earnMeta(rule.actionType)
                     const desc =
                       rule.description ||
                       (rule.actionType === 'bar_spend' && rule.spendThreshold
-                        ? `Por cada ${rule.spendThreshold}€ gastos no bar do clube`
+                        ? fmt(ru.barSpendDesc, { n: rule.spendThreshold })
                         : meta.fallbackDesc)
                     const pointsLabel =
                       rule.points === rule.pointsMax
@@ -294,14 +305,14 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                             </span>
                           </div>
                           <p className="text-[11px] text-gray-500 mt-0.5">{desc}</p>
-                          <p className="text-[10px] text-red-500 font-medium mt-1">Ver regras →</p>
+                          <p className="text-[10px] text-red-500 font-medium mt-1">{ru.seeRules}</p>
                         </div>
                       </button>
                     )
                   })}
 
                   <div className="mt-4 pt-4 border-t border-gray-200">
-                    <p className="text-sm font-bold text-gray-800 mb-3">🏅 Níveis de Recompensa</p>
+                    <p className="text-sm font-bold text-gray-800 mb-3">🏅 {ru.tiersTitle}</p>
                     <div className="grid grid-cols-2 gap-2">
                       {[
                         { name: 'Silver', emoji: '🥈', min: 0, color: 'bg-gray-100 text-gray-700' },
@@ -312,15 +323,15 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                         <div key={tierRow.name} className={`p-3 rounded-xl ${tierRow.color} text-center`}>
                           <span className="text-xl">{tierRow.emoji}</span>
                           <p className="text-xs font-bold mt-1">{tierRow.name}</p>
-                          <p className="text-[10px] opacity-70">{tierRow.min}+ pontos</p>
+                          <p className="text-[10px] opacity-70">{fmt(ru.tierPoints, { n: tierRow.min })}</p>
                         </div>
                       ))}
                     </div>
                   </div>
 
                   <p className="text-[10px] text-gray-400 text-center mt-3">
-                    Os pontos por acção vêm das regras activas no Manager e podem variar por clube.
-                    {creditCutoff?.from ? `Só contam pontos atribuídos desde ${creditCutoff.from.toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric' })}. ` : ''}Créditos/pontos expiram 12 meses após a atribuição — o saldo só conta os não expirados.
+                    {ru.earnFootnote}{' '}
+                    {creditCutoff?.from ? fmt(ru.earnFootnoteSince, { date: fmtDate(creditCutoff.from, { day: 'numeric', month: 'long', year: 'numeric' }) }) : ''}{ru.earnFootnoteExpiry}
                   </p>
                 </>
               )}
@@ -336,7 +347,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           <CheckCircle className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-green-800">{successMessage}</p>
-            <button onClick={() => setSuccessMessage(null)} className="text-xs text-green-600 mt-1 underline">Fechar</button>
+            <button onClick={() => setSuccessMessage(null)} className="text-xs text-green-600 mt-1 underline">{t.common.close}</button>
           </div>
         </div>
       )}
@@ -344,11 +355,11 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       {/* Badges ganhos (sempre visível) */}
       <div className="rounded-xl border border-amber-200 bg-amber-50 p-3" id="rewards-badges">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-sm font-bold text-amber-900">🏅 Os meus badges</p>
-          <span className="text-[11px] text-amber-700">{myBadges.length} activo{myBadges.length === 1 ? '' : 's'}</span>
+          <p className="text-sm font-bold text-amber-900">🏅 {ru.myBadges}</p>
+          <span className="text-[11px] text-amber-700">{fmt(myBadges.length === 1 ? ru.badgesActiveOne : ru.badgesActiveMany, { n: myBadges.length })}</span>
         </div>
         {badgeCatalog.length === 0 && myBadges.length === 0 ? (
-          <p className="text-xs text-amber-800/80">Ainda sem badges. Joga torneios e jogos abertos para desbloquear.</p>
+          <p className="text-xs text-amber-800/80">{ru.noBadgesCatalog}</p>
         ) : (
           <div className="grid grid-cols-2 gap-2">
             {(badgeCatalog.length > 0
@@ -356,7 +367,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               : myBadges.map((b) => b.badge).filter(Boolean) as import('../../lib/gamification').BadgeDef[]
             ).map((def) => {
               const owned = myBadges.find((b) => b.badge_id === def.id)
-              const label = language === 'en' ? def.name_en || def.name_pt : def.name_pt || def.id
+              const label = badgeLabel(def, def.id)
               return (
                 <button
                   type="button"
@@ -375,9 +386,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                       <p className="text-[10px] text-gray-500">
                         {owned
                           ? owned.expires_at
-                            ? `Ganho · até ${new Date(owned.expires_at).toLocaleDateString('pt-PT')}`
-                            : `Ganho em ${new Date(owned.awarded_at).toLocaleDateString('pt-PT')}`
-                          : 'Por desbloquear'}
+                            ? fmt(ru.badgeEarnedUntil, { date: fmtDate(owned.expires_at) })
+                            : fmt(ru.badgeEarnedOn, { date: fmtDate(owned.awarded_at) })
+                          : ru.badgeLocked}
                       </p>
                     </div>
                   </div>
@@ -387,7 +398,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           </div>
         )}
         {myBadges.length === 0 && (
-          <p className="text-[11px] text-amber-800/80 mt-2">Ainda não ganhaste nenhum badge — toca num para ver como ganhar.</p>
+          <p className="text-[11px] text-amber-800/80 mt-2">{ru.noBadgesTapHint}</p>
         )}
       </div>
 
@@ -399,7 +410,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             activeTab === 'catalog' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
           }`}
         >
-          🎁 Loja
+          🎁 {ru.tabShop}
         </button>
         <button
           onClick={() => setActiveTab('invites')}
@@ -407,7 +418,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             activeTab === 'invites' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
           }`}
         >
-          🤝 Convidar
+          🤝 {ru.tabInvite}
         </button>
         <button
           onClick={() => setActiveTab('ledger')}
@@ -415,7 +426,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             activeTab === 'ledger' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
           }`}
         >
-          📒 Créditos
+          📒 {ru.tabCredits}
         </button>
         <button
           onClick={() => setActiveTab('history')}
@@ -423,7 +434,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             activeTab === 'history' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
           }`}
         >
-          📋 Resgates
+          📋 {ru.tabRedemptions}
         </button>
       </div>
 
@@ -454,7 +465,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                   filterCategory === 'all' ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
-                Todos
+                {t.common.all}
               </button>
               {Object.entries(CATEGORY_LABELS).map(([key, { emoji, label }]) => {
                 const count = catalogItems.filter(i => i.category === key).length
@@ -477,8 +488,8 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           {filteredItems.length === 0 ? (
             <div className="text-center py-12">
               <Gift className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 font-medium">Nenhuma recompensa disponível</p>
-              <p className="text-xs text-gray-400 mt-1">Joga mais para acumular pontos e desbloquear recompensas!</p>
+              <p className="text-gray-500 font-medium">{ru.noRewards}</p>
+              <p className="text-xs text-gray-400 mt-1">{ru.noRewardsHint}</p>
             </div>
           ) : (
             // Render items grouped by owner (club or organizer)
@@ -497,7 +508,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                           <p className="text-[10px] text-gray-400 leading-none">{ownerTypeLabel(groupOwner)}</p>
                         </div>
                       </div>
-                      <p className="text-xs font-medium text-gray-500 flex-shrink-0 ml-2">{availablePointsFor(groupOwner)} pts disponíveis</p>
+                      <p className="text-xs font-medium text-gray-500 flex-shrink-0 ml-2">{fmt(ru.pointsAvailableShort, { n: availablePointsFor(groupOwner) })}</p>
                     </div>
                   )}
 
@@ -539,7 +550,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                                 <Star className="w-3.5 h-3.5" /> {item.cost_points} pts
                               </span>
                               {item.stock !== null && (
-                                <span className="text-[10px] text-gray-400">Stock: {item.stock}</span>
+                                <span className="text-[10px] text-gray-400">{fmt(ru.stock, { n: item.stock })}</span>
                               )}
                             </div>
 
@@ -565,11 +576,11 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                               }`}
                             >
                               {isRedeeming ? (
-                                <><div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div> A resgatar...</>
+                                <><div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div> {ru.redeeming}</>
                               ) : canAfford ? (
-                                <><ShoppingBag className="w-3.5 h-3.5" /> Resgatar</>
+                                <><ShoppingBag className="w-3.5 h-3.5" /> {ru.redeem}</>
                               ) : (
-                                <><AlertCircle className="w-3.5 h-3.5" /> Pontos insuficientes</>
+                                <><AlertCircle className="w-3.5 h-3.5" /> {ru.insufficient}</>
                               )}
                             </button>
                           </div>
@@ -588,22 +599,22 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       {activeTab === 'ledger' && !loading && (
         <div className="space-y-4">
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Movimentos de créditos</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{ru.movements}</p>
             {ledger.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-6">Ainda sem movimentos.</p>
+              <p className="text-sm text-gray-400 text-center py-6">{ru.noMovements}</p>
             ) : (
               <div className="space-y-2">
                 {ledger.map((tx) => (
                   <div key={tx.id} className={`rounded-xl border p-3 flex items-start gap-3 ${tx.expired || (creditCutoff?.from && tx.points > 0 && new Date(tx.createdAt) < creditCutoff.from) ? 'border-gray-100 bg-gray-50 opacity-60' : 'border-gray-200 bg-white'}`}>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{tx.description || tx.actionType}</p>
+                      <p className="text-sm font-medium text-gray-900 truncate">{language !== 'pt' && earnTable[tx.actionType] ? earnTable[tx.actionType][0] : tx.description || tx.actionType}</p>
                       <p className="text-[11px] text-gray-500 mt-0.5">
-                        {tx.clubName} · {new Date(tx.createdAt).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}
-                        {tx.expiresAt ? ` · expira ${new Date(tx.expiresAt).toLocaleDateString('pt-PT')}` : ''}
-                        {tx.expired ? ' · expirado' : ''}
-                        {!tx.expired && creditCutoff?.from && tx.points > 0 && new Date(tx.createdAt) < creditCutoff.from ? ' · anterior ao período (não conta)' : ''}
+                        {tx.clubName} · {fmtDate(tx.createdAt, { day: '2-digit', month: 'short', year: 'numeric' })}
+                        {tx.expiresAt ? ` · ${fmt(ru.expiresOn, { date: fmtDate(tx.expiresAt) })}` : ''}
+                        {tx.expired ? ` · ${ru.expired}` : ''}
+                        {!tx.expired && creditCutoff?.from && tx.points > 0 && new Date(tx.createdAt) < creditCutoff.from ? ` · ${ru.beforePeriod}` : ''}
                       </p>
-                      <p className="text-[10px] text-gray-400 mt-0.5">origem: {tx.actionType}</p>
+                      <p className="text-[10px] text-gray-400 mt-0.5">{fmt(ru.origin, { x: tx.actionType })}</p>
                     </div>
                     <span className={`text-sm font-bold flex-shrink-0 ${tx.points >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
                       {tx.points >= 0 ? '+' : ''}{tx.points}
@@ -614,9 +625,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             )}
           </div>
           <div>
-            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Histórico de badges</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{ru.badgeHistory}</p>
             {badgeEvents.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-6">Ainda sem badges.</p>
+              <p className="text-sm text-gray-400 text-center py-6">{ru.noBadgeHistory}</p>
             ) : (
               <div className="space-y-2">
                 {badgeEvents.map((ev) => (
@@ -635,10 +646,10 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                     <span className="text-xl">{ev.badge?.icon || '🏅'}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900">
-                        {language === 'en' ? ev.badge?.name_en || ev.badge?.name_pt : ev.badge?.name_pt || ev.badge_id}
+                        {badgeLabel(ev.badge, ev.badge_id)}
                       </p>
                       <p className="text-[11px] text-gray-500">
-                        {ev.event_type} · {new Date(ev.created_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}
+                        {ev.event_type === 'awarded' ? ru.badgeEventAwarded : ev.event_type === 'expired' ? ru.badgeEventExpired : ev.event_type === 'revoked' ? ru.badgeEventRevoked : ev.event_type} · {fmtDate(ev.created_at, { day: '2-digit', month: 'short', year: 'numeric' })}
                         {ev.source_type ? ` · ${ev.source_type}` : ''}
                       </p>
                     </div>
@@ -656,8 +667,8 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           {redemptions.length === 0 ? (
             <div className="text-center py-12">
               <ShoppingBag className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-              <p className="text-gray-500 font-medium">Nenhum resgate ainda</p>
-              <p className="text-xs text-gray-400 mt-1">Quando resgatares uma recompensa, aparecerá aqui.</p>
+              <p className="text-gray-500 font-medium">{ru.noRedemptions}</p>
+              <p className="text-xs text-gray-400 mt-1">{ru.noRedemptionsHint}</p>
             </div>
           ) : (
             redemptions.map(r => {
@@ -669,7 +680,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">{r.item_title}</p>
-                    <p className="text-[11px] text-gray-500">{r.owner_name || (r.owner_type === 'club' ? t.common.rewardTypeClub : t.common.rewardOrganizerFallback)} · {new Date(r.redeemed_at).toLocaleDateString('pt-PT', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
+                    <p className="text-[11px] text-gray-500">{r.owner_name || (r.owner_type === 'club' ? t.common.rewardTypeClub : t.common.rewardOrganizerFallback)} · {fmtDate(r.redeemed_at, { day: '2-digit', month: 'short', year: 'numeric' })}</p>
                   </div>
                   <div className="text-right flex-shrink-0">
                     <p className="text-sm font-bold text-red-600">-{r.points_spent} pts</p>
@@ -720,12 +731,12 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               </div>
 
               <div className="bg-red-50 rounded-lg p-3 flex items-center justify-between">
-                <span className="text-sm text-red-700 font-medium">Custo:</span>
-                <span className="text-lg font-bold text-red-600">{confirmItem.cost_points} pontos</span>
+                <span className="text-sm text-red-700 font-medium">{ru.cost}</span>
+                <span className="text-lg font-bold text-red-600">{fmt(ru.costPoints, { n: confirmItem.cost_points })}</span>
               </div>
 
               <div className="bg-gray-50 rounded-lg p-3 flex items-center justify-between">
-                <span className="text-sm text-gray-600">Pontos após resgate:</span>
+                <span className="text-sm text-gray-600">{ru.pointsAfter}</span>
                 <span className="text-lg font-bold text-gray-800">
                   {availablePointsFor(confirmItem) - confirmItem.cost_points}
                 </span>
@@ -744,9 +755,9 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
                   className="flex-1 py-3 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition-colors flex items-center justify-center gap-2"
                 >
                   {redeeming ? (
-                    <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div> A processar...</>
+                    <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div> {ru.processing}</>
                   ) : (
-                    <><Gift className="w-4 h-4" /> Confirmar resgate</>
+                    <><Gift className="w-4 h-4" /> {ru.confirmRedeem}</>
                   )}
                 </button>
               </div>

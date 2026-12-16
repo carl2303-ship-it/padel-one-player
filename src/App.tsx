@@ -17,6 +17,7 @@ import PublicTournamentPage, { PublicTournamentsListPage } from './components/Pu
 import { blogPath, clubsPath, organizersPath, parseBlogPath, parseClubsPath, parseOrganizersPath } from './lib/store'
 import { parseTournamentPath } from './lib/publicTournaments'
 import type { Language } from './lib/translations'
+import { fmt, LOCALE_BY_LANG } from './lib/translations'
 
 // Ecrãs extraídos para ficheiros próprios e carregados sob demanda (code-splitting).
 // Cada um só é descarregado quando o utilizador realmente navega para lá.
@@ -495,13 +496,13 @@ function App() {
       window.history.replaceState({}, '', window.location.pathname)
       // Show success and navigate to games
       setTimeout(() => {
-        alert(t.payments.paymentSuccess)
+        alert(t.games.paymentSuccess)
         setCurrentScreen('games')
       }, 500)
     } else if (paymentStatus === 'cancelled') {
       window.history.replaceState({}, '', window.location.pathname)
       setTimeout(() => {
-        alert(t.payments.paymentCancelled)
+        alert(t.games.paymentCancelled)
       }, 500)
     }
   }, [])
@@ -1723,7 +1724,7 @@ function App() {
                   setDmOtherUserId(otherUserId)
                   setCurrentScreen('direct-chat')
                 } else {
-                  alert(result.error || 'Não foi possível abrir a conversa')
+                  alert(result.error || t.appUi.openChatFail)
                 }
               }}
             />
@@ -2301,6 +2302,7 @@ function LevelAndRankingCards({
   levelLabel: string
   reliabilityLabel: string
 }) {
+  const { t } = useI18n()
   const [rank12m, setRank12m] = useState<{ position: number; totalPoints: number; totalPlayers: number } | null>(null)
   const [rankLoading, setRankLoading] = useState(false)
 
@@ -2370,8 +2372,8 @@ function LevelAndRankingCards({
             <p className="text-3xl font-bold leading-none text-white">{positionLabel}</p>
             <p className="text-[11px] mt-2 text-white/90">
               {rank12m && rank12m.position > 0
-                ? `${Math.round(rank12m.totalPoints)} pts · ${rank12m.totalPlayers} jogadores`
-                : 'Sem pontos ainda'}
+                ? fmt(t.appUi.rankSummary, { pts: Math.round(rank12m.totalPoints), n: rank12m.totalPlayers })
+                : t.appUi.noPointsYet}
             </p>
           </>
         )}
@@ -2441,7 +2443,7 @@ function HomeScreen({
   canLearn?: boolean
   canRewards?: boolean
 }) {
-  const { t } = useI18n()
+  const { t, language } = useI18n()
   const [followingCount, setFollowingCount] = useState(0)
   const [followersCount, setFollowersCount] = useState(0)
   const [nearbyFullClubs, setNearbyFullClubs] = useState<NearbyFullClub[]>([])
@@ -2571,7 +2573,7 @@ function HomeScreen({
       })
     }
     if (evalResult.welcome?.success && evalResult.welcome.claimed) {
-      setWelcomeMsg(`Welcome Pack activado! +${evalResult.welcome.points || 100} créditos`)
+      setWelcomeMsg(fmt(t.appUi.welcomeAwarded, { n: evalResult.welcome.points || 100 }))
       const { fetchPlayerRewards } = await import('./lib/openGames')
       const data = await fetchPlayerRewards(player.id)
       setRewardData(data)
@@ -2580,7 +2582,7 @@ function HomeScreen({
 
   const handleWelcomeVerifyEmail = async () => {
     if (!player?.email) {
-      setWelcomeMsg('Adiciona um email real nas Definições do perfil')
+      setWelcomeMsg(t.appUi.welcomeAddEmail)
       return
     }
     setWelcomeBusy('email')
@@ -2592,8 +2594,8 @@ function HomeScreen({
       await refreshWelcomeStatus()
       setWelcomeMsg(
         resend.ok
-          ? 'Enviámos o email de verificação. Abre o link e volta à app.'
-          : (resend.error || 'Não foi possível reenviar. Confirma o email nas Definições.'),
+          ? t.appUi.welcomeEmailSent
+          : (resend.error || t.appUi.welcomeResendFail),
       )
     } finally {
       setWelcomeBusy(null)
@@ -2608,9 +2610,9 @@ function HomeScreen({
       const ok = await subscribeToPush(player.id)
       if (ok) {
         await refreshWelcomeStatus()
-        setWelcomeMsg('Notificações activas')
+        setWelcomeMsg(t.appUi.welcomePushOn)
       } else {
-        setWelcomeMsg('Não foi possível activar. Verifica as permissões do browser.')
+        setWelcomeMsg(t.appUi.welcomePushFail)
       }
     } finally {
       setWelcomeBusy(null)
@@ -2692,7 +2694,7 @@ function HomeScreen({
       await onRefresh()
       alert(
         result?.awaitingConfirmation
-          ? `Aceitaste o convite! Aguarda que ${result.requesterName || 'o parceiro'} confirme a inscrição da dupla.`
+          ? fmt(t.appUi.acceptedAwait, { name: result.requesterName || t.appUi.thePartner })
           : ((t as any).partner?.pairCreatedSuccess || 'Dupla criada e inscrita com sucesso.'),
       )
     } catch (error: any) {
@@ -2725,7 +2727,7 @@ function HomeScreen({
           : ((t as any).partner?.pairCreatedPayment || 'Inscrição criada. Completa o pagamento para confirmar.'),
       )
     } catch (error: any) {
-      alert(error?.message || 'Não foi possível confirmar a inscrição.')
+      alert(error?.message || t.appUi.confirmRegFail)
     }
   }
 
@@ -2770,9 +2772,9 @@ function HomeScreen({
         <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-4 shadow-sm">
           <div className="flex items-start justify-between gap-3 mb-3">
             <div>
-              <p className="text-sm font-bold text-gray-900">Clubes perto de ti</p>
+              <p className="text-sm font-bold text-gray-900">{t.appUi.nearbyTitle}</p>
               <p className="text-xs text-gray-500 mt-0.5">
-                Encontrámos {nearbyFullClubs.length} clube{nearbyFullClubs.length > 1 ? 's' : ''} com reservas a menos de 50 km.
+                {fmt(nearbyFullClubs.length > 1 ? t.appUi.nearbyMany : t.appUi.nearbyOne, { n: nearbyFullClubs.length })}
               </p>
             </div>
             <button
@@ -2780,7 +2782,7 @@ function HomeScreen({
               onClick={() => setNearbyClubsDismissed(true)}
               className="text-xs text-gray-400 hover:text-gray-600"
             >
-              Fechar
+              {t.common.close}
             </button>
           </div>
           <div className="space-y-2">
@@ -2825,7 +2827,7 @@ function HomeScreen({
         )}
         <ActionButton icon={Trophy} label={t.home.tournaments} color="amber" onClick={onOpenCompete} />
         <ActionButton icon={Gamepad2} label={t.home.findGame} color="purple" emoji="🎾" onClick={onOpenFindGame} />
-        <ActionButton icon={Target} label="Resultados" color="rose" emoji="📊" onClick={onOpenMyResults} />
+        <ActionButton icon={Target} label={t.results.title} color="rose" emoji="📊" onClick={onOpenMyResults} />
         <ActionButton icon={Target} label={t.common.quickResult} color="emerald" emoji="✍️" onClick={onOpenGameResults} />
         <ActionButton icon={TrendingUp} label={t.home.rankings} color="rose" onClick={onOpenRankings} />
         <ActionButton
@@ -2919,17 +2921,17 @@ function HomeScreen({
         <div className="card p-3 text-center">
           <p className="text-lg mb-0.5">🎾</p>
           <p className="text-xl font-bold text-gray-900">{totalMatches}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Jogos</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{t.home.games}</p>
         </div>
         <div className="card p-3 text-center">
           <p className="text-lg mb-0.5">🏆</p>
           <p className="text-xl font-bold text-green-600">{wins}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Vitórias</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{t.home.wins}</p>
         </div>
         <div className="card p-3 text-center">
           <p className="text-lg mb-0.5">📊</p>
           <p className="text-xl font-bold text-blue-600">{winRate}%</p>
-          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">Vitórias %</p>
+          <p className="text-[10px] text-gray-500 mt-0.5 font-medium">{t.home.wins} %</p>
         </div>
         <div className="card p-3 text-center cursor-pointer hover:bg-gray-50 transition-colors" onClick={() => userId && onOpenFollowsList(userId)}>
           <p className="text-lg mb-0.5">👀</p>
@@ -2949,17 +2951,17 @@ function HomeScreen({
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
-                <span>🎁</span> Welcome Pack · +100 créditos
+                <span>🎁</span> {t.appUi.packTitle}
               </p>
               <p className="text-xs text-gray-500 mt-0.5">
-                Completa o checklist para activar (1 vez). Créditos válidos 12 meses.
+                {t.appUi.packDesc}
               </p>
             </div>
           </div>
           <ul className="space-y-2">
             <li className="flex items-center justify-between gap-2">
               <span className={`text-xs font-medium ${welcomeStatus.emailVerified ? 'text-green-700' : 'text-gray-700'}`}>
-                {welcomeStatus.emailVerified ? '✓' : '○'} Email verificado (real)
+                {welcomeStatus.emailVerified ? '✓' : '○'} {t.appUi.packEmail}
               </span>
               {!welcomeStatus.emailVerified && (
                 <button
@@ -2968,13 +2970,13 @@ function HomeScreen({
                   onClick={handleWelcomeVerifyEmail}
                   className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-800 hover:bg-amber-50 disabled:opacity-60"
                 >
-                  {welcomeBusy === 'email' ? '…' : 'Verificar'}
+                  {welcomeBusy === 'email' ? '…' : t.appUi.packVerify}
                 </button>
               )}
             </li>
             <li className="flex items-center justify-between gap-2">
               <span className={`text-xs font-medium ${welcomeStatus.pushOk ? 'text-green-700' : 'text-gray-700'}`}>
-                {welcomeStatus.pushOk ? '✓' : '○'} Notificações push activas
+                {welcomeStatus.pushOk ? '✓' : '○'} {t.appUi.packPush}
               </span>
               {!welcomeStatus.pushOk && (
                 <button
@@ -2983,7 +2985,7 @@ function HomeScreen({
                   onClick={handleWelcomeEnablePush}
                   className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-red-600 text-white hover:bg-red-700 disabled:opacity-60"
                 >
-                  {welcomeBusy === 'push' ? '…' : 'Activar'}
+                  {welcomeBusy === 'push' ? '…' : t.appUi.packEnable}
                 </button>
               )}
             </li>
@@ -2996,7 +2998,7 @@ function HomeScreen({
             onClick={onOpenInviteFriends}
             className="w-full text-[11px] font-semibold text-red-600 underline"
           >
-            Ver regras e convites →
+            {t.invite.seeRulesInvites}
           </button>
         </div>
       )}
@@ -3012,9 +3014,9 @@ function HomeScreen({
             <p className={`text-4xl font-bold ${rewardTier.textColor}`}>{rewardPoints}</p>
           </div>
           <div className="flex items-center gap-2">
-            {wins >= 50 && <span className="text-3xl" title="50+ Vitórias">🏆</span>}
-            {wins >= 100 && <span className="text-3xl" title="100+ Vitórias">🥇</span>}
-            {totalMatches >= 100 && <span className="text-3xl" title="100+ Jogos">⭐</span>}
+            {wins >= 50 && <span className="text-3xl" title={`50+ ${t.home.wins}`}>🏆</span>}
+            {wins >= 100 && <span className="text-3xl" title={`100+ ${t.home.wins}`}>🥇</span>}
+            {totalMatches >= 100 && <span className="text-3xl" title={`100+ ${t.home.games}`}>⭐</span>}
             {wins < 50 && totalMatches < 100 && <span className="text-2xl opacity-30">🏅</span>}
           </div>
         </div>
@@ -3033,7 +3035,7 @@ function HomeScreen({
           onClick={(e) => { e.stopPropagation(); onOpenInviteFriends() }}
           className="mt-2 w-full py-2.5 rounded-lg bg-white/80 hover:bg-white text-sm font-semibold text-gray-900 flex items-center justify-center gap-2 border border-black/5 transition-colors"
         >
-          🤝 Convidar Amigo <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+75</span>
+          🤝 {t.invite.title} <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+75</span>
         </button>
       </div>
       )}
@@ -3042,13 +3044,13 @@ function HomeScreen({
         <p className="text-sm font-medium mb-1 flex items-center gap-1.5 text-gray-700">
           <span className="text-lg">🎁</span> Rewards
         </p>
-        <p className="text-xs text-gray-500">Convida amigos e ganha +75 créditos por cada um que jogue o 1.º jogo.</p>
+        <p className="text-xs text-gray-500">{t.invite.cardDesc}</p>
         <button
           type="button"
           onClick={onOpenInviteFriends}
           className="mt-3 w-full py-2.5 rounded-lg bg-white hover:bg-gray-50 text-sm font-semibold text-gray-900 flex items-center justify-center gap-2 border border-black/5 transition-colors"
         >
-          🤝 Convidar Amigo <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+75</span>
+          🤝 {t.invite.title} <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+75</span>
         </button>
       </div>
       )}
@@ -3210,7 +3212,7 @@ function HomeScreen({
                         onClick={() => { if (inv.requester_user_id) onOpenPlayerProfile(inv.requester_user_id) }}
                       >{inv.requester_name || 'Jogador'}</button>
                       {' '}{(t as any).partner?.invitedYouTo || 'convidou-te para o torneio'}{' '}
-                      <span className="font-semibold">{inv.tournament_name || 'Torneio'}</span>
+                      <span className="font-semibold">{inv.tournament_name || t.appUi.tournamentFallback}</span>
                       {inv.category_name ? (
                         <span className="text-gray-600"> · {inv.category_name}</span>
                       ) : null}
@@ -3268,7 +3270,7 @@ function HomeScreen({
               )
             })}
             {homePartnerActionCount > 5 && (
-              <p className="text-xs text-gray-500 text-center">+{homePartnerActionCount - 5} mais em Competir</p>
+              <p className="text-xs text-gray-500 text-center">{fmt(t.appUi.moreInCompete, { n: homePartnerActionCount - 5 })}</p>
             )}
           </div>
         )}
@@ -3293,7 +3295,7 @@ function HomeScreen({
             </span>
           </div>
           <div className="space-y-3">
-            <p className="text-xs text-gray-600">Foste convidado para torneios exclusivos. Vê os detalhes antes de aceitar.</p>
+            <p className="text-xs text-gray-600">{t.appUi.tournamentInviteIntro}</p>
             {homeTournamentInvites.slice(0, 5).map(inv => (
               <div key={inv.tournament_id} className="p-3 bg-white rounded-xl border border-amber-100">
                 <div className="flex items-center gap-3">
@@ -3305,14 +3307,14 @@ function HomeScreen({
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-semibold text-gray-900 truncate">{inv.tournament_name || 'Torneio'}</p>
+                    <p className="text-sm font-semibold text-gray-900 truncate">{inv.tournament_name || t.appUi.tournamentFallback}</p>
                     {inv.tournament_start_date && (
                       <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                         <Calendar className="w-3 h-3" />
-                        {new Date(inv.tournament_start_date).toLocaleDateString('pt-PT')}
+                        {new Date(inv.tournament_start_date).toLocaleDateString(LOCALE_BY_LANG[language])}
                       </p>
                     )}
-                    <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-700 rounded-full">Convite pendente</span>
+                    <span className="inline-block mt-1 px-2 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-700 rounded-full">{t.appUi.invitePending}</span>
                   </div>
                 </div>
                 <div className="flex gap-2 mt-3">
@@ -3320,7 +3322,7 @@ function HomeScreen({
                     onClick={() => onOpenTournamentDetail(inv.tournament_id)}
                     className="flex-1 py-2 bg-amber-600 text-white rounded-lg text-sm font-medium hover:bg-amber-700 transition-colors"
                   >
-                    Ver detalhes
+                    {t.home.viewDetails}
                   </button>
                   <button
                     onClick={() => handleTournamentInviteDecline(inv.tournament_id)}
@@ -3357,7 +3359,7 @@ function HomeScreen({
           ) : (
             <div className="card p-6 text-center">
               <span className="text-4xl mb-2 block">🏆</span>
-              <p className="text-gray-700 font-medium">Nenhum torneio em que estejas inscrito</p>
+              <p className="text-gray-700 font-medium">{t.home.noTournamentsEnrolled}</p>
               <p className="text-sm text-gray-500 mt-1">{t.common.enterTourApp}</p>
             </div>
           )}
@@ -3804,10 +3806,10 @@ function RegisterScreen({ onBack, onSuccess, returnTo, initialPhone, notice }: {
                 <h2 className="text-lg font-bold text-gray-900">{t.register.levelAssessment}</h2>
                 <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 -mt-2">
                   <p className="text-sm text-amber-800 leading-relaxed">
-                    Responda a estas questões o mais sinceramente possível para que possamos determinar o seu nível de partida no mundo <strong>Padel One</strong>!
+                    {t.appUi.quizIntro1} <strong>Padel One</strong>!
                   </p>
                   <p className="text-sm text-amber-800 leading-relaxed mt-2">
-                    Lembramos que o Nível é a base de tudo para conseguir jogos interessantes com jogadores de um nível similar! Obrigado 🎾
+                    {t.appUi.quizIntro2}
                   </p>
                 </div>
               </>
@@ -4013,6 +4015,7 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
+  const [messageIsError, setMessageIsError] = useState(false)
 
   const handleChangePassword = async () => {
     if (!validateNewAccessPin(newPassword)) {
@@ -4025,6 +4028,7 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
     }
     setSaving(true)
     setMessage('')
+    setMessageIsError(false)
     try {
       const { error, data } = await supabase.auth.updateUser({
         password: toAuthPassword(newPassword),
@@ -4040,7 +4044,8 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
       setMessage(t.login.passwordUpdated)
       setTimeout(onClose, 1500)
     } catch (err: any) {
-      setMessage(`Erro: ${err.message}`)
+      setMessage(`${t.common.error}: ${err.message}`)
+      setMessageIsError(true)
     } finally {
       setSaving(false)
     }
@@ -4079,7 +4084,7 @@ function ChangePasswordModal({ onClose }: { onClose: () => void }) {
             />
           </div>
           {message && (
-            <p className={`text-sm ${message.startsWith('Erro') ? 'text-red-600' : message.includes('sucesso') || message.includes('success') || message.includes('PIN') ? 'text-green-600' : 'text-amber-600'}`}>{message}</p>
+            <p className={`text-sm ${messageIsError ? 'text-red-600' : message === t.login.passwordUpdated ? 'text-green-600' : 'text-amber-600'}`}>{message}</p>
           )}
           <button
             onClick={handleChangePassword}

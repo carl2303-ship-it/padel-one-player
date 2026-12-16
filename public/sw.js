@@ -1,5 +1,5 @@
 // Service Worker for PADEL ONE PWA
-const CACHE_NAME = 'padel1-v20-20261216-reward-owner';
+const CACHE_NAME = 'padel1-v21-20261216-i18n-rewards-invite';
 const urlsToCache = [
   '/',
   '/index.html',

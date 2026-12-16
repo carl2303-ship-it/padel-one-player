@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { getTranslations, fmt } from './translations'
 
 const REF_STORAGE_KEY = 'padel1_referral_code'
 
@@ -53,12 +54,10 @@ export function clearStoredReferralCode(): void {
   }
 }
 
-export function buildInviteWhatsAppUrl(referralCode: string, playerName?: string): string {
+export function buildInviteWhatsAppUrl(referralCode: string, playerName?: string, template?: string): string {
   const link = `https://padel1.app/?ref=${encodeURIComponent(referralCode)}`
   const who = playerName?.trim() ? ` (${playerName.trim()})` : ''
-  const text =
-    `Olá! Junta-te à Padel1${who} 🎾\n` +
-    `Cria conta com este link e ganhamos créditos os dois:\n${link}`
+  const text = fmt(template ?? getTranslations().invite.whatsappText, { who, link })
   return `https://wa.me/?text=${encodeURIComponent(text)}`
 }
 

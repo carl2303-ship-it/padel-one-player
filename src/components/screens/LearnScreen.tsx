@@ -343,7 +343,7 @@ function ClassDetailsModal({
 
             <div className="flex items-center gap-3 text-sm">
               <TrendingUp className="w-5 h-5 text-gray-400" />
-              <span className="text-gray-700">{t.home.level}: <span className="font-medium">{level || (t.language === 'pt' ? 'Todos os níveis' : t.language === 'en' ? 'All levels' : t.language === 'es' ? 'Todos los niveles' : 'Tous les niveaux')}</span></span>
+              <span className="text-gray-700">{t.home.level}: <span className="font-medium">{level || t.learn.allLevels}</span></span>
             </div>
 
             <div className="flex items-center gap-3 text-sm">
@@ -537,7 +537,7 @@ function ClassCard({
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <TrendingUp className="w-4 h-4 text-gray-400" />
-              <span className="font-medium">{t.home.level}: {level || (t.language === 'pt' ? 'Todos os níveis' : t.language === 'en' ? 'All levels' : t.language === 'es' ? 'Todos los niveles' : 'Tous les niveaux')}</span>
+              <span className="font-medium">{t.home.level}: {level || t.learn.allLevels}</span>
             </div>
             <div className="flex items-center gap-2 text-sm text-gray-600">
               <Users className="w-4 h-4 text-gray-400" />

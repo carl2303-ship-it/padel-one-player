@@ -1,6 +1,8 @@
+import { extraTranslations } from './translationsExtra'
+
 export type Language = 'pt' | 'en' | 'es' | 'fr'
 
-export const translations = {
+const baseTranslations = {
   pt: {
     // Menu
     menu: {
@@ -4119,6 +4121,27 @@ export const translations = {
     },
   },
 }
+
+function deepMerge<A extends object, B extends object>(a: A, b: B): A & B {
+  const out: Record<string, unknown> = { ...(a as Record<string, unknown>) }
+  for (const [k, v] of Object.entries(b)) {
+    const cur = out[k]
+    out[k] =
+      v && typeof v === 'object' && !Array.isArray(v) && cur && typeof cur === 'object' && !Array.isArray(cur)
+        ? deepMerge(cur as object, v as object)
+        : v
+  }
+  return out as A & B
+}
+
+export const translations = {
+  pt: deepMerge(baseTranslations.pt, extraTranslations.pt),
+  en: deepMerge(baseTranslations.en, extraTranslations.en),
+  es: deepMerge(baseTranslations.es, extraTranslations.es),
+  fr: deepMerge(baseTranslations.fr, extraTranslations.fr),
+}
+
+export { LOCALE_BY_LANG, fmt } from './translationsExtra'
 
 export const languageNames: Record<Language, string> = {
   pt: 'Português',
