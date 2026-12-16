@@ -6,6 +6,7 @@ import { useI18n } from '../../lib/i18nContext'
 import { fmt, LOCALE_BY_LANG } from '../../lib/translations'
 import RewardRuleModal from '../shared/RewardRuleModal'
 import InviteFriendsPanel from '../shared/InviteFriendsPanel'
+import MonthlyRaceCard from '../shared/MonthlyRaceCard'
 import {
   getBadgeRuleExplain,
   getEarnRuleExplain,
@@ -210,6 +211,8 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           🎁 {ru.title}
         </h1>
       </div>
+
+      <MonthlyRaceCard />
 
       {/* Points Summary Card */}
       <div className={`rounded-xl shadow-sm p-5 ${tier.bgColor}`}>
