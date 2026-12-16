@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Help — Padel One</title>
-  <meta name="description" content="Complete guide to all Padel One Player app features." />
+  <title>Help — Padel1</title>
+  <meta name="description" content="Complete guide to the Padel1 app: PIN login, home, tournaments, open games, community, marketplace, 12-month rankings and rewards." />
   <link rel="icon" href="/icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -24,20 +24,19 @@
 </head>
 <body class="bg-white text-gray-800 antialiased">
 
-  <!-- Header -->
   <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-gray-200">
     <div class="max-w-7xl mx-auto flex items-center justify-between px-4 py-3">
       <div class="flex items-center gap-3">
         <a href="/" class="flex items-center gap-2 hover:opacity-80 transition">
           <svg class="w-8 h-8 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-          <span class="text-xl font-bold text-gray-900">PADEL ONE</span>
+          <span class="text-xl font-bold text-gray-900">PADEL1</span>
         </a>
         <span class="text-gray-300">|</span>
-        <span class="text-sm font-medium text-gray-500">Help Centre</span>
+        <span class="text-sm font-medium text-gray-500">Help Center</span>
       </div>
       <div class="flex items-center gap-3">
         <div class="flex items-center gap-1 text-xs">
-          <a href="/help/" class="text-gray-400 hover:text-gray-700 transition">PT</a>
+          <a href="/help/index.html" class="text-gray-400 hover:text-gray-700 transition">PT</a>
           <span class="font-bold text-brand">EN</span>
           <a href="/help/es.html" class="text-gray-400 hover:text-gray-700 transition">ES</a>
           <a href="/help/fr.html" class="text-gray-400 hover:text-gray-700 transition">FR</a>
@@ -55,59 +54,61 @@
 
   <div class="max-w-7xl mx-auto flex">
 
-    <!-- Sidebar -->
     <aside id="sidebar" class="hidden lg:block w-64 shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-gray-100 py-6 px-4">
       <nav class="space-y-1" id="sidebarNav">
-        <a href="#home" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Home</a>
-        <a href="#account" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Account</a>
+        <a href="#inicio" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Home</a>
+        <a href="#conta" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Login, PIN &amp; Account</a>
         <a href="#niveis" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">ELO Levels</a>
-        <a href="#rankings" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">12‑Month Rankings</a>
-        <a href="#booking" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Book a Court</a>
-        <a href="#find-game" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Find a Game</a>
-        <a href="#games" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Games</a>
-        <a href="#compete" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Compete</a>
-        <a href="#learn" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Learn</a>
-        <a href="#community" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Community</a>
-        <a href="#profile" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Profile</a>
-        <a href="#rewards" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Rewards</a>
-        <a href="#payments" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Payments</a>
-        <a href="#settings" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Settings</a>
+        <a href="#rankings" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">12-Month Rankings</a>
+        <a href="#reservar" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Book a Court</a>
+        <a href="#encontrar-jogo" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Open Games</a>
+        <a href="#jogos" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Games &amp; Results</a>
+        <a href="#competir" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Compete &amp; Tournaments</a>
+        <a href="#aprender" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Learn</a>
+        <a href="#comunidade" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Community</a>
+        <a href="#marketplace" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Marketplace &amp; Store</a>
+        <a href="#clube" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Favorite Club</a>
+        <a href="#perfil" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Profile</a>
+        <a href="#recompensas" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Rewards</a>
+        <a href="#notificacoes" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Push Notifications</a>
+        <a href="#pagamentos" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Payments</a>
+        <a href="#definicoes" class="sidebar-link block py-2 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Settings</a>
       </nav>
     </aside>
 
-    <!-- Mobile sidebar overlay -->
     <div id="mobileOverlay" class="fixed inset-0 z-40 bg-black/40 hidden lg:hidden" onclick="closeMobileMenu()"></div>
     <div id="mobileSidebar" class="fixed top-14 left-0 z-50 w-72 h-[calc(100vh-3.5rem)] bg-white border-r border-gray-200 overflow-y-auto py-6 px-4 transform -translate-x-full transition-transform duration-200 lg:hidden">
       <nav class="space-y-1" id="mobileSidebarNav">
-        <a href="#home" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Home</a>
-        <a href="#account" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Account &amp; Level</a>
-        <a href="#booking" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Book a Court</a>
-        <a href="#find-game" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Find a Game</a>
-        <a href="#games" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Games</a>
-        <a href="#compete" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Compete</a>
-        <a href="#learn" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Learn</a>
-        <a href="#community" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Community</a>
-        <a href="#profile" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Profile</a>
-        <a href="#rewards" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Rewards</a>
-        <a href="#payments" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Payments</a>
-        <a href="#settings" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Settings</a>
+        <a href="#inicio" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Home</a>
+        <a href="#conta" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Login, PIN &amp; Account</a>
+        <a href="#niveis" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">ELO Levels</a>
+        <a href="#rankings" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">12-Month Rankings</a>
+        <a href="#reservar" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Book a Court</a>
+        <a href="#encontrar-jogo" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Open Games</a>
+        <a href="#jogos" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Games &amp; Results</a>
+        <a href="#competir" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Compete &amp; Tournaments</a>
+        <a href="#aprender" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Learn</a>
+        <a href="#comunidade" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Community</a>
+        <a href="#marketplace" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Marketplace &amp; Store</a>
+        <a href="#clube" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Favorite Club</a>
+        <a href="#perfil" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Profile</a>
+        <a href="#recompensas" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Rewards</a>
+        <a href="#notificacoes" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Push Notifications</a>
+        <a href="#pagamentos" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Payments</a>
+        <a href="#definicoes" onclick="closeMobileMenu()" class="sidebar-link block py-2.5 px-3 text-sm text-gray-600 hover:text-brand border-l-2 border-transparent rounded-r transition">Settings</a>
       </nav>
     </div>
 
-    <!-- Main content -->
     <main class="flex-1 min-w-0 px-4 sm:px-8 py-8 lg:py-10">
 
-      <!-- Hero -->
       <div class="mb-12">
-        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">Help Centre</h1>
-        <p class="text-lg text-gray-500 max-w-2xl">Everything you need to know about the Padel One app — from creating your account to managing tournaments and rewards.</p>
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">Help Center</h1>
+        <p class="text-lg text-gray-500 max-w-2xl">Up-to-date Padel1 guide: PIN login, home, tournaments, open games, community, marketplace, 12-month ranking, rewards and notifications.</p>
       </div>
 
-      <!-- Sections -->
       <div class="space-y-16">
 
-        <!-- 1. Home -->
-        <section id="home" class="scroll-mt-20">
+        <section id="inicio" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
@@ -115,87 +116,125 @@
             <h2 class="text-2xl font-bold text-gray-900">Home</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>The Home screen is your main dashboard. Here you'll find a summary of everything happening in your padel life.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Profile card</h3>
-            <p>At the top, you'll see your photo, name, bio and key metrics: <strong>level</strong> (automatically calculated by the ELO system), <strong>reliability</strong> (a percentage that increases with more games), and your <strong>category</strong> (e.g. M3 = Male level 3).</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Statistics</h3>
-            <p>View your total games, wins and win rate. You can also see how many people you follow and your follower count — tap either to see the full list.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Quick shortcuts</h3>
-            <p>A grid with 5 quick actions:</p>
+            <p>The <strong>Home</strong> screen is your main dashboard. It shows what is going on in your player life and gives quick access to everything else.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Round shortcuts</h3>
+            <p>At the top you find the coloured round buttons. Each one opens a screen directly:</p>
             <ul>
-              <li><strong>Book</strong> — Open the court booking wizard</li>
-              <li><strong>Favourite club</strong> — View your club's page</li>
-              <li><strong>Compete</strong> — Available tournaments and leagues</li>
-              <li><strong>Find a game</strong> — Search for open games</li>
-              <li><strong>Learn</strong> — Lesson catalogue</li>
+              <li><strong>Book</strong> — court booking wizard (only shown if you have a club with bookings enabled)</li>
+              <li><strong>Tournaments</strong> — the Compete screen: tournaments, registration and leagues</li>
+              <li><strong>Find a game</strong> — open games from other players</li>
+              <li><strong>Results</strong> — your tournament, league and game results, including those still to be validated</li>
+              <li><strong>Quick result</strong> — log a game you have already played</li>
+              <li><strong>Rankings</strong> — 12-month ranking and ELO level ranking</li>
+              <li><strong>Marketplace</strong> — buy and sell padel gear</li>
             </ul>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Upcoming games</h3>
-            <p>Horizontal scroll with your upcoming games (tournaments and open games). Tap "View all" to go to the full Games screen.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Reward points</h3>
-            <p>Shows your points and current tier (Silver, Gold, Platinum or Diamond). The "Spend my points" button takes you to the rewards catalogue.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Pending results</h3>
-            <p>If you've played recently and the result hasn't been submitted or confirmed yet, it appears here. You can enter the sets or confirm/dispute the result submitted by the other team.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Home cards</h3>
+            <ul>
+              <li><strong>Clubs near you</strong> — clubs with bookings within 50 km; tap “Activate” to add them</li>
+              <li><strong>Marketplace</strong> and <strong>Padel1 Store</strong> — two access cards (see the Marketplace &amp; Store section)</li>
+              <li><strong>Profile</strong> — photo, name and bio</li>
+              <li><strong>Level and 12-month Ranking</strong> — your ELO level, reliability and ranking position; tap to open Rankings</li>
+              <li><strong>Stats</strong> — Games, Wins, Win %, Following and Followers (tap Following / Followers to see the lists)</li>
+              <li><strong>Welcome Pack</strong> — checklist for the welcome bonus (+100 credits) until you receive it</li>
+              <li><strong>Reward points</strong> — your points, your tier (Silver, Gold, Platinum or Diamond), the “Spend my points” and “Invite a Friend +75” buttons, and medals (50+ wins, 100+ wins, 100+ games)</li>
+              <li><strong>Upcoming games</strong> and <strong>Open games</strong> — cards with date, time, court and players; manage your spot or join a game with free places</li>
+              <li><strong>Invites and pending items</strong> — partner invites for tournaments, tournament invites, and results to submit or confirm</li>
+            </ul>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Notifications</h3>
+            <p>Padel1 alerts you with <strong>push notifications</strong> when something needs your attention: partner invites, players joining your game, results to confirm, new followers, messages. Home shows a prompt to enable notifications if you have not yet. See the <strong>Push Notifications</strong> section for the steps.</p>
           </div>
         </section>
-
-        <!-- 2. Account -->
-        <section id="account" class="scroll-mt-20">
+        <section id="conta" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
             </div>
-            <h2 class="text-2xl font-bold text-gray-900">Account</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Login, PIN &amp; Account</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Registration</h3>
-            <p>To create an account you need: <strong>name</strong>, <strong>email</strong>, <strong>phone number</strong> (with country code, e.g. +351) and a <strong>password</strong>. After creating the account, you log in with email and password.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Assessment questionnaire</h3>
-            <p>During registration, you answer a <strong>12-question</strong> questionnaire across 4 sections:</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Signing in</h3>
+            <p>You sign in with your <strong>phone number</strong> (with country code, e.g. +351 912 345 678) and your <strong>4-digit access PIN</strong>. Your phone is your identity on Padel1; email is only used for contact and recovery.</p>
             <ul>
-              <li><strong>Experience</strong> — How long you've been playing padel and how often</li>
-              <li><strong>Technique</strong> — How you rate your general technique</li>
-              <li><strong>Shots</strong> — Comfort level with volley, bandeja, víbora, smash, lob, etc.</li>
-              <li><strong>Strategy</strong> — Positioning, game reading and partner communication</li>
+              <li>Older accounts with a long password can still sign in with that password.</li>
+              <li>Accounts created by a tournament organizer may sign in with the phone only until a PIN is set. Once the account has a PIN, it is required.</li>
+              <li>After too many failed attempts the app asks you to wait a few minutes before trying again.</li>
+              <li>If the phone number is not found, the app suggests creating an account.</li>
             </ul>
-            <p>Based on your answers, the system calculates an <strong>initial level</strong> from 0.5 to 7.0.</p>
-
-            <p class="mt-4"><strong>Login uses your phone number + password</strong> (not email). Phone is your identity in Padel One.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Create an account</h3>
+            <p>When you sign up you choose what you want to do:</p>
+            <ul>
+              <li><strong>“I want to join the Padel1 universe”</strong> — full access (games, tournaments, community, ELO). Includes the 12-question assessment that estimates your starting level.</li>
+              <li><strong>“I just want to book a court”</strong> — quick access to bookings, no questionnaire. You get a starting level of 1.0 and can complete the assessment later.</li>
+            </ul>
+            <p>Required data: <strong>name</strong>, <strong>phone</strong> (with country code), <strong>email</strong>, <strong>gender</strong> and <strong>access PIN</strong> (4 digits, confirmed). If you arrived through a friend’s invite link (<code>?ref=</code>), the code is applied automatically.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Recover access (forgot PIN)</h3>
+            <ol>
+              <li>On the login screen tap <strong>“Forgot PIN”</strong>.</li>
+              <li>Enter the account <strong>phone</strong> and an <strong>email</strong> you can access (it becomes linked to the account).</li>
+              <li>You receive a <strong>recovery link</strong> by email — check spam too.</li>
+              <li>Open the link and set a <strong>new 4-digit PIN</strong>.</li>
+            </ol>
+            <p>If the email is already linked to another account, the app asks for a different one. If you cannot access any email or the link does not arrive, contact <strong>info@padel1.app</strong>.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Change your PIN</h3>
+            <p>While signed in: menu ☰ → <strong>Change access PIN</strong>.</p>
           </div>
         </section>
-
         <section id="niveis" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
-              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
             </div>
             <h2 class="text-2xl font-bold text-gray-900">ELO Levels</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>Level (0.5–7.0+) updates after each rated match. New players move faster; casual veterans can go down to K=0.06; <strong>tournaments use a K floor of 0.12</strong>. At finals: champion <strong>+0.10</strong>, finalist <strong>+0.05</strong>. Reliability never drops more than 2% per match. Category labels (M3/F4) are not the ELO rating.</p>
+            <p>Your <strong>level</strong> (0.5 to 7.0+, no hard cap for M1/F1) updates after every rated game — tournaments and validated open games.</p>
+            <ul>
+              <li><strong>New players</strong> — high K-factor: the level moves faster to calibrate.</li>
+              <li><strong>Veterans in casual games</strong> — K can drop to 0.06.</li>
+              <li><strong>Tournaments</strong> — minimum K floor of 0.12 so levels do not stagnate.</li>
+              <li><strong>Podium</strong> — when the final closes: champion <strong>+0.10</strong>, finalist <strong>+0.05</strong> (not counted as an extra game).</li>
+              <li><strong>Reliability</strong> — grows with more games; never drops more than 2% per game.</li>
+              <li><strong>Category M3/F4…</strong> — is a registration label and does <em>not</em> replace the ELO rating.</li>
+            </ul>
+            <p>Tied sets use total games. If the average gap between teams is above 2.0, the game may be ignored for ELO. Your level only changes when there is a new game.</p>
           </div>
         </section>
-
         <section id="rankings" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
-              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/></svg>
+              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v4a5 5 0 0 1-10 0V4Z"/></svg>
             </div>
-            <h2 class="text-2xl font-bold text-gray-900">12‑Month Rankings</h2>
+            <h2 class="text-2xl font-bold text-gray-900">12-Month Rankings</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p><strong>Club ranking</strong> (per club) and <strong>Global Padel ONE</strong>, with men/women filters. All tournaments and validated games in the last 12 months count. Points by finish and tournament tier: Major Social Tournaments (1st 1000 · 2nd 600 · 3rd/4th 360 · quarters 180 · groups 50) and Weekly Social Tournaments (1st 500 · 2nd 300 · 3rd/4th 180 · quarters 90 · groups 25); validated games: win +15 / loss +5 (attendance).</p>
+            <p>On the <strong>Rankings</strong> screen you will find:</p>
+            <ul>
+              <li><strong>Club ranking</strong> — points from that club only. Each club has its own ranking when it is active in the app.</li>
+              <li><strong>Global Padel ONE ranking</strong> — sum of all clubs.</li>
+              <li><strong>Men / Women</strong> filter and name search.</li>
+              <li><strong>By ELO Level</strong> tab — ordered by current rating.</li>
+            </ul>
+            <p><strong>All tournaments and validated games from the last 12 months</strong> count. Points older than 365 days stop counting automatically.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Points by tournament type</h3>
+            <div class="grid sm:grid-cols-2 gap-4 mt-4 not-prose">
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="text-sm font-bold text-brand mb-1">Major Social Tournaments</div>
+                <p class="text-sm text-gray-600">1st <strong>1000</strong> · 2nd <strong>600</strong> · 3rd/4th <strong>360</strong> · quarters <strong>180</strong> · groups <strong>50</strong></p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="text-sm font-bold text-brand mb-1">Weekly Social Tournaments</div>
+                <p class="text-sm text-gray-600">1st <strong>500</strong> · 2nd <strong>300</strong> · 3rd/4th <strong>180</strong> · quarters <strong>90</strong> · groups <strong>25</strong></p>
+              </div>
+            </div>
+            <p>Longer tournaments (over 2 hours or multi-day) count as <strong>Major Social Tournaments</strong>; short weekly tournaments count as <strong>Weekly Social Tournaments</strong>.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Points per game</h3>
+            <ul>
+              <li><strong>Validated Games</strong> — win <strong>+15</strong> · loss <strong>+5</strong> (attendance).</li>
+              <li>An open game only earns points once the result is <strong>confirmed</strong> by the other team.</li>
+            </ul>
           </div>
         </section>
-
-        <!-- 3. Book a Court -->
-        <section id="booking" class="scroll-mt-20">
+        <section id="reservar" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -203,120 +242,105 @@
             <h2 class="text-2xl font-bold text-gray-900">Book a Court</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>The booking wizard guides you through <strong>5 steps</strong> to create a game:</p>
-
+            <p>The booking wizard guides you in <strong>5 steps</strong> to create a game:</p>
             <div class="grid sm:grid-cols-2 gap-4 mt-4 not-prose">
               <div class="bg-gray-50 rounded-xl p-4">
                 <div class="text-sm font-bold text-brand mb-1">Step 1 — Club</div>
-                <p class="text-sm text-gray-600">Choose the club where you want to play. Only clubs with availability are shown.</p>
+                <p class="text-sm text-gray-600">Choose the club where you want to play. Only clubs with bookings enabled appear.</p>
               </div>
               <div class="bg-gray-50 rounded-xl p-4">
-                <div class="text-sm font-bold text-brand mb-1">Step 2 — Date &amp; Time</div>
-                <p class="text-sm text-gray-600">Select the date, time slot and available court.</p>
+                <div class="text-sm font-bold text-brand mb-1">Step 2 — Date and time</div>
+                <p class="text-sm text-gray-600">Pick the date, time slot and available court.</p>
               </div>
               <div class="bg-gray-50 rounded-xl p-4">
-                <div class="text-sm font-bold text-brand mb-1">Step 3 — Settings</div>
-                <p class="text-sm text-gray-600">Set whether the game is <strong>public</strong> (visible to others) or <strong>private</strong>. Choose type (competitive/friendly), gender and duration.</p>
+                <div class="text-sm font-bold text-brand mb-1">Step 3 — Setup</div>
+                <p class="text-sm text-gray-600">Set the game as <strong>public</strong> or <strong>private</strong>. Choose type (competitive/friendly), gender and duration.</p>
               </div>
               <div class="bg-gray-50 rounded-xl p-4">
                 <div class="text-sm font-bold text-brand mb-1">Step 4 — Players</div>
-                <p class="text-sm text-gray-600">Search and add players to the 4 slots. You can swap positions by dragging players.</p>
+                <p class="text-sm text-gray-600">Search and add players to the 4 spots. You can swap positions before the game starts.</p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="text-sm font-bold text-brand mb-1">Step 5 — Confirmation and payment</div>
+                <p class="text-sm text-gray-600">Review the details and confirm. Depending on the club you pay on site, online per player, or the whole court.</p>
               </div>
             </div>
-            <div class="bg-gray-50 rounded-xl p-4 mt-4 not-prose">
-              <div class="text-sm font-bold text-brand mb-1">Step 5 — Confirmation &amp; Payment</div>
-              <p class="text-sm text-gray-600">Review the details and confirm. Depending on the club, you can pay on-site, online per player, or for the entire court at once.</p>
-            </div>
-
-            <p class="mt-4"><strong>Public</strong> games are visible on the "Find a Game" screen so other players can join. <strong>Private</strong> games work like a traditional court booking.</p>
+            <p><strong>Public</strong> games are visible in “Find a game” so others can join. <strong>Private</strong> games work like a traditional court booking.</p>
           </div>
         </section>
-
-        <!-- 4. Find a Game -->
-        <section id="find-game" class="scroll-mt-20">
+        <section id="encontrar-jogo" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             </div>
-            <h2 class="text-2xl font-bold text-gray-900">Find a Game</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Open Games</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>This screen lets you find open games created by other players or create your own.</p>
-
+            <p>Here you find open games created by other players, or create your own.</p>
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Filters</h3>
-            <p>At the top, you can filter by <strong>club</strong>, <strong>date</strong> (next 14 days) and <strong>time of day</strong> (morning, afternoon, evening or all day).</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">4 Tabs</h3>
+            <p>Filter by <strong>club</strong>, <strong>date</strong> (next 14 days) and <strong>time of day</strong> (morning, afternoon, evening or all day).</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Tabs</h3>
             <ul>
-              <li><strong>Games</strong> — Open games matching your level. You can join directly if there's a free slot.</li>
-              <li><strong>Request</strong> — Games outside your level or already full. You can request to join; existing players vote to accept or reject.</li>
-              <li><strong>Create</strong> — Create a new open game by choosing club, time, court, type and settings.</li>
-              <li><strong>Results</strong> — Past games that need you to submit or confirm the result.</li>
+              <li><strong>Games</strong> — open games at your level; join a free spot directly.</li>
+              <li><strong>Request</strong> — games outside your level or already full; you ask to join and current players vote.</li>
+              <li><strong>Create</strong> — create an open game: club, time, court, type and setup.</li>
+              <li><strong>Results</strong> — past games waiting for a result or a confirmation.</li>
             </ul>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Online payment</h3>
-            <p>If the club supports online payment, you can pay your share directly in the app (via Stripe). Each player's payment status is visible on the game card.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Swap teams</h3>
+            <p>Before the game starts, tap one player and then another on the other team to swap sides.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Honor bet</h3>
+            <p>Before kickoff you can place an <strong>honor bet</strong> (15 credits). Credits stay locked until the result is confirmed; winners get their stake back plus a share of the losers’ bets. On a draw, stakes are refunded.</p>
           </div>
         </section>
-
-        <!-- 5. Games -->
-        <section id="games" class="scroll-mt-20">
+        <section id="jogos" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
             </div>
-            <h2 class="text-2xl font-bold text-gray-900">Games</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Games &amp; Results</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>The Games screen brings all your game activity together in one place.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Upcoming</h3>
-            <p>List of all scheduled games — both tournaments and open games. Each card shows date, time, court, players and status. You can manage players, leave the game or cancel it (if you're the creator).</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">History</h3>
-            <p>All past games with results. You can view the sets, who won and the details of each match.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Results</h3>
-            <p>When a game ends, any player can submit the result (sets). The other team needs to <strong>confirm</strong> the result. If you disagree, you can <strong>dispute</strong> and submit your version. Confirmed results update the ELO level of all players.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Upcoming and History</h3>
+            <p><strong>Upcoming</strong> lists scheduled tournaments and open games (date, time, court, players, status). <strong>History</strong> shows past games with sets and winners.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Validating a result</h3>
+            <p>In an open game, the result only counts for ELO, ranking and rewards once <strong>validated</strong>:</p>
+            <ol>
+              <li>After the game, any player enters the <strong>sets</strong>.</li>
+              <li>The <strong>other team</strong> gets the request and taps <strong>Confirm</strong> — or <strong>Dispute</strong> if they disagree, and submits their version.</li>
+              <li>Once confirmed, the <strong>ELO level</strong> is updated and the game earns <strong>+15 ranking points</strong> (win) or <strong>+5</strong> (loss).</li>
+            </ol>
+            <p>Pending results appear on Home and in the Results tab of “Find a game”. If you see a wrong result, use “Dispute” or contact <strong>info@padel1.app</strong>.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Quick result</h3>
+            <p>For a game you have already played: choose the club, date, the 4 players and the sets. ELO updates immediately and counts for the 12-month ranking; the opposing team can <strong>dispute</strong> the result.</p>
           </div>
         </section>
-
-        <!-- 6. Compete -->
-        <section id="compete" class="scroll-mt-20">
+        <section id="competir" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 6 9 6 9"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 18 9 18 9"/><path d="M4 22h16"/><path d="M10 22V2h4v20"/></svg>
             </div>
-            <h2 class="text-2xl font-bold text-gray-900">Compete — Tournaments &amp; Leagues</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Compete &amp; Tournaments</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Tournaments</h3>
-            <p>See all available tournaments, filtered by your favourite club and level. Each tournament shows format, categories, dates and number of registrations.</p>
-            <p>You can <strong>register in multiple categories</strong> of the same tournament (e.g. Men's and Mixed). Registration is done through a link that opens the registration form.</p>
-
+            <p>The <strong>Compete</strong> screen lists available tournaments: format, categories, dates and entries. Official tournament results update your ELO and your 12-month ranking points (Major Social Tournaments / Weekly Social Tournaments — see Rankings).</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Registration</h3>
+            <ol>
+              <li>Open the tournament and tap to register — the registration form opens with your phone already filled in.</li>
+              <li>Choose the category. You can register in <strong>several categories</strong> of the same tournament (e.g. Men’s and Mixed), but not twice in the same one.</li>
+              <li>Pay as the tournament indicates (online or at the club).</li>
+            </ol>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Outside your level or category</h3>
+            <p>You can always <strong>view</strong> any tournament. If you are outside the category/level, online registration is not accepted and the app shows a yellow notice. Tap <strong>“Contact organizer on WhatsApp”</strong>: a chat opens with a ready-made message (name, level and tournament) and the organizer can <strong>add you manually</strong>.</p>
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Find a partner</h3>
-            <p>If you need a partner for a doubles tournament, use the "Find Partner" feature. You can choose:</p>
-            <ul>
-              <li><strong>Partner position</strong> — Right, Left, or Both</li>
-              <li><strong>Who to invite</strong> — Any player or only players you follow</li>
-              <li><strong>Category</strong> — Which tournament category you want to play in</li>
-            </ul>
-            <p>Compatible players receive a push invite. If they accept, the pair's registration is processed automatically.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Partner invites</h3>
-            <p>When someone invites you, the invite appears on the Compete screen and on the Home screen. You can accept or decline directly.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Leagues</h3>
-            <p>Leagues accumulate points across several tournaments. You can see your position, total points and the overall standings. Filter by category.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">History</h3>
-            <p>Completed tournaments with your final ranking, results and statistics.</p>
+            <p>In a pairs tournament use <strong>Find Partner</strong>: choose the partner’s side (right, left or both), whether to invite any player or only people you follow, and the category. Compatible players receive a push invite; if they accept, the pair’s registration moves forward.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Invites</h3>
+            <p>Partner and tournament invites appear in Compete and on Home. You can accept or decline right there.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Leagues and results</h3>
+            <p><strong>Club leagues</strong> accumulate points across several tournaments: you see your position, points and the overall standings. In <strong>Results</strong> you review completed tournaments with your final placement.</p>
           </div>
         </section>
-
-        <!-- 7. Learn -->
-        <section id="learn" class="scroll-mt-20">
+        <section id="aprender" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -324,18 +348,14 @@
             <h2 class="text-2xl font-bold text-gray-900">Learn</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>The Learn section lets you find and sign up for padel lessons offered by clubs.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Sign up</h3>
-            <p>Catalogue of available lessons. Each lesson shows: name, club, coach, recommended level, gender, schedule, participant count, price and available spots.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">My lessons</h3>
-            <p>List of lessons you've enrolled in. You can view details or contact the coach/club directly (phone, email, website).</p>
+            <p>Find and enrol in padel lessons offered by clubs.</p>
+            <ul>
+              <li><strong>Enrol</strong> — catalogue with name, club, coach, level, schedule, price and spots.</li>
+              <li><strong>My lessons</strong> — lessons you joined, with direct contact to the coach or club (phone, email, website).</li>
+            </ul>
           </div>
         </section>
-
-        <!-- 8. Community -->
-        <section id="community" class="scroll-mt-20">
+        <section id="comunidade" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -343,29 +363,55 @@
             <h2 class="text-2xl font-bold text-gray-900">Community</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>The Community is the social network inside Padel One.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Player search</h3>
-            <p>Search by name (minimum 2 characters). Search is <strong>accent-insensitive</strong> — you can type "Joao" and find "João". Results show name, photo, level and category.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Suggestions</h3>
-            <p>The app suggests relevant players based on:</p>
+            <p>Community is the Padel1 social network.</p>
             <ul>
-              <li>Players you've already played with</li>
-              <li>Same gender</li>
-              <li>Similar level (±1.5 levels)</li>
+              <li><strong>Search</strong> — find players by name (at least 2 letters, accent-insensitive).</li>
+              <li><strong>Suggestions</strong> — players you have played with, of the same gender and similar level (±1.5).</li>
+              <li><strong>Follow / unfollow</strong> — to see their posts and games.</li>
+              <li><strong>Feed</strong> — posts (text, photos, videos) and games from people you follow. Tap <strong>+</strong> to create a post; you can delete your own.</li>
+              <li><strong>Groups</strong> — create groups, receive and answer invites, chat in the group chat.</li>
+              <li><strong>Messages</strong> — direct conversations with other players.</li>
             </ul>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Follow / Unfollow</h3>
-            <p>Follow players to see their posts and games in your feed.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Feed</h3>
-            <p>Unified feed with posts (text, photos, videos) and games from people you follow. You can create posts by tapping the <strong>+</strong> button and delete your own posts.</p>
+            <p>Your public profile shows name, level and stats. Your phone number and email stay private.</p>
           </div>
         </section>
-
-        <!-- 9. Profile -->
-        <section id="profile" class="scroll-mt-20">
+        <section id="marketplace" class="scroll-mt-20">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900">Marketplace &amp; Store</h2>
+          </div>
+          <div class="prose prose-gray max-w-none">
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Marketplace (players)</h3>
+            <p>Buy and sell padel gear between players. Open it from the Home shortcut or the ☰ menu.</p>
+            <ul>
+              <li>Filter by category (<strong>Rackets, Accessories, Nutrition, Other</strong>) and condition (<strong>New / Used</strong>).</li>
+              <li>Switch between <strong>All</strong> listings and <strong>My</strong> listings.</li>
+              <li><strong>Create a listing</strong> — title, description, category, condition, price in € and up to 4 photos.</li>
+              <li><strong>Contact</strong> — opens a direct chat with the seller. Sale and payment are arranged between both of you.</li>
+            </ul>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Padel1 Store</h3>
+            <p>The <strong>Padel1 Store</strong> is the official shop at <strong>store.padel1.app</strong>. It opens in a browser tab from the Home card or the ☰ menu. Some store products also show in the Marketplace and open the Store page directly.</p>
+          </div>
+        </section>
+        <section id="clube" class="scroll-mt-20">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900">Favorite Club</h2>
+          </div>
+          <div class="prose prose-gray max-w-none">
+            <p>Pick your main club from the list of clubs managed by Padel1 (<strong>Profile → edit → Favorite club</strong>, or in the clubs list). Your favorite club is highlighted in the clubs list and is the club opened by the club-page shortcut.</p>
+            <ul>
+              <li>On the <strong>club page</strong> you see photos, address, map, contacts and amenities.</li>
+              <li>You can <strong>activate</strong> several clubs (your clubs) and keep one as favorite.</li>
+              <li>The <strong>club ranking</strong> shows only points earned at that club.</li>
+            </ul>
+          </div>
+        </section>
+        <section id="perfil" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -374,25 +420,21 @@
           </div>
           <div class="prose prose-gray max-w-none">
             <h3 class="text-lg font-semibold text-gray-800 mt-6">View profile</h3>
-            <p>Your public profile shows: photo, name, level, reliability, category, statistics, player preferences, upcoming games, recent results, most frequent partners and clubs where you play.</p>
-
+            <p>Your profile shows photo, name, level, reliability, category, stats, preferences, upcoming games, recent results, frequent partners and clubs.</p>
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Edit profile</h3>
-            <p>In settings you can edit:</p>
             <ul>
-              <li><strong>Photo</strong> — Upload a profile photo (max 1 MB)</li>
-              <li><strong>Personal data</strong> — Name, email, gender, date of birth, location</li>
-              <li><strong>Game preferences</strong> — Preferred hand (right/left/ambidextrous), court position (right/left/both), game type (competitive/friendly/both), preferred time (morning/afternoon/evening/all day)</li>
-              <li><strong>About me</strong> — Free-text bio/description</li>
-              <li><strong>Favourite club</strong> — Select your main club from the Padel One club list</li>
+              <li><strong>Photo</strong> (max 1 MB).</li>
+              <li><strong>Personal data</strong> — name, email, gender, date of birth, location.</li>
+              <li><strong>Play preferences</strong> — hand, court position, game type and preferred time.</li>
+              <li><strong>About me</strong> — free-form bio.</li>
+              <li><strong>Favorite club</strong>.</li>
             </ul>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Other player's profile</h3>
-            <p>Tapping another player's profile (in the community, in a game, etc.) shows similar information: level, statistics, frequent partners, clubs and games. You can follow or unfollow directly.</p>
+            <p>Category (M3, F4…) is a registration label: changing it <strong>does not change</strong> your ELO level.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Another player’s profile</h3>
+            <p>Tap any player’s name to see level, stats, clubs and games, and to follow them.</p>
           </div>
         </section>
-
-        <!-- 10. Rewards -->
-        <section id="rewards" class="scroll-mt-20">
+        <section id="recompensas" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z"/></svg>
@@ -400,33 +442,71 @@
             <h2 class="text-2xl font-bold text-gray-900">Rewards</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>The rewards system rewards your activity on the platform with points you can redeem for real prizes at clubs.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">How to earn points</h3>
-            <div class="not-prose mt-3">
-              <div class="bg-gray-50 rounded-xl divide-y divide-gray-200">
-                <div class="flex items-center justify-between px-4 py-3"><span class="text-sm text-gray-700">Create an open game</span><span class="text-sm font-semibold text-brand">+15 pts</span></div>
-                <div class="flex items-center justify-between px-4 py-3"><span class="text-sm text-gray-700">Join a game</span><span class="text-sm font-semibold text-brand">+10 pts</span></div>
-                <div class="flex items-center justify-between px-4 py-3"><span class="text-sm text-gray-700">Submit result</span><span class="text-sm font-semibold text-brand">+5 pts</span></div>
-                <div class="flex items-center justify-between px-4 py-3"><span class="text-sm text-gray-700">Confirm result</span><span class="text-sm font-semibold text-brand">+5 pts</span></div>
-                <div class="flex items-center justify-between px-4 py-3"><span class="text-sm text-gray-700">Participate in a tournament</span><span class="text-sm font-semibold text-brand">+20 pts</span></div>
-                <div class="flex items-center justify-between px-4 py-3"><span class="text-sm text-gray-700">Bar consumption (per €10)</span><span class="text-sm font-semibold text-brand">+5 pts</span></div>
-                <div class="flex items-center justify-between px-4 py-3"><span class="text-sm text-gray-700">First game (bonus)</span><span class="text-sm font-semibold text-brand">+25 pts</span></div>
-                <div class="flex items-center justify-between px-4 py-3"><span class="text-sm text-gray-700">3 consecutive games in a week</span><span class="text-sm font-semibold text-brand">+15 pts</span></div>
-                <div class="flex items-center justify-between px-4 py-3"><span class="text-sm text-gray-700">7 consecutive games</span><span class="text-sm font-semibold text-brand">+30 pts</span></div>
+            <p><strong>Rewards</strong> recognise your activity with credits you can exchange for prizes at clubs. Open it from the <strong>Reward points</strong> card on Home or from the menu. The screen has four tabs: <strong>Shop</strong> (catalogue), <strong>Invite</strong>, <strong>Credits</strong> (statement) and <strong>Redemptions</strong>.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">How to earn credits</h3>
+            <ul>
+              <li><strong>Welcome Pack — +100 credits (once)</strong>: verify a real email and enable push notifications. The Home banner shows the checklist until you receive it.</li>
+              <li><strong>Invite a Friend — +75 credits per friend</strong>: share your link from the Reward points card. The bonus is only credited when your friend <strong>verifies a real email, enables push and plays their 1st validated game</strong>. Signing up alone is not enough. Track status in Rewards → Invite.</li>
+              <li><strong>Honor bet</strong> — 15 credits in an open game, returned with the losers’ share if you win.</li>
+              <li><strong>Club rules</strong> — each club sets in Manager what earns points (create/join a game, submit/confirm a result, play tournaments, bar spend, first game, streaks). Rewards → “How to earn points?” shows only what is active; with no active rules no list is shown.</li>
+            </ul>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Badges</h3>
+            <ul>
+              <li><strong>Full Month (4/4)</strong> — you played every tournament in your category that month: <strong>+50 credits</strong> and registration priority next month (processed on the 1st).</li>
+              <li><strong>Unbeaten</strong> — 3 wins in a row in open games: badge and <strong>+15 credits</strong>. A loss resets the streak.</li>
+              <li><strong>Streak breaker</strong> — if you beat someone on a streak of 3 or more wins, you earn <strong>+15 credits</strong>.</li>
+              <li>Home medals: 50+ wins, 100+ wins and 100+ games.</li>
+            </ul>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Tiers</h3>
+            <p>Your tier depends on available points:</p>
+            <div class="grid sm:grid-cols-2 gap-4 mt-4 not-prose">
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="text-sm font-bold text-brand mb-1">Silver</div>
+                <p class="text-sm text-gray-600">up to 399 points</p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="text-sm font-bold text-brand mb-1">Gold</div>
+                <p class="text-sm text-gray-600">from 400</p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="text-sm font-bold text-brand mb-1">Platinum</div>
+                <p class="text-sm text-gray-600">from 1000</p>
+              </div>
+              <div class="bg-gray-50 rounded-xl p-4">
+                <div class="text-sm font-bold text-brand mb-1">Diamond</div>
+                <p class="text-sm text-gray-600">from 2000</p>
               </div>
             </div>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Tiers</h3>
-            <p>Your tier depends on total accumulated points: <strong>Silver</strong>, <strong>Gold</strong>, <strong>Platinum</strong> and <strong>Diamond</strong>. Higher tiers can unlock exclusive prizes.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Catalogue &amp; redemption</h3>
-            <p>In the Catalogue tab, you'll see available prizes by club, filterable by category (drinks, food, court, etc.). In the History tab, you'll see past redemptions.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">Validity and redemption</h3>
+            <p>Credits are <strong>valid for 12 months</strong> from the day they are awarded. In the <strong>Shop</strong> tab you pick prizes by club and category; <strong>Redemptions</strong> shows your history.</p>
           </div>
         </section>
-
-        <!-- 11. Payments -->
-        <section id="payments" class="scroll-mt-20">
+        <section id="notificacoes" class="scroll-mt-20">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
+              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900">Push Notifications</h2>
+          </div>
+          <div class="prose prose-gray max-w-none">
+            <p>Push notifications are <strong>essential</strong> so you never miss anything important:</p>
+            <ul>
+              <li>partner and tournament invites (which can expire);</li>
+              <li>players joining or leaving your game, and requests to join;</li>
+              <li>results to <strong>confirm</strong> — without confirmation ELO and ranking do not update;</li>
+              <li>new followers, messages and Marketplace replies;</li>
+              <li>news from tournaments and your club.</li>
+            </ul>
+            <p>They are also <strong>required for the Welcome Pack</strong> (+100) and for an invited friend to count toward the +75 bonus.</p>
+            <h3 class="text-lg font-semibold text-gray-800 mt-6">How to enable</h3>
+            <ul>
+              <li>Menu ☰ → <strong>Activate notifications</strong> (or the button on the Home prompt) and accept the browser permission.</li>
+              <li><strong>Android:</strong> open padel1.app in Chrome → menu ⋮ → “Add to Home screen”.</li>
+              <li><strong>iPhone / iPad:</strong> open padel1.app in Safari → share ⬆️ → “Add to Home Screen”. Install the app before enabling notifications.</li>
+            </ul>
+          </div>
+        </section>
+        <section id="pagamentos" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
               <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
@@ -434,90 +514,105 @@
             <h2 class="text-2xl font-bold text-gray-900">Payments</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>The Payments screen shows the history of all open game transactions processed via Stripe.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Available information</h3>
-            <ul>
-              <li><strong>Total paid</strong> and <strong>total pending</strong> at the top</li>
-              <li>Transaction list with: game date, payment date, amount, status</li>
-              <li><strong>Statuses:</strong> Paid, Pending, Failed, Refunded</li>
-              <li><strong>Types:</strong> Payment per player or full court</li>
-            </ul>
-            <p>Access this screen from the side menu → "Your Payments".</p>
+            <p>The <strong>Your Payments</strong> screen (☰ menu) shows open-game transactions processed via Stripe: total paid and pending, game and payment dates, amount and status (Paid, Pending, Failed, Refunded), per player or full court.</p>
           </div>
         </section>
-
-        <!-- 12. Settings -->
-        <section id="settings" class="scroll-mt-20">
+        <section id="definicoes" class="scroll-mt-20">
           <div class="flex items-center gap-3 mb-4">
             <div class="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center">
-              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <svg class="w-5 h-5 text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
             </div>
             <h2 class="text-2xl font-bold text-gray-900">Settings</h2>
           </div>
           <div class="prose prose-gray max-w-none">
-            <p>Access settings via the menu icon (hamburger) in the top-left corner.</p>
-
-            <h3 class="text-lg font-semibold text-gray-800 mt-6">Available options</h3>
+            <p>Open it with the menu icon (☰) at the top left.</p>
             <ul>
-              <li><strong>Language</strong> — Português, English, Español, Français</li>
-              <li><strong>Change password</strong> — Update your login password</li>
-              <li><strong>Push notifications</strong> — Enable or disable browser/mobile notifications. Receive alerts when: a player joins/leaves your game, someone requests to join, results are submitted, partner invites, new follower, etc.</li>
-              <li><strong>Privacy</strong> — Information about your profile visibility, collected data and account deletion option</li>
-              <li><strong>Your Payments</strong> — Shortcut to the payments screen</li>
-              <li><strong>Log out</strong> — Sign out of your account</li>
+              <li><strong>Language</strong> — Português, English, Español, Français.</li>
+              <li><strong>Change access PIN</strong>.</li>
+              <li><strong>Enable / disable notifications</strong>.</li>
+              <li><strong>Help Center</strong> and <strong>Help</strong> — this guide and a short in-app summary.</li>
+              <li><strong>Privacy</strong> — profile visibility, data and account deletion request.</li>
+              <li><strong>Your Payments</strong>, <strong>Marketplace</strong> and <strong>Padel1 Store</strong>.</li>
+              <li><strong>Sign out</strong>.</li>
             </ul>
+            <p>Contact: <strong>info@padel1.app</strong> · WhatsApp +351 969 365 059.</p>
           </div>
         </section>
 
       </div>
 
-      <!-- FAQ -->
       <div class="mt-20 pt-10 border-t border-gray-200">
         <h2 class="text-2xl font-bold text-gray-900 mb-6">Frequently Asked Questions</h2>
         <div class="space-y-4">
           <details class="group bg-gray-50 rounded-xl">
             <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">
+              How do I sign in?
+              <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="px-5 pb-4 text-sm text-gray-600">With your phone number and 4-digit PIN. If you forgot the PIN, use “Forgot PIN” and you will get a link by email.</div>
+          </details>
+          <details class="group bg-gray-50 rounded-xl">
+            <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">
               How is my level calculated?
               <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
-            <div class="px-5 pb-4 text-sm text-gray-600">Your level is calculated by the ELO system. It starts with the initial questionnaire assessment (12 questions) and is then automatically adjusted with your game results. Wins against stronger players raise your level more.</div>
+            <div class="px-5 pb-4 text-sm text-gray-600">By the ELO system: it starts from the initial 12-question assessment and is adjusted with validated results. Your level only changes when there is a new game.</div>
           </details>
           <details class="group bg-gray-50 rounded-xl">
             <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">
-              Can I register in multiple categories of the same tournament?
+              I am outside a tournament’s category. Can I play?
               <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
-            <div class="px-5 pb-4 text-sm text-gray-600">Yes! You can register in different categories of the same tournament (for example, Men's and Mixed). The only restriction is that you can't register twice in the same category.</div>
+            <div class="px-5 pb-4 text-sm text-gray-600">Yes, if the organizer agrees. Tap “Contact organizer on WhatsApp” on the tournament to ask to be added manually.</div>
           </details>
           <details class="group bg-gray-50 rounded-xl">
             <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">
-              How does online payment work?
+              How many points does each tournament give?
               <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
-            <div class="px-5 pb-4 text-sm text-gray-600">When the club supports online payment, you can pay your share of the game via Stripe directly in the app. Payments are secure and processed by Stripe. You can view the full history under "Your Payments".</div>
+            <div class="px-5 pb-4 text-sm text-gray-600">Major Social Tournaments: 1st 1000 · 2nd 600 · 3rd/4th 360 · quarters 180 · groups 50. Weekly Social Tournaments: 1st 500 · 2nd 300 · 3rd/4th 180 · quarters 90 · groups 25. Validated games: win +15, loss +5.</div>
+          </details>
+          <details class="group bg-gray-50 rounded-xl">
+            <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">
+              Why did my game not earn points?
+              <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="px-5 pb-4 text-sm text-gray-600">The result must be confirmed by the other team. While pending, it does not count.</div>
+          </details>
+          <details class="group bg-gray-50 rounded-xl">
+            <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">
+              I invited a friend and did not get +75. Why?
+              <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="px-5 pb-4 text-sm text-gray-600">The bonus is only paid when your friend verifies a real email, enables push and plays their 1st validated game. Check Rewards → Invite.</div>
+          </details>
+          <details class="group bg-gray-50 rounded-xl">
+            <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">
+              Do my credits expire?
+              <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+            </summary>
+            <div class="px-5 pb-4 text-sm text-gray-600">Yes, 12 months after they are awarded.</div>
           </details>
           <details class="group bg-gray-50 rounded-xl">
             <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">
               How do I find a partner for a tournament?
               <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
-            <div class="px-5 pb-4 text-sm text-gray-600">Open the tournament details and tap "Find Partner". Choose the position you're looking for (Right, Left or Both), whether to invite any player or only people you follow, and the category. Compatible players receive a push notification.</div>
+            <div class="px-5 pb-4 text-sm text-gray-600">Open the tournament and use “Find Partner”: pick the side, who to invite and the category; compatible players get a push notification.</div>
           </details>
           <details class="group bg-gray-50 rounded-xl">
             <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">
-              Can I use the app in multiple languages?
+              How does online payment work?
               <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
-            <div class="px-5 pb-4 text-sm text-gray-600">Yes, Padel One is available in Português, English, Español and Français. You can switch the language in the side menu at any time.</div>
+            <div class="px-5 pb-4 text-sm text-gray-600">When the club supports it, you pay your share via Stripe. History is under “Your Payments”.</div>
           </details>
         </div>
       </div>
 
-      <!-- Contact -->
       <div class="mt-16 bg-gray-50 rounded-2xl p-6 sm:p-8 text-center">
         <h3 class="text-lg font-bold text-gray-900 mb-2">Still have questions?</h3>
-        <p class="text-sm text-gray-500 mb-4">Get in touch with us and we'll be happy to help.</p>
+        <p class="text-sm text-gray-500 mb-4">Write to info@padel1.app or message us on WhatsApp — we reply as soon as we can.</p>
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
           <a href="https://wa.me/351969365059" target="_blank" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#25D366] hover:bg-[#1DA851] text-white text-sm font-semibold rounded-xl transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -533,15 +628,13 @@
     </main>
   </div>
 
-  <!-- Back to top -->
   <button id="backToTop" onclick="window.scrollTo({top:0})" class="fixed bottom-6 right-6 z-40 w-10 h-10 bg-brand text-white rounded-full shadow-lg flex items-center justify-center opacity-0 pointer-events-none transition-opacity hover:bg-brandDark">
     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
   </button>
 
-  <!-- Footer -->
   <footer class="border-t border-gray-200 mt-16">
     <div class="max-w-7xl mx-auto px-4 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-400">
-      <span>&copy; 2026 Padel One. All rights reserved.</span>
+      <span>© 2026 Padel1. All rights reserved.</span>
       <div class="flex gap-6">
         <a href="/" class="hover:text-gray-600 transition">App</a>
         <a href="https://wa.me/351969365059" target="_blank" class="hover:text-gray-600 transition">WhatsApp</a>
@@ -554,14 +647,44 @@
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
     const mobileSidebar = document.getElementById('mobileSidebar');
     const mobileOverlay = document.getElementById('mobileOverlay');
-    mobileMenuBtn.addEventListener('click', () => { mobileSidebar.classList.toggle('-translate-x-full'); mobileOverlay.classList.toggle('hidden'); });
-    function closeMobileMenu() { mobileSidebar.classList.add('-translate-x-full'); mobileOverlay.classList.add('hidden'); }
+
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileSidebar.classList.toggle('-translate-x-full');
+      mobileOverlay.classList.toggle('hidden');
+    });
+
+    function closeMobileMenu() {
+      mobileSidebar.classList.add('-translate-x-full');
+      mobileOverlay.classList.add('hidden');
+    }
+
     const sections = document.querySelectorAll('section[id]');
     const sidebarLinks = document.querySelectorAll('.sidebar-link');
-    function updateActiveLink() { const scrollY = window.scrollY + 100; let current = ''; sections.forEach(s => { if (s.offsetTop <= scrollY) current = s.id; }); sidebarLinks.forEach(l => { l.classList.toggle('active', l.getAttribute('href') === '#' + current); }); }
-    window.addEventListener('scroll', updateActiveLink); updateActiveLink();
+
+    function updateActiveLink() {
+      const scrollY = window.scrollY + 100;
+      let current = '';
+      sections.forEach(section => {
+        if (section.offsetTop <= scrollY) current = section.id;
+      });
+      sidebarLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    }
+
+    window.addEventListener('scroll', updateActiveLink);
+    updateActiveLink();
+
     const backToTop = document.getElementById('backToTop');
-    window.addEventListener('scroll', () => { if (window.scrollY > 400) { backToTop.classList.remove('opacity-0','pointer-events-none'); backToTop.classList.add('opacity-100'); } else { backToTop.classList.add('opacity-0','pointer-events-none'); backToTop.classList.remove('opacity-100'); } });
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 400) {
+        backToTop.classList.remove('opacity-0', 'pointer-events-none');
+        backToTop.classList.add('opacity-100');
+      } else {
+        backToTop.classList.add('opacity-0', 'pointer-events-none');
+        backToTop.classList.remove('opacity-100');
+      }
+    });
   </script>
 
 </body>

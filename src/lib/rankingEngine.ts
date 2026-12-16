@@ -1,5 +1,5 @@
 /**
- * Padel ONE / APC — Motor de Pontos do Ranking Deslizante (12 meses)
+ * Padel1 — Motor de Pontos do Ranking Deslizante (12 meses)
  *
  * Pontos são gravados em `ranking_point_transactions` e agregados pela vista
  * `rolling_12m_rankings` — soma de TODOS os pontos dos últimos 12 meses
@@ -12,7 +12,19 @@ import { supabase } from './supabase'
 // Tiers & tabelas de pontos
 // ============================================
 
-export type TournamentTier = 'master' | 'regular' | 'social'
+/**
+ * Chaves internas (coluna `tournaments.ranking_tier` na BD, partilhada com a Tour).
+ * Nomes mostrados ao jogador: ver `TOURNAMENT_TIER_LABELS`.
+ *   master  → Grandes Torneios Sociais
+ *   regular → Torneios Sociais Semanais
+ * O antigo tier `social` (250/150/90/45/15) foi removido: passa a regular.
+ */
+export type TournamentTier = 'master' | 'regular'
+
+export const TOURNAMENT_TIER_LABELS: Record<TournamentTier, string> = {
+  master: 'Grandes Torneios Sociais',
+  regular: 'Torneios Sociais Semanais',
+}
 
 export type PlacementBucket = 'first' | 'second' | 'third_fourth' | 'quarters' | 'participation'
 
@@ -31,13 +43,6 @@ export const TOURNAMENT_TIER_POINTS: Record<TournamentTier, Record<PlacementBuck
     third_fourth: 180,
     quarters: 90,
     participation: 25,
-  },
-  social: {
-    first: 250,
-    second: 150,
-    third_fourth: 90,
-    quarters: 45,
-    participation: 15,
   },
 }
 
@@ -82,36 +87,57 @@ export interface Rolling12mEntry {
 // Resolução de tier / posição
 // ============================================
 
+/** Duração do torneio em horas (janela start_time→end_time); multi-dia devolve 24. */
+export function tournamentDurationHours(tournament: {
+  start_time?: string | null
+  end_time?: string | null
+  start_date?: string | null
+  end_date?: string | null
+}): number | null {
+  const startDate = tournament.start_date ? String(tournament.start_date).slice(0, 10) : null
+  const endDate = tournament.end_date ? String(tournament.end_date).slice(0, 10) : null
+  if (startDate && endDate && startDate !== endDate) return 24
+
+  const toMinutes = (raw: string | null | undefined): number | null => {
+    if (!raw) return null
+    const m = String(raw).trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?/)
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null
+  }
+  const startMin = toMinutes(tournament.start_time)
+  const endMin = toMinutes(tournament.end_time)
+  if (startMin == null || endMin == null) return null
+  let span = endMin - startMin
+  if (span < 0) span += 24 * 60
+  return span / 60
+}
+
 /**
- * Infere o tier do torneio a partir do nome/formato.
- * MASTER/OFICIAL APC → master | Americano/Social → social | resto → regular
+ * Infere o tier do torneio (mesma regra da Tour):
+ * 1) `ranking_tier` explícito (master | regular; `social` legado → regular)
+ * 2) MASTER / OFICIAL / APC (sem SOCIAL|AMERICANO) no nome → Grandes Torneios Sociais
+ * 3) duração > 2h ou multi-dia → Grandes Torneios Sociais
+ * 4) resto (tipicamente semanais, ≤2h) → Torneios Sociais Semanais
  */
 export function resolveTournamentTier(tournament: {
   name?: string | null
   format?: string | null
   round_robin_type?: string | null
   ranking_tier?: string | null
+  start_time?: string | null
+  end_time?: string | null
+  start_date?: string | null
+  end_date?: string | null
 }): TournamentTier {
   const explicit = String(tournament.ranking_tier || '').toLowerCase().trim()
   if (explicit === 'master' || explicit === 'oficial' || explicit === 'oficial_apc') return 'master'
   if (explicit === 'regular' || explicit === 'open') return 'regular'
-  if (explicit === 'social' || explicit === 'americano' || explicit === 'american') return 'social'
 
   const name = String(tournament.name || '').toUpperCase()
-  const format = String(tournament.format || '').toLowerCase()
-  const rr = String(tournament.round_robin_type || '').toLowerCase()
-
   if (/\bMASTER\b/.test(name) || /\bOFICIAL\b/.test(name)) return 'master'
-  // Torneios APC oficiais (N-S / ranking) — não sociais
   if (/\bAPC\b/.test(name) && !/SOCIAL|AMERICANO/.test(name)) return 'master'
 
-  if (
-    format === 'mixed_american' ||
-    rr === 'individual' ||
-    /SOCIAL|AMERICANO|AMERICAN/.test(name)
-  ) {
-    return 'social'
-  }
+  const hours = tournamentDurationHours(tournament)
+  if (hours != null && hours > 2) return 'master'
 
   return 'regular'
 }
@@ -369,7 +395,7 @@ export async function awardTournamentPointsForTournament(
 ): Promise<{ awarded: number; participants: number; tier: TournamentTier }> {
   const { data: tournament } = await supabase
     .from('tournaments')
-    .select('id, name, format, round_robin_type, club_id, created_at, end_date, status')
+    .select('id, name, format, round_robin_type, ranking_tier, start_time, end_time, start_date, end_date, club_id, created_at, status')
     .eq('id', tournamentId)
     .maybeSingle()
 

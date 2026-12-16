@@ -29,24 +29,40 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
 })
 
+// master = Grandes Torneios Sociais | regular = Torneios Sociais Semanais (Social legado → regular)
 const TIER_POINTS = {
   master: { first: 1000, second: 600, third_fourth: 360, quarters: 180, participation: 50 },
   regular: { first: 500, second: 300, third_fourth: 180, quarters: 90, participation: 25 },
-  social: { first: 250, second: 150, third_fourth: 90, quarters: 45, participation: 15 },
 }
 
 const CASUAL_WIN = 15
 const CASUAL_LOSS = 5
 
+function durationHours(t) {
+  const sd = t.start_date ? String(t.start_date).slice(0, 10) : null
+  const ed = t.end_date ? String(t.end_date).slice(0, 10) : null
+  if (sd && ed && sd !== ed) return 24
+  const toMin = (raw) => {
+    const m = String(raw || '').trim().match(/^(\d{1,2}):(\d{2})/)
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null
+  }
+  const a = toMin(t.start_time)
+  const b = toMin(t.end_time)
+  if (a == null || b == null) return null
+  let span = b - a
+  if (span < 0) span += 24 * 60
+  return span / 60
+}
+
 function resolveTier(t) {
+  const explicit = String(t.ranking_tier || '').toLowerCase().trim()
+  if (explicit === 'master' || explicit === 'oficial' || explicit === 'oficial_apc') return 'master'
+  if (explicit === 'regular' || explicit === 'open') return 'regular'
   const name = String(t.name || '').toUpperCase()
-  const format = String(t.format || '').toLowerCase()
-  const rr = String(t.round_robin_type || '').toLowerCase()
   if (/\bMASTER\b/.test(name) || /\bOFICIAL\b/.test(name)) return 'master'
   if (/\bAPC\b/.test(name) && !/SOCIAL|AMERICANO/.test(name)) return 'master'
-  if (format === 'mixed_american' || rr === 'individual' || /SOCIAL|AMERICANO|AMERICAN/.test(name)) {
-    return 'social'
-  }
+  const hours = durationHours(t)
+  if (hours != null && hours > 2) return 'master'
   return 'regular'
 }
 
@@ -133,7 +149,7 @@ async function processTournaments(sinceIso) {
   console.log('\n== Torneios completed (12m) ==')
   const { data: tournaments, error } = await supabase
     .from('tournaments')
-    .select('id, name, format, round_robin_type, club_id, created_at, end_date, status')
+    .select('id, name, format, round_robin_type, ranking_tier, start_time, end_time, start_date, end_date, club_id, created_at, status')
     .eq('status', 'completed')
     .gte('created_at', sinceIso)
     .not('club_id', 'is', null)

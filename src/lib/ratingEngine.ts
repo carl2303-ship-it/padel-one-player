@@ -632,7 +632,7 @@ export async function applyTournamentPodiumBonuses(
 
   const { data: tournament } = await supabase
     .from('tournaments')
-    .select('id, club_id, name, format, round_robin_type')
+    .select('id, club_id, name, format, round_robin_type, ranking_tier, start_time, end_time, start_date, end_date')
     .eq('id', tournamentId)
     .maybeSingle()
 

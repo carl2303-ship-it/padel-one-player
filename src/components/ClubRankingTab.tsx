@@ -89,9 +89,8 @@ export default function ClubRankingTab({
   }, [scope, club?.id, deferredSearch, gender])
 
   const clubRankingLabel = useMemo(() => {
-    const name = club?.name || 'Albufeira Padel Clube'
-    return `Ranking ${name}`
-  }, [club?.name])
+    return club?.name ? `Ranking ${club.name}` : t.rankings.byClub
+  }, [club?.name, t.rankings.byClub])
 
   const subtitle = useMemo(() => {
     if (scope === 'global') return 'Ranking Global Padel ONE — todos os torneios e jogos (12 meses)'
@@ -151,6 +150,15 @@ export default function ClubRankingTab({
         <Trophy className="w-3.5 h-3.5 text-amber-500" />
         {subtitle}
       </p>
+
+      <details className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs text-gray-600">
+        <summary className="cursor-pointer font-semibold text-gray-800">{t.rankings.scaleTitle}</summary>
+        <ul className="mt-2 space-y-1 list-disc pl-4">
+          <li>{t.rankings.scaleMajor}</li>
+          <li>{t.rankings.scaleWeekly}</li>
+          <li>{t.rankings.scaleGames}</li>
+        </ul>
+      </details>
 
       <a
         href={HELP_LEVELS_URL}

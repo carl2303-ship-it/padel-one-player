@@ -1,5 +1,5 @@
 // Service Worker for PADEL ONE PWA
-const CACHE_NAME = 'padel1-v16-20261216-ranking-tier-copy';
+const CACHE_NAME = 'padel1-v17-20261216-help-center-ranking-scale';
 const urlsToCache = [
   '/',
   '/index.html',
