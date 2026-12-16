@@ -696,9 +696,15 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       )}
 
       {/* ===== Confirm Modal ===== */}
-      {confirmItem && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[200] p-4" onClick={() => setConfirmItem(null)}>
-          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden animate-fade-in" onClick={e => e.stopPropagation()}>
+      {confirmItem && createPortal(
+        <div
+          className="fixed inset-0 bg-black/50 flex items-center justify-center z-[200] p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))]"
+          onClick={() => setConfirmItem(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={confirmItem.title}
+        >
+          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full max-h-full overflow-y-auto overscroll-contain" onClick={e => e.stopPropagation()}>
             {/* Item preview */}
             {confirmItem.image_url ? (
               <div className="w-44 aspect-[4/5] mx-auto mt-4 rounded-xl overflow-hidden bg-gray-100">
@@ -763,7 +769,8 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       <RewardRuleModal content={ruleModal} onClose={() => setRuleModal(null)} />
