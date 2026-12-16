@@ -1,5 +1,5 @@
 // Service Worker for PADEL ONE PWA
-const CACHE_NAME = 'padel1-v26-20261216-email-verify-rewards-gate';
+const CACHE_NAME = 'padel1-v27-20261216-remove-marketplace-card';
 const urlsToCache = [
   '/',
   '/index.html',

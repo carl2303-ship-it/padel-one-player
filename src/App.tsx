@@ -2862,22 +2862,7 @@ function HomeScreen({
         />
       </div>
 
-      {/* Marketplace + Padel1 Store (coexistem) */}
-      <button
-        type="button"
-        onClick={onOpenMarketplace}
-        className="w-full card p-4 flex items-center gap-3 text-left hover:shadow-md transition-shadow"
-      >
-        <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
-          <ShoppingBag className="w-6 h-6 text-red-600" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="font-semibold text-gray-900">{t.menu.marketplace}</p>
-          <p className="text-sm text-gray-500">{t.home.marketplaceCardDesc}</p>
-        </div>
-        <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
-      </button>
-
+      {/* Padel1 Store */}
       <a
         href={PADEL1_STORE_URL}
         target="_blank"
