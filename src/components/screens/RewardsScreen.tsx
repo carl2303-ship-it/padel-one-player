@@ -40,7 +40,6 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   const [badgeEvents, setBadgeEvents] = useState<import('../../lib/gamification').BadgeEvent[]>([])
   const [myBadges, setMyBadges] = useState<import('../../lib/gamification').PlayerBadge[]>([])
   const [badgeCatalog, setBadgeCatalog] = useState<import('../../lib/gamification').BadgeDef[]>([])
-  const [bountyTargets, setBountyTargets] = useState<import('../../lib/gamification').BountyTarget[]>([])
   const [creditCutoff, setCreditCutoff] = useState<import('../../lib/gamification').CreditCutoffInfo | null>(null)
   const [referrals, setReferrals] = useState<import('../../lib/welcomeReferral').ReferralFriend[]>([])
   const [referralCode, setReferralCode] = useState<string | null>(player.referral_code || null)
@@ -81,7 +80,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
     setLoading(true)
     try {
       const { fetchRewardCatalog, fetchMyRedemptions, fetchActiveRewardRules, fetchRewardTransactions } = await import('../../lib/openGames')
-      const { fetchBadgeHistory, fetchActivePlayerBadges, fetchBadgeCatalog, fetchBountyTargets, fetchCreditCutoff } =
+      const { fetchBadgeHistory, fetchActivePlayerBadges, fetchBadgeCatalog, fetchCreditCutoff } =
         await import('../../lib/gamification')
       const {
         listMyReferrals,
@@ -91,7 +90,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
 
       await evaluateWelcomeAndReferral(player.id).catch(() => null)
 
-      const [catalogResult, redemptionResult, activeRules, tx, events, badges, refs, code, allBadges, targets, cutoff] =
+      const [catalogResult, redemptionResult, activeRules, tx, events, badges, refs, code, allBadges, cutoff] =
         await Promise.all([
           fetchRewardCatalog(player.id),
           fetchMyRedemptions(player.id),
@@ -102,7 +101,6 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           listMyReferrals(),
           ensureReferralCode(player.id),
           fetchBadgeCatalog(),
-          fetchBountyTargets(),
           fetchCreditCutoff(),
         ])
       setCatalogItems(catalogResult.items)
@@ -113,7 +111,6 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       setBadgeEvents(events)
       setMyBadges(badges)
       setBadgeCatalog(allBadges)
-      setBountyTargets(targets)
       setCreditCutoff(cutoff)
       setReferrals(refs)
       if (code) setReferralCode(code)
@@ -368,57 +365,6 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
         )}
         {myBadges.length === 0 && (
           <p className="text-[11px] text-amber-800/80 mt-2">Ainda não ganhaste nenhum badge — toca num para ver como ganhar.</p>
-        )}
-      </div>
-
-      {/* Alvos (target bounty) */}
-      <div className="rounded-xl border border-red-200 bg-red-50 p-3" id="rewards-targets">
-        <div className="flex items-center justify-between mb-1">
-          <p className="text-sm font-bold text-red-900">🎯 Alvos (Bounty)</p>
-          <button
-            type="button"
-            className="text-[11px] font-semibold text-red-700 underline"
-            onClick={() => setRuleModal(getBadgeRuleExplain('target_bounty', language))}
-          >
-            Como funciona
-          </button>
-        </div>
-        <p className="text-[11px] text-red-800/80 mb-2">
-          Campeões do último torneio. Vence um Alvo num jogo aberto ou torneio e ganhas +20 créditos e o badge 🏹 Caçador.
-        </p>
-        {bountyTargets.length === 0 ? (
-          <p className="text-xs text-red-800/80 bg-white/70 rounded-lg p-3">
-            Neste momento não há Alvos activos. Os Alvos aparecem quando um torneio é concluído com campeões definidos.
-          </p>
-        ) : (
-          <div className="space-y-2">
-            {bountyTargets.map((tg) => (
-              <div key={tg.playerAccountId} className="flex items-center gap-3 bg-white rounded-lg p-2.5 border border-red-100">
-                {tg.avatarUrl ? (
-                  <img src={tg.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover" />
-                ) : (
-                  <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-sm font-bold text-red-700">
-                    {tg.name.slice(0, 1).toUpperCase()}
-                  </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-gray-900 truncate">
-                    🎯 {tg.name}
-                    {tg.playerAccountId === player.id ? ' (tu)' : ''}
-                  </p>
-                  <p className="text-[11px] text-gray-500 truncate">
-                    {[
-                      tg.level != null ? `Nível ${tg.level.toFixed(2)}` : null,
-                      tg.category,
-                      tg.tournamentName,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ') || `Alvo desde ${new Date(tg.awardedAt).toLocaleDateString('pt-PT')}`}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
         )}
       </div>
 

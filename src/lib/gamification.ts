@@ -34,7 +34,10 @@ const badgeCache = new Map<string, BadgeDef>()
 const activeBadgesByPlayer = new Map<string, { at: number; badges: PlayerBadge[] }>()
 const CACHE_MS = 60_000
 
-export function isBadgeActive(b: { expires_at?: string | null }): boolean {
+const REMOVED_BADGE_IDS = new Set(['target_bounty', 'bounty_hunter'])
+
+export function isBadgeActive(b: { expires_at?: string | null; badge_id?: string }): boolean {
+  if (b.badge_id && REMOVED_BADGE_IDS.has(b.badge_id)) return false
   if (!b.expires_at) return true
   return new Date(b.expires_at).getTime() > Date.now()
 }
@@ -45,8 +48,9 @@ export async function fetchBadgeCatalog(): Promise<BadgeDef[]> {
     .select('id, name_pt, name_en, icon, description')
     .order('id')
   if (error || !data) return []
-  data.forEach((b) => badgeCache.set(b.id, b as BadgeDef))
-  return data as BadgeDef[]
+  const list = (data as BadgeDef[]).filter((b) => !REMOVED_BADGE_IDS.has(b.id))
+  list.forEach((b) => badgeCache.set(b.id, b))
+  return list
 }
 
 export async function fetchActivePlayerBadges(playerAccountId: string): Promise<PlayerBadge[]> {
@@ -143,7 +147,7 @@ export async function fetchBadgeHistory(playerAccountId: string, limit = 30): Pr
     .limit(limit)
 
   if (error || !data) return []
-  return (data as any[]).map((row) => ({
+  return (data as any[]).filter((row) => !REMOVED_BADGE_IDS.has(row.badge_id)).map((row) => ({
     id: row.id,
     badge_id: row.badge_id,
     event_type: row.event_type,
@@ -167,69 +171,6 @@ export async function placeHonorBet(
   const result = data as any
   if (!result?.success) return { success: false, error: result?.error || 'Erro na aposta de honra' }
   return { success: true, amount: result.amount }
-}
-
-export interface BountyTarget {
-  badgeId: string
-  playerAccountId: string
-  name: string
-  avatarUrl: string | null
-  level: number | null
-  category: string | null
-  tournamentName: string | null
-  awardedAt: string
-  expiresAt: string | null
-}
-
-/** Jogadores com o badge Alvo (target_bounty) activo — campeões do último torneio por categoria. */
-export async function fetchBountyTargets(): Promise<BountyTarget[]> {
-  const { data, error } = await supabase
-    .from('player_badges')
-    .select('id, player_account_id, awarded_at, expires_at, metadata, player:player_accounts(id, name, avatar_url, level)')
-    .eq('badge_id', 'target_bounty')
-    .order('awarded_at', { ascending: false })
-    .limit(200)
-
-  if (error || !data) return []
-
-  const rows = (data as any[]).filter((row) => isBadgeActive(row))
-  const tournamentIds = [
-    ...new Set(
-      rows
-        .map((r) => (r.metadata as any)?.tournament_id as string | undefined)
-        .filter((id): id is string => !!id),
-    ),
-  ]
-  const tournamentNames = new Map<string, string>()
-  if (tournamentIds.length > 0) {
-    const { data: tournaments } = await supabase
-      .from('tournaments')
-      .select('id, name')
-      .in('id', tournamentIds)
-    ;(tournaments || []).forEach((t: any) => tournamentNames.set(t.id, t.name))
-  }
-
-  const seen = new Set<string>()
-  const targets: BountyTarget[] = []
-  for (const row of rows) {
-    if (seen.has(row.player_account_id)) continue
-    seen.add(row.player_account_id)
-    const player = Array.isArray(row.player) ? row.player[0] : row.player
-    const meta = (row.metadata || {}) as Record<string, any>
-    const category = typeof meta.category === 'string' && meta.category !== 'unknown' ? meta.category : null
-    targets.push({
-      badgeId: 'target_bounty',
-      playerAccountId: row.player_account_id,
-      name: player?.name || 'Jogador',
-      avatarUrl: player?.avatar_url || null,
-      level: typeof player?.level === 'number' ? player.level : null,
-      category,
-      tournamentName: meta.tournament_id ? tournamentNames.get(meta.tournament_id) || null : null,
-      awardedAt: row.awarded_at,
-      expiresAt: row.expires_at,
-    })
-  }
-  return targets
 }
 
 export interface CreditCutoffInfo {
