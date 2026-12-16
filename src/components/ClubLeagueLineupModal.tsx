@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Loader2, Save, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { useI18n } from '../lib/i18nContext'
+import { fmt, LOCALE_BY_LANG } from '../lib/translations'
 import type { ClubLeaguePlayerRow, ClubLeagueTeamRow, ClubLeagueConfrontationRow } from '../lib/clubLeagueData'
 
 type Props = {
@@ -37,6 +39,8 @@ export function isLineupPublic(scheduledTime: string | null | undefined, now = n
 }
 
 export default function ClubLeagueLineupModal({ confrontation, team, onClose, onSuccess }: Props) {
+  const { t, language } = useI18n()
+  const cl = t.clubLeagueUi
   const players = useMemo(
     () => [...(team.club_league_players || [])].sort((a, b) => a.player_order - b.player_order),
     [team.club_league_players]
@@ -109,7 +113,7 @@ export default function ClubLeagueLineupModal({ confrontation, team, onClose, on
       <option value="">{label}</option>
       {optionsFor(value).map((p) => (
         <option key={p.id} value={p.id}>
-          {p.name} ({Number(p.fpp_points)} FPP)
+          {p.name} ({Number(p.fpp_points)} {cl.fpp})
         </option>
       ))}
     </select>
@@ -119,15 +123,15 @@ export default function ClubLeagueLineupModal({ confrontation, team, onClose, on
     setError('')
     const all = [...duo1, ...duo2, ...duo3]
     if (all.some((id) => !id)) {
-      setError('Seleciona exactamente 6 jogadores (3 duplas).')
+      setError(cl.lnPickSix)
       return
     }
     if (new Set(all).size !== 6) {
-      setError('Os 6 jogadores têm de ser distintos.')
+      setError(cl.lnDistinct)
       return
     }
     if (!fppOk) {
-      setError('A soma FPP tem de respeitar Dupla 1 ≥ Dupla 2 ≥ Dupla 3 (empates OK).')
+      setError(cl.lnFppSum)
       return
     }
 
@@ -148,11 +152,11 @@ export default function ClubLeagueLineupModal({ confrontation, team, onClose, on
       onSuccess()
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err)
-      if (msg.includes('fpp_order_invalid')) setError('Ordem FPP inválida (precisa D1 ≥ D2 ≥ D3).')
-      else if (msg.includes('lineup_locked')) setError('Lineup bloqueada (faltam menos de 30 min).')
-      else if (msg.includes('not_authorized')) setError('Só o capitão pode submeter a lineup.')
+      if (msg.includes('fpp_order_invalid')) setError(cl.lnErrOrder)
+      else if (msg.includes('lineup_locked')) setError(cl.lnErrLocked)
+      else if (msg.includes('not_authorized')) setError(cl.lnErrAuth)
       else if (msg.includes('need_six') || msg.includes('players_not_in_roster'))
-        setError('Plantel incompleto — são precisos 6 jogadores inscritos.')
+        setError(cl.lnErrRoster)
       else setError(msg)
     } finally {
       setSaving(false)
@@ -170,22 +174,24 @@ export default function ClubLeagueLineupModal({ confrontation, team, onClose, on
       >
         <div className="flex items-start justify-between p-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div className="min-w-0 pr-2">
-            <h2 className="text-lg font-semibold text-gray-900">Lineup — {team.name}</h2>
+            <h2 className="text-lg font-semibold text-gray-900">{fmt(cl.lnTitle, { name: team.name })}</h2>
             <p className="text-xs text-gray-500 mt-1">
               {locked
-                ? 'Bloqueada (faltam menos de 30 min para o jogo).'
+                ? cl.lnLocked
                 : lockAt
-                  ? `Secreta até ${lockAt.toLocaleString('pt-PT', {
-                      day: '2-digit',
-                      month: '2-digit',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                      hourCycle: 'h23',
-                    })} · só o capitão edita`
-                  : 'Sem hora marcada — editável · secreta até haver hora'}
+                  ? fmt(cl.lnSecretUntil, {
+                      when: lockAt.toLocaleString(LOCALE_BY_LANG[language], {
+                        day: '2-digit',
+                        month: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hourCycle: 'h23',
+                      }),
+                    })
+                  : cl.lnNoTime}
             </p>
             {submitted && !locked && (
-              <p className="text-xs text-emerald-700 mt-1 font-medium">Já submetida (ainda secreta para adversários)</p>
+              <p className="text-xs text-emerald-700 mt-1 font-medium">{cl.lnSubmitted}</p>
             )}
           </div>
           <button type="button" onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl shrink-0">
@@ -197,7 +203,7 @@ export default function ClubLeagueLineupModal({ confrontation, team, onClose, on
           {error && <div className="bg-red-50 text-red-700 text-sm px-3 py-2 rounded-xl">{error}</div>}
           {players.length < 6 && (
             <div className="bg-amber-50 text-amber-800 text-sm px-3 py-2 rounded-xl">
-              Plantel com {players.length}/6 jogadores. Pede ao organizador para completar o plantel.
+              {fmt(cl.lnRosterPartial, { n: players.length })}
             </div>
           )}
           {loading ? (
@@ -208,26 +214,25 @@ export default function ClubLeagueLineupModal({ confrontation, team, onClose, on
             <>
               {(
                 [
-                  ['Dupla 1 (mais forte)', duo1, setDuo1, sums.d1],
-                  ['Dupla 2', duo2, setDuo2, sums.d2],
-                  ['Dupla 3 (mais fraca)', duo3, setDuo3, sums.d3],
+                  [cl.lnDuo1, duo1, setDuo1, sums.d1],
+                  [cl.lnDuo2, duo2, setDuo2, sums.d2],
+                  [cl.lnDuo3, duo3, setDuo3, sums.d3],
                 ] as const
               ).map(([title, duo, setDuo, sum]) => (
                 <div key={title} className="border border-gray-100 rounded-xl p-3 space-y-2">
                   <div className="flex justify-between text-sm font-medium">
                     <span>{title}</span>
-                    <span className="text-gray-500">Σ {sum || '—'} FPP</span>
+                    <span className="text-gray-500">Σ {sum || '—'} {cl.fpp}</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <PlayerSelect value={duo[0]} label="Jogador A" onChange={(v) => setDuo([v, duo[1]])} />
-                    <PlayerSelect value={duo[1]} label="Jogador B" onChange={(v) => setDuo([duo[0], v])} />
+                    <PlayerSelect value={duo[0]} label={cl.lnPlayerA} onChange={(v) => setDuo([v, duo[1]])} />
+                    <PlayerSelect value={duo[1]} label={cl.lnPlayerB} onChange={(v) => setDuo([duo[0], v])} />
                   </div>
                 </div>
               ))}
               {!fppOk && duo1.every(Boolean) && duo2.every(Boolean) && duo3.every(Boolean) && (
                 <p className="text-sm text-amber-700">
-                  Ajusta as duplas: precisa D1 ({sums.d1}) ≥ D2 ({sums.d2}) ≥ D3 ({sums.d3}).
-                  Empates são permitidos — o capitão escolhe a ordem.
+                  {fmt(cl.lnAdjust, { d1: sums.d1, d2: sums.d2, d3: sums.d3 })}
                 </p>
               )}
             </>
@@ -236,7 +241,7 @@ export default function ClubLeagueLineupModal({ confrontation, team, onClose, on
 
         <div className="flex gap-2 p-4 border-t border-gray-100 sticky bottom-0 bg-white">
           <button type="button" onClick={onClose} className="flex-1 px-4 py-2.5 rounded-xl border font-medium">
-            Fechar
+            {cl.lnClose}
           </button>
           {canEdit && (
             <button
@@ -246,7 +251,7 @@ export default function ClubLeagueLineupModal({ confrontation, team, onClose, on
               className="flex-1 px-4 py-2.5 rounded-xl bg-red-600 text-white font-medium flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              Submeter
+              {cl.lnSubmit}
             </button>
           )}
         </div>

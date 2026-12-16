@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Loader2, Save, Trophy, X } from 'lucide-react'
 import { supabase } from '../lib/supabase'
+import { useI18n } from '../lib/i18nContext'
+import { fmt } from '../lib/translations'
 import {
   duoLabel,
   playerNameById,
@@ -41,6 +43,8 @@ function ScoreRow({
   scores: DuoScores
   setScores: (d: DuoScores) => void
 }) {
+  const { t } = useI18n()
+  const cl = t.clubLeagueUi
   const stb = needsStb(scores)
   const num = (v: number | '', key: keyof DuoScores) => (
     <input
@@ -63,24 +67,24 @@ function ScoreRow({
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-wide text-red-600">{title}</p>
         <p className="text-sm font-medium text-gray-900 mt-0.5 leading-snug">{homeNames}</p>
-        <p className="text-xs text-gray-400 my-0.5">vs</p>
+        <p className="text-xs text-gray-400 my-0.5">{cl.vs}</p>
         <p className="text-sm font-medium text-gray-900 leading-snug">{awayNames}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="w-16 text-gray-500 text-xs">Set 1</span>
+        <span className="w-16 text-gray-500 text-xs">{cl.set1}</span>
         {num(scores.homeSet1, 'homeSet1')}
         <span className="text-gray-400">-</span>
         {num(scores.awaySet1, 'awaySet1')}
       </div>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="w-16 text-gray-500 text-xs">Set 2</span>
+        <span className="w-16 text-gray-500 text-xs">{cl.set2}</span>
         {num(scores.homeSet2, 'homeSet2')}
         <span className="text-gray-400">-</span>
         {num(scores.awaySet2, 'awaySet2')}
       </div>
       {stb && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="w-16 text-amber-700 text-xs font-medium">Super TB</span>
+          <span className="w-16 text-amber-700 text-xs font-medium">{cl.superTb}</span>
           {num(scores.homeStb, 'homeStb')}
           <span className="text-gray-400">-</span>
           {num(scores.awayStb, 'awayStb')}
@@ -100,6 +104,8 @@ export default function ClubLeagueResultsModal({
   onClose,
   onSuccess,
 }: Props) {
+  const { t } = useI18n()
+  const cl = t.clubLeagueUi
   const [duo1, setDuo1] = useState<DuoScores>(emptyDuoScores())
   const [duo2, setDuo2] = useState<DuoScores>(emptyDuoScores())
   const [duo3, setDuo3] = useState<DuoScores>(emptyDuoScores())
@@ -161,11 +167,11 @@ export default function ClubLeagueResultsModal({
 
   const parseDuo = (d: DuoScores, label: string) => {
     if (d.homeSet1 === '' || d.awaySet1 === '' || d.homeSet2 === '' || d.awaySet2 === '') {
-      throw new Error(`Preenche os 2 sets de ${label}`)
+      throw new Error(fmt(cl.rsFillSets, { label }))
     }
     const stbNeeded = needsStb(d)
     if (stbNeeded && (d.homeStb === '' || d.awayStb === '')) {
-      throw new Error(`Preenche o Super TB de ${label}`)
+      throw new Error(fmt(cl.rsFillStb, { label }))
     }
     const result = duoMatchSets(
       Number(d.homeSet1),
@@ -175,23 +181,23 @@ export default function ClubLeagueResultsModal({
       stbNeeded ? Number(d.homeStb) : null,
       stbNeeded ? Number(d.awayStb) : null
     )
-    if (!result.winner) throw new Error(`Resultado incompleto em ${label}`)
+    if (!result.winner) throw new Error(fmt(cl.rsIncomplete, { label }))
     return result
   }
 
   const handleSave = async () => {
     setError('')
     if (!homeTeam || !awayTeam) {
-      setError('Equipas em falta')
+      setError(cl.rsMissingTeams)
       return
     }
 
     try {
-      parseDuo(duo1, 'Dupla 1')
-      parseDuo(duo2, 'Dupla 2')
-      parseDuo(duo3, 'Dupla 3')
+      parseDuo(duo1, fmt(cl.duo, { n: 1 }))
+      parseDuo(duo2, fmt(cl.duo, { n: 2 }))
+      parseDuo(duo3, fmt(cl.duo, { n: 3 }))
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Resultado inválido')
+      setError(err instanceof Error ? err.message : cl.rsInvalid)
       return
     }
 
@@ -226,13 +232,13 @@ export default function ClubLeagueResultsModal({
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err)
       if (msg.includes('not_authorized')) {
-        setError('Só jogadores das duas equipas deste jogo podem submeter o resultado.')
+        setError(cl.rsErrAuth)
       } else if (msg.includes('stb_required')) {
-        setError('Falta o Super Tie-Break (sets 1-1).')
+        setError(cl.rsErrStb)
       } else if (msg.includes('sets_incomplete')) {
-        setError('Preenche os 2 sets das 3 duplas.')
+        setError(cl.rsErrSets)
       } else if (msg.includes('set_tie_not_allowed') || msg.includes('stb_tie_not_allowed')) {
-        setError('Não pode haver empate num set / Super TB.')
+        setError(cl.rsErrTie)
       } else {
         setError(msg)
       }
@@ -254,13 +260,13 @@ export default function ClubLeagueResultsModal({
           <div className="min-w-0 pr-2">
             <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
               <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
-              Resultado
+              {cl.rsTitle}
             </h2>
             <p className="text-sm text-gray-600 mt-0.5">
-              {homeTeam?.name || 'Casa'} vs {awayTeam?.name || 'Fora'}
+              {homeTeam?.name || cl.home} {cl.vs} {awayTeam?.name || cl.away}
             </p>
             <p className="text-xs text-gray-400 mt-1">
-              Melhor de 2 sets + Super TB se 1-1 · atualiza a classificação
+              {cl.rsBestOf}
             </p>
           </div>
           <button type="button" onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl shrink-0">
@@ -271,8 +277,8 @@ export default function ClubLeagueResultsModal({
         <div className="p-4 space-y-3">
           {error && <div className="bg-red-50 text-red-700 text-sm px-3 py-2 rounded-xl">{error}</div>}
           <div className="grid grid-cols-2 text-[11px] text-gray-500 px-0.5 gap-2">
-            <span className="truncate">Casa: {homeTeam?.name}</span>
-            <span className="truncate text-right">Fora: {awayTeam?.name}</span>
+            <span className="truncate">{cl.homeColon} {homeTeam?.name}</span>
+            <span className="truncate text-right">{cl.awayColon} {awayTeam?.name}</span>
           </div>
           {loading ? (
             <div className="flex justify-center py-10">
@@ -281,21 +287,21 @@ export default function ClubLeagueResultsModal({
           ) : (
             <>
               <ScoreRow
-                title="Dupla 1"
+                title={fmt(cl.duo, { n: 1 })}
                 homeNames={duoTitles[1].home}
                 awayNames={duoTitles[1].away}
                 scores={duo1}
                 setScores={setDuo1}
               />
               <ScoreRow
-                title="Dupla 2"
+                title={fmt(cl.duo, { n: 2 })}
                 homeNames={duoTitles[2].home}
                 awayNames={duoTitles[2].away}
                 scores={duo2}
                 setScores={setDuo2}
               />
               <ScoreRow
-                title="Dupla 3"
+                title={fmt(cl.duo, { n: 3 })}
                 homeNames={duoTitles[3].home}
                 awayNames={duoTitles[3].away}
                 scores={duo3}
@@ -307,7 +313,7 @@ export default function ClubLeagueResultsModal({
 
         <div className="flex gap-2 p-4 border-t border-gray-100 sticky bottom-0 bg-white">
           <button type="button" onClick={onClose} className="flex-1 px-4 py-2.5 rounded-xl border font-medium">
-            Cancelar
+            {cl.cancel}
           </button>
           <button
             type="button"
@@ -316,7 +322,7 @@ export default function ClubLeagueResultsModal({
             className="flex-1 px-4 py-2.5 rounded-xl bg-red-600 text-white font-medium flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            Guardar
+            {cl.save}
           </button>
         </div>
       </div>

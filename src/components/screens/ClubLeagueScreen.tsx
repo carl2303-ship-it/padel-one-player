@@ -26,6 +26,8 @@ import ClubLeagueLineupModal, {
   lineupLockAt,
 } from '../ClubLeagueLineupModal'
 import ClubLeagueResultsModal from '../ClubLeagueResultsModal'
+import { useI18n } from '../../lib/i18nContext'
+import { fmt, LOCALE_BY_LANG } from '../../lib/translations'
 
 type Tab = 'teams' | 'standings' | 'calendar' | 'history'
 type CalendarMode = 'matchdays' | 'teams'
@@ -38,8 +40,8 @@ type Props = {
   onBack: () => void
 }
 
-function confrontationScore(c: ClubLeagueConfrontationRow): string {
-  if (c.status !== 'completed') return c.status === 'scheduled' ? 'Agendado' : c.status
+function confrontationScore(c: ClubLeagueConfrontationRow, scheduledLabel: string): string {
+  if (c.status !== 'completed') return c.status === 'scheduled' ? scheduledLabel : c.status
   return `${c.home_duos_won}–${c.away_duos_won}`
 }
 
@@ -50,6 +52,9 @@ export default function ClubLeagueScreen({
   playerAccountId = null,
   onBack,
 }: Props) {
+  const { t, language } = useI18n()
+  const cl = t.clubLeagueUi
+  const locale = LOCALE_BY_LANG[language]
   const [tab, setTab] = useState<Tab>('calendar')
   const [calendarMode, setCalendarMode] = useState<CalendarMode>('teams')
   const [calendarTeamId, setCalendarTeamId] = useState<string | null>(null)
@@ -77,7 +82,7 @@ export default function ClubLeagueScreen({
       const data = await fetchClubLeagueBundle(tournamentId, selectedCategory)
       setBundle(data)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao carregar a liga')
+      setError(err instanceof Error ? err.message : cl.loadError)
     } finally {
       setLoading(false)
     }
@@ -262,10 +267,10 @@ export default function ClubLeagueScreen({
   }, [bundle, confrontationsByMatchday])
 
   const tabs: { id: Tab; label: string; icon: typeof Users }[] = [
-    { id: 'teams', label: 'Equipas', icon: Users },
-    { id: 'standings', label: 'Classificação', icon: Trophy },
-    { id: 'calendar', label: 'Calendário', icon: Calendar },
-    { id: 'history', label: 'Histórico', icon: History },
+    { id: 'teams', label: cl.tabTeams, icon: Users },
+    { id: 'standings', label: cl.tabStandings, icon: Trophy },
+    { id: 'calendar', label: cl.tabCalendar, icon: Calendar },
+    { id: 'history', label: cl.tabHistory, icon: History },
   ]
 
   const renderLineupStatus = (
@@ -285,12 +290,12 @@ export default function ClubLeagueScreen({
           <p className="font-medium text-gray-900">
             {sideLabel}
             {!publicNow && iAmCaptain ? (
-              <span className="ml-1 text-amber-700 font-normal">(secreta para adversários)</span>
+              <span className="ml-1 text-amber-700 font-normal">{cl.secretForOpponents}</span>
             ) : null}
           </p>
-          <p>D1: {duoLabel(lineup, names, 1)}</p>
-          <p>D2: {duoLabel(lineup, names, 2)}</p>
-          <p>D3: {duoLabel(lineup, names, 3)}</p>
+          <p>{cl.duoShort}1: {duoLabel(lineup, names, 1)}</p>
+          <p>{cl.duoShort}2: {duoLabel(lineup, names, 2)}</p>
+          <p>{cl.duoShort}3: {duoLabel(lineup, names, 3)}</p>
         </div>
       )
     }
@@ -299,21 +304,21 @@ export default function ClubLeagueScreen({
       return (
         <p className="text-xs text-gray-500 flex items-center gap-1">
           <Lock className="w-3.5 h-3.5 shrink-0" />
-          {sideLabel}: secreta
+          {fmt(cl.sideSecret, { side: sideLabel })}
           {lock
-            ? ` até ${lock.toLocaleString('pt-PT', {
+            ? fmt(cl.secretUntil, { when: lock.toLocaleString(locale, {
                 day: '2-digit',
                 month: '2-digit',
                 hour: '2-digit',
                 minute: '2-digit',
                 hourCycle: 'h23',
-              })}`
+              }) })
             : ''}
         </p>
       )
     }
 
-    return <p className="text-xs text-gray-500">{sideLabel}: lineup ainda não submetida</p>
+    return <p className="text-xs text-gray-500">{fmt(cl.sideNotSubmitted, { side: sideLabel })}</p>
   }
 
   const renderCaptainLineupButton = (c: ClubLeagueConfrontationRow) => {
@@ -343,11 +348,11 @@ export default function ClubLeagueScreen({
       >
         {locked
           ? hasLineup
-            ? 'Ver lineup (bloqueada)'
-            : 'Lineup bloqueada (T−30)'
+            ? cl.viewLineupLocked
+            : cl.lineupLocked
           : hasLineup
-            ? 'Editar / resubmeter duplas'
-            : 'Montar duplas (lineup)'}
+            ? cl.editLineup
+            : cl.buildLineup}
       </button>
     )
   }
@@ -368,7 +373,7 @@ export default function ClubLeagueScreen({
             : 'bg-emerald-600 text-white shadow-sm'
         }`}
       >
-        {hasResults ? 'Editar / corrigir resultado' : 'Submeter resultado (3 duplas)'}
+        {hasResults ? cl.editResult : cl.submitResult}
       </button>
     )
   }
@@ -393,7 +398,7 @@ export default function ClubLeagueScreen({
         {renderResultsButton(c)}
         {games.length === 0 ? (
           publicNow && homeLineup && awayLineup ? (
-            <p className="text-xs text-gray-500 text-center py-1">Sem resultados de duplas ainda.</p>
+            <p className="text-xs text-gray-500 text-center py-1">{cl.noDuoResults}</p>
           ) : null
         ) : (
           games.map((g) => {
@@ -403,14 +408,14 @@ export default function ClubLeagueScreen({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 space-y-1">
                     <p className="text-[11px] font-semibold text-red-600 uppercase tracking-wide">
-                      Dupla {which}
+                      {fmt(cl.duo, { n: which })}
                     </p>
                     <p className="text-xs text-gray-800">
-                      <span className="text-gray-500">Casa:</span>{' '}
+                      <span className="text-gray-500">{cl.homeColon}</span>{' '}
                       {duoLabel(homeLineup, names, which as 1 | 2 | 3)}
                     </p>
                     <p className="text-xs text-gray-800">
-                      <span className="text-gray-500">Fora:</span>{' '}
+                      <span className="text-gray-500">{cl.awayColon}</span>{' '}
                       {duoLabel(awayLineup, names, which as 1 | 2 | 3)}
                     </p>
                   </div>
@@ -442,17 +447,17 @@ export default function ClubLeagueScreen({
         >
           <div className="min-w-0">
             <p className="font-semibold text-gray-900 text-sm truncate">
-              {home?.name || '?'} <span className="text-gray-400 font-normal">vs</span> {away?.name || '?'}
+              {home?.name || '?'} <span className="text-gray-400 font-normal">{cl.vs}</span> {away?.name || '?'}
             </p>
             <p className="text-xs text-gray-500 mt-0.5">
               {c.scheduled_time
-                ? new Date(c.scheduled_time).toLocaleString('pt-PT', {
+                ? new Date(c.scheduled_time).toLocaleString(locale, {
                     day: '2-digit',
                     month: 'short',
                     hour: '2-digit',
                     minute: '2-digit',
                   })
-                : 'Sem hora'}
+                : cl.noTime}
               {c.venue ? ` · ${c.venue}` : ''}
             </p>
           </div>
@@ -464,7 +469,7 @@ export default function ClubLeagueScreen({
                   : 'bg-gray-100 text-gray-600'
               }`}
             >
-              {confrontationScore(c)}
+              {confrontationScore(c, cl.scheduled)}
             </span>
             {expanded ? (
               <ChevronDown className="w-4 h-4 text-gray-400" />
@@ -492,19 +497,18 @@ export default function ClubLeagueScreen({
         onClick={onBack}
         className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
       >
-        <ArrowLeft className="w-5 h-5" /> Voltar
+        <ArrowLeft className="w-5 h-5" /> {cl.back}
       </button>
 
       <div className="bg-gradient-to-br from-red-600 to-red-800 rounded-2xl p-5 text-white">
-        <p className="text-xs uppercase tracking-wide text-red-100 mb-1">Liga de Clubes</p>
+        <p className="text-xs uppercase tracking-wide text-red-100 mb-1">{cl.leagueTitle}</p>
         <h1 className="text-xl font-bold leading-tight">{tournamentName}</h1>
         <p className="text-sm text-red-100 mt-2">
-          {(bundle?.teams || []).length} clubes inscritos
+          {fmt(cl.clubsRegistered, { n: (bundle?.teams || []).length })}
         </p>
         {myCaptainTeam && (
           <p className="text-xs text-red-50 mt-2 bg-white/10 rounded-lg px-3 py-2">
-            És capitão de <strong>{myCaptainTeam.name}</strong>. A lineup fica secreta até 30 min
-            antes do jogo.
+            {cl.captainPre} <strong>{myCaptainTeam.name}</strong>{cl.captainPost}
           </p>
         )}
       </div>
@@ -513,20 +517,20 @@ export default function ClubLeagueScreen({
         <div className="card p-4 border-2 border-red-200 bg-red-50/40 space-y-3">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-red-600">
-              Próximo jogo · {myCaptainTeam.name}
+              {fmt(cl.nextGame, { name: myCaptainTeam.name })}
             </p>
             <h2 className="text-base font-bold text-gray-900 mt-1">
-              {nextCaptainMatch.isHome ? 'Casa' : 'Fora'} vs{' '}
+              {nextCaptainMatch.isHome ? cl.home : cl.away} {cl.vs}{' '}
               {nextCaptainMatch.opponent?.name || '?'}
             </h2>
             <p className="text-xs text-gray-600 mt-1">
               {nextCaptainMatch.md?.label ||
                 (nextCaptainMatch.md
-                  ? `Jornada ${nextCaptainMatch.md.matchday_number}`
-                  : 'Jornada')}
+                  ? fmt(cl.matchdayN, { n: nextCaptainMatch.md.matchday_number })
+                  : cl.matchday)}
               {' · '}
               {nextCaptainMatch.c.scheduled_time
-                ? new Date(nextCaptainMatch.c.scheduled_time).toLocaleString('pt-PT', {
+                ? new Date(nextCaptainMatch.c.scheduled_time).toLocaleString(locale, {
                     weekday: 'short',
                     day: '2-digit',
                     month: 'short',
@@ -534,7 +538,7 @@ export default function ClubLeagueScreen({
                     minute: '2-digit',
                     hourCycle: 'h23',
                   })
-                : 'Hora a definir'}
+                : cl.timeTbd}
               {nextCaptainMatch.c.venue ? ` · ${nextCaptainMatch.c.venue}` : ''}
             </p>
           </div>
@@ -551,19 +555,18 @@ export default function ClubLeagueScreen({
           >
             {nextCaptainMatch.locked
               ? nextCaptainMatch.hasLineup
-                ? 'Ver lineup (já bloqueada)'
-                : 'Lineup bloqueada (T−30)'
+                ? cl.viewLineupAlreadyLocked
+                : cl.lineupLocked
               : nextCaptainMatch.hasLineup
-                ? 'Editar / resubmeter as minhas duplas'
-                : 'Montar as minhas duplas para este jogo'}
+                ? cl.editMyDuos
+                : cl.buildMyDuos}
           </button>
         </div>
       )}
 
       {!loading && Boolean(playerAccountId) && !myCaptainTeam && (bundle?.teams || []).length > 0 && (
         <div className="bg-amber-50 text-amber-900 text-sm px-3 py-2 rounded-xl">
-          Não foste detetado como capitão neste torneio. Se és capitão, pede ao organizador para
-          ligar a tua conta ao plantel.
+          {cl.notCaptain}
         </div>
       )}
 
@@ -616,7 +619,7 @@ export default function ClubLeagueScreen({
             <div className="space-y-3">
               {(bundle?.teams || []).length === 0 ? (
                 <div className="card p-6 text-center text-gray-500 text-sm">
-                  Ainda sem clubes inscritos.
+                  {cl.noClubsEnrolled}
                 </div>
               ) : (
                 (bundle?.teams || []).map((team) => {
@@ -632,9 +635,9 @@ export default function ClubLeagueScreen({
                         <div className="min-w-0">
                           <h3 className="font-semibold text-gray-900 truncate">{team.name}</h3>
                           <p className="text-xs text-gray-500 mt-0.5">
-                            {roster.length} jogadores
+                            {fmt(cl.playersCount, { n: roster.length })}
                             {roster.find((p) => p.is_captain)
-                              ? ` · Capitão: ${roster.find((p) => p.is_captain)!.name}`
+                              ? fmt(cl.captainLabel, { name: roster.find((p) => p.is_captain)!.name })
                               : ''}
                           </p>
                         </div>
@@ -647,7 +650,7 @@ export default function ClubLeagueScreen({
                       {open && (
                         <div className="border-t border-gray-100 px-4 pb-4 pt-2 space-y-2">
                           {roster.length === 0 ? (
-                            <p className="text-sm text-gray-500">Plantel por completar.</p>
+                            <p className="text-sm text-gray-500">{cl.rosterIncomplete}</p>
                           ) : (
                             roster.map((p) => (
                               <div
@@ -663,7 +666,7 @@ export default function ClubLeagueScreen({
                                   </span>
                                 </div>
                                 <span className="text-sm font-bold text-red-600 shrink-0">
-                                  {Number(p.fpp_points)} FPP
+                                  {Number(p.fpp_points)} {cl.fpp}
                                 </span>
                               </div>
                             ))
@@ -682,10 +685,10 @@ export default function ClubLeagueScreen({
               <div className="p-4 border-b border-gray-100">
                 <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                   <Trophy className="w-5 h-5 text-amber-500" />
-                  Classificação geral
+                  {cl.standingsTitle}
                 </h3>
                 <p className="text-xs text-gray-500 mt-1">
-                  Vitória 3 pts · Derrota 1 pt · Desempate H2H
+                  {cl.standingsRules}
                 </p>
               </div>
               <div className="overflow-x-auto">
@@ -693,12 +696,12 @@ export default function ClubLeagueScreen({
                   <thead className="bg-gray-50 text-left text-xs text-gray-500">
                     <tr>
                       <th className="px-3 py-2">#</th>
-                      <th className="px-3 py-2">Clube</th>
-                      <th className="px-3 py-2 text-center">J</th>
-                      <th className="px-3 py-2 text-center">V</th>
-                      <th className="px-3 py-2 text-center">D</th>
-                      <th className="px-3 py-2 text-center">Sets</th>
-                      <th className="px-3 py-2 text-center">Pts</th>
+                      <th className="px-3 py-2">{cl.colClub}</th>
+                      <th className="px-3 py-2 text-center">{cl.colPlayed}</th>
+                      <th className="px-3 py-2 text-center">{cl.colWins}</th>
+                      <th className="px-3 py-2 text-center">{cl.colLosses}</th>
+                      <th className="px-3 py-2 text-center">{cl.colSets}</th>
+                      <th className="px-3 py-2 text-center">{cl.colPts}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -724,7 +727,7 @@ export default function ClubLeagueScreen({
                     {rankedStandings.length === 0 && (
                       <tr>
                         <td colSpan={7} className="px-3 py-8 text-center text-gray-500">
-                          Sem classificação ainda.
+                          {cl.noStandings}
                         </td>
                       </tr>
                     )}
@@ -738,7 +741,7 @@ export default function ClubLeagueScreen({
             <div className="space-y-4">
               {(bundle?.matchdays || []).length === 0 ? (
                 <div className="card p-6 text-center text-gray-500 text-sm">
-                  Calendário ainda não gerado.
+                  {cl.calendarNotGenerated}
                 </div>
               ) : (
                 <>
@@ -753,7 +756,7 @@ export default function ClubLeagueScreen({
                             : 'bg-gray-50 text-gray-700 border border-gray-200'
                         }`}
                       >
-                        Por equipa
+                        {cl.byTeam}
                       </button>
                       <button
                         type="button"
@@ -764,7 +767,7 @@ export default function ClubLeagueScreen({
                             : 'bg-gray-50 text-gray-700 border border-gray-200'
                         }`}
                       >
-                        Por jornadas
+                        {cl.byMatchdays}
                       </button>
                     </div>
 
@@ -792,14 +795,14 @@ export default function ClubLeagueScreen({
                     <div className="card p-4 space-y-3">
                       <div>
                         <h3 className="font-semibold text-gray-900">
-                          {calendarTeamId ? teamById.get(calendarTeamId)?.name : 'Equipa'}
+                          {calendarTeamId ? teamById.get(calendarTeamId)?.name : cl.team}
                         </h3>
                         <p className="text-xs text-gray-500 mt-0.5">
-                          {teamCalendar.length} jogo{teamCalendar.length === 1 ? '' : 's'} · casa e fora
+                          {fmt(teamCalendar.length === 1 ? cl.gamesOne : cl.gamesMany, { n: teamCalendar.length })}
                         </p>
                       </div>
                       {teamCalendar.length === 0 ? (
-                        <p className="text-sm text-gray-500">Sem jogos para esta equipa.</p>
+                        <p className="text-sm text-gray-500">{cl.noTeamGames}</p>
                       ) : (
                         <div className="space-y-2">
                           {teamCalendar.map(({ c, md, isHome, opponentId }) => {
@@ -826,25 +829,25 @@ export default function ClubLeagueScreen({
                                             : 'bg-sky-100 text-sky-800'
                                         }`}
                                       >
-                                        {isHome ? 'Casa' : 'Fora'}
+                                        {isHome ? cl.home : cl.away}
                                       </span>
                                       <span className="text-xs text-gray-500">
                                         {md?.label ||
-                                          (md ? `Jornada ${md.matchday_number}` : 'Jornada')}
+                                          (md ? fmt(cl.matchdayN, { n: md.matchday_number }) : cl.matchday)}
                                       </span>
                                     </div>
                                     <p className="font-semibold text-gray-900 text-sm truncate">
-                                      vs {opponent?.name || '?'}
+                                      {cl.vs} {opponent?.name || '?'}
                                     </p>
                                     <p className="text-xs text-gray-500 mt-0.5">
                                       {c.scheduled_time
-                                        ? new Date(c.scheduled_time).toLocaleString('pt-PT', {
+                                        ? new Date(c.scheduled_time).toLocaleString(locale, {
                                             day: '2-digit',
                                             month: 'short',
                                             hour: '2-digit',
                                             minute: '2-digit',
                                           })
-                                        : 'Sem hora'}
+                                        : cl.noTime}
                                       {c.venue ? ` · ${c.venue}` : ''}
                                     </p>
                                   </div>
@@ -856,7 +859,7 @@ export default function ClubLeagueScreen({
                                           : 'bg-gray-100 text-gray-600'
                                       }`}
                                     >
-                                      {confrontationScore(c)}
+                                      {confrontationScore(c, cl.scheduled)}
                                     </span>
                                     {expanded ? (
                                       <ChevronDown className="w-4 h-4 text-gray-400" />
@@ -889,26 +892,26 @@ export default function ClubLeagueScreen({
                         <div key={md.id} className="card p-4 space-y-3">
                           <div>
                             <h3 className="font-semibold text-gray-900">
-                              {md.label || `Jornada ${md.matchday_number}`}
+                              {md.label || fmt(cl.matchdayN, { n: md.matchday_number })}
                             </h3>
                             <p className="text-xs text-gray-500 mt-0.5">
                               {md.matchday_date
                                 ? new Date(md.matchday_date + 'T12:00:00').toLocaleDateString(
-                                    'pt-PT',
+                                    locale,
                                     {
                                       weekday: 'short',
                                       day: '2-digit',
                                       month: 'short',
                                     }
                                   )
-                                : 'Data a definir'}
+                                : cl.dateTbd}
                               {' · '}
-                              {md.leg === 'away' ? 'Volta' : 'Ida'}
+                              {md.leg === 'away' ? cl.legAway : cl.legHome}
                             </p>
                           </div>
                           <div className="space-y-2">
                             {list.length === 0 ? (
-                              <p className="text-xs text-gray-500">Sem confrontos nesta jornada.</p>
+                              <p className="text-xs text-gray-500">{cl.noConfrontations}</p>
                             ) : (
                               list.map((c) => renderConfrontationDetail(c))
                             )}
@@ -926,7 +929,7 @@ export default function ClubLeagueScreen({
             <div className="space-y-4">
               {completedMatchdays.length === 0 ? (
                 <div className="card p-6 text-center text-gray-500 text-sm">
-                  Ainda sem jornadas concluídas.
+                  {cl.noMatchdaysDone}
                 </div>
               ) : (
                 completedMatchdays.map((md) => {
@@ -937,10 +940,10 @@ export default function ClubLeagueScreen({
                     <div key={md.id} className="card p-4 space-y-3">
                       <div>
                         <h3 className="font-semibold text-gray-900">
-                          {md.label || `Jornada ${md.matchday_number}`}
+                          {md.label || fmt(cl.matchdayN, { n: md.matchday_number })}
                         </h3>
                         <p className="text-xs text-gray-500 mt-0.5">
-                          Resultados · {list.length} confronto{list.length === 1 ? '' : 's'}
+                          {fmt(list.length === 1 ? cl.resultsOne : cl.resultsMany, { n: list.length })}
                         </p>
                       </div>
                       <div className="space-y-2">{list.map((c) => renderConfrontationDetail(c))}</div>
