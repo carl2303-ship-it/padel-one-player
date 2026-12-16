@@ -65,7 +65,7 @@ export async function fetchWelcomeStatus(playerAccountId: string): Promise<Welco
   const { data, error } = await supabase
     .from('player_accounts')
     .select(
-      'welcome_pack_claimed, email_verified, push_notifications_enabled, push_token, referral_code, referred_by_user_id',
+      'welcome_pack_claimed, email_link_verified_at, push_notifications_enabled, push_token, referral_code, referred_by_user_id',
     )
     .eq('id', playerAccountId)
     .maybeSingle()
@@ -77,7 +77,7 @@ export async function fetchWelcomeStatus(playerAccountId: string): Promise<Welco
 
   return {
     welcomePackClaimed: !!data.welcome_pack_claimed,
-    emailVerified: !!data.email_verified,
+    emailVerified: !!data.email_link_verified_at,
     pushOk: !!(data.push_notifications_enabled && data.push_token),
     referralCode: data.referral_code || null,
     referredByUserId: data.referred_by_user_id || null,

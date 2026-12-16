@@ -212,6 +212,8 @@ Deno.serve(async (req: Request) => {
       }
 
       await markVerified(admin, payload.pid, payload.email)
+      const { error: evalErr } = await admin.rpc('evaluate_welcome_and_referral', { p_player_account_id: payload.pid })
+      if (evalErr) console.error('verify-player-email evaluate', evalErr)
       return redirect('ok')
     }
 
