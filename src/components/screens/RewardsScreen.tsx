@@ -4,6 +4,7 @@ import { ArrowLeft, Gift, ShoppingBag, CheckCircle, AlertCircle, Star, X, Buildi
 import type { PlayerAccount } from '../../lib/supabase'
 import { useI18n } from '../../lib/i18nContext'
 import RewardRuleModal from '../shared/RewardRuleModal'
+import InviteFriendsPanel from '../shared/InviteFriendsPanel'
 import {
   getBadgeRuleExplain,
   getEarnRuleExplain,
@@ -41,8 +42,6 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
   const [myBadges, setMyBadges] = useState<import('../../lib/gamification').PlayerBadge[]>([])
   const [badgeCatalog, setBadgeCatalog] = useState<import('../../lib/gamification').BadgeDef[]>([])
   const [creditCutoff, setCreditCutoff] = useState<import('../../lib/gamification').CreditCutoffInfo | null>(null)
-  const [referrals, setReferrals] = useState<import('../../lib/welcomeReferral').ReferralFriend[]>([])
-  const [referralCode, setReferralCode] = useState<string | null>(player.referral_code || null)
   const [loading, setLoading] = useState(true)
   const [redeeming, setRedeeming] = useState<string | null>(null) // catalog item id being redeemed
   const [confirmItem, setConfirmItem] = useState<import('../../lib/openGames').CatalogItem | null>(null)
@@ -82,15 +81,11 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       const { fetchRewardCatalog, fetchMyRedemptions, fetchActiveRewardRules, fetchRewardTransactions } = await import('../../lib/openGames')
       const { fetchBadgeHistory, fetchActivePlayerBadges, fetchBadgeCatalog, fetchCreditCutoff } =
         await import('../../lib/gamification')
-      const {
-        listMyReferrals,
-        ensureReferralCode,
-        evaluateWelcomeAndReferral,
-      } = await import('../../lib/welcomeReferral')
+      const { evaluateWelcomeAndReferral } = await import('../../lib/welcomeReferral')
 
       await evaluateWelcomeAndReferral(player.id).catch(() => null)
 
-      const [catalogResult, redemptionResult, activeRules, tx, events, badges, refs, code, allBadges, cutoff] =
+      const [catalogResult, redemptionResult, activeRules, tx, events, badges, allBadges, cutoff] =
         await Promise.all([
           fetchRewardCatalog(player.id),
           fetchMyRedemptions(player.id),
@@ -98,8 +93,6 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
           fetchRewardTransactions(player.id, 40),
           fetchBadgeHistory(player.id, 40),
           fetchActivePlayerBadges(player.id),
-          listMyReferrals(),
-          ensureReferralCode(player.id),
           fetchBadgeCatalog(),
           fetchCreditCutoff(),
         ])
@@ -112,8 +105,6 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
       setMyBadges(badges)
       setBadgeCatalog(allBadges)
       setCreditCutoff(cutoff)
-      setReferrals(refs)
-      if (code) setReferralCode(code)
     } catch (err) {
       console.error('[Rewards] Error loading data:', err)
     }
@@ -384,7 +375,7 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
             activeTab === 'invites' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500'
           }`}
         >
-          🤝 Convites
+          🤝 Convidar
         </button>
         <button
           onClick={() => setActiveTab('ledger')}
@@ -413,97 +404,10 @@ export default function RewardsScreen({ player, onBack }: { player: PlayerAccoun
 
       {/* ===== Convites Tab ===== */}
       {activeTab === 'invites' && !loading && (
-        <div className="space-y-4">
-          <div className="rounded-xl border border-red-100 bg-gradient-to-br from-red-50 to-white p-4 space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-sm font-bold text-gray-900">Convidar amigo</p>
-                <p className="text-xs text-gray-500 mt-0.5">
-                  +75 créditos quando o amigo verifica email + push e joga o 1.º jogo validado.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="text-[10px] font-semibold text-red-600 underline"
-                onClick={() =>
-                  setRuleModal(
-                    getEarnRuleExplain('referral_bonus', language, { pointsLabel: '+75 pts' }),
-                  )
-                }
-              >
-                Regras
-              </button>
-            </div>
-            {referralCode ? (
-              <>
-                <p className="text-xs text-gray-600">
-                  O teu código:{' '}
-                  <span className="font-mono font-bold text-gray-900 tracking-wide">{referralCode}</span>
-                </p>
-                <a
-                  href={(() => {
-                    // lazy build without extra import at top
-                    const link = `https://padel1.app/?ref=${encodeURIComponent(referralCode)}`
-                    const text = `Olá! Junta-te à Padel1${player.name ? ` (${player.name})` : ''} 🎾\nCria conta com este link e ganhamos créditos os dois:\n${link}`
-                    return `https://wa.me/?text=${encodeURIComponent(text)}`
-                  })()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#25D366] text-white text-sm font-semibold hover:bg-[#1ebe57] transition-colors"
-                >
-                  Partilhar no WhatsApp
-                </a>
-              </>
-            ) : (
-              <p className="text-xs text-gray-500">A gerar o teu código de convite…</p>
-            )}
-          </div>
-
-          <div>
-            <p className="text-sm font-bold text-gray-800 mb-2">Os teus convidados</p>
-            {referrals.length === 0 ? (
-              <div className="text-center py-8 rounded-xl bg-gray-50 border border-gray-100">
-                <p className="text-sm text-gray-500">Ainda não convidaste ninguém</p>
-                <p className="text-xs text-gray-400 mt-1">Partilha o link WhatsApp para começares</p>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {referrals.map((r) => {
-                  const statusLabel =
-                    r.status === 'paid'
-                      ? { label: 'Pago +75', color: 'bg-green-50 text-green-700' }
-                      : r.status === 'ready'
-                        ? { label: 'Pronto', color: 'bg-blue-50 text-blue-700' }
-                        : { label: 'Pendente', color: 'bg-amber-50 text-amber-700' }
-                  return (
-                    <div
-                      key={r.friendId}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-100"
-                    >
-                      {r.friendAvatar ? (
-                        <img src={r.friendAvatar} alt="" className="w-10 h-10 rounded-full object-cover" />
-                      ) : (
-                        <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-sm font-bold text-gray-500">
-                          {(r.friendName || '?').slice(0, 1).toUpperCase()}
-                        </div>
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold text-gray-900 truncate">{r.friendName}</p>
-                        <p className="text-[10px] text-gray-400 mt-0.5">
-                          {r.emailVerified ? '✓ Email' : '○ Email'} · {r.pushOk ? '✓ Push' : '○ Push'} ·{' '}
-                          {r.hasFirstMatch ? '✓ 1.º jogo' : '○ 1.º jogo'}
-                        </p>
-                      </div>
-                      <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${statusLabel.color}`}>
-                        {statusLabel.label}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+        <InviteFriendsPanel
+          player={player}
+          onShowRules={() => setRuleModal(getEarnRuleExplain('referral_bonus', language, { pointsLabel: '+75 pts' }))}
+        />
       )}
 
       {/* ===== Catalog Tab ===== */}

@@ -23,6 +23,7 @@ import type { Language } from './lib/translations'
 const ClubScreen = lazy(() => import('./components/screens/ClubScreen'))
 const PaymentsScreen = lazy(() => import('./components/screens/PaymentsScreen'))
 const RewardsScreen = lazy(() => import('./components/screens/RewardsScreen'))
+const InviteFriendsScreen = lazy(() => import('./components/screens/InviteFriendsScreen'))
 const RankingsScreen = lazy(() => import('./components/screens/RankingsScreen'))
 const ClubsListScreen = lazy(() => import('./components/screens/ClubsListScreen'))
 const ClubDetailScreen = lazy(() => import('./components/screens/ClubDetailScreen'))
@@ -159,7 +160,7 @@ import {
   OpenGameCard,
 } from './components/shared/matchUi'
 
-type Screen = 'home' | 'games' | 'profile-view' | 'profile-edit' | 'club' | 'club-detail' | 'clubs-list' | 'compete' | 'my-results' | 'community' | 'player-profile' | 'follows-list' | 'messages' | 'direct-chat' | 'learn' | 'find-game' | 'game-results' | 'rewards' | 'booking' | 'payments' | 'group-detail' | 'rankings' | 'marketplace' | 'marketplace-detail' | 'marketplace-form'
+type Screen = 'home' | 'games' | 'profile-view' | 'profile-edit' | 'club' | 'club-detail' | 'clubs-list' | 'compete' | 'my-results' | 'community' | 'player-profile' | 'follows-list' | 'messages' | 'direct-chat' | 'learn' | 'find-game' | 'game-results' | 'rewards' | 'invite-friends' | 'booking' | 'payments' | 'group-detail' | 'rankings' | 'marketplace' | 'marketplace-detail' | 'marketplace-form'
 
 function App() {
   const { t, language, setLanguage, languageNames, languageFlags } = useI18n()
@@ -1349,6 +1350,7 @@ function App() {
             onOpenPlayerProfile={(uid: string, opts) => openPlayerProfile(uid, opts)}
             onOpenFindGame={() => setCurrentScreen('find-game')}
             onOpenRewards={() => setCurrentScreen('rewards')}
+            onOpenInviteFriends={() => setCurrentScreen('invite-friends')}
             onOpenBooking={() => setCurrentScreen('booking')}
             onOpenTournamentDetail={(id: string) => { setPendingTournamentId(id); setCurrentScreen('compete') }}
             onSaveFavoriteClub={handleSaveFavoriteClub}
@@ -1592,6 +1594,15 @@ function App() {
         {currentScreen === 'rewards' && player && canRewards && (
           <Suspense fallback={<ScreenLoadingFallback />}>
             <RewardsScreen
+              player={player}
+              onBack={() => setCurrentScreen('home')}
+            />
+          </Suspense>
+        )}
+
+        {currentScreen === 'invite-friends' && player && (
+          <Suspense fallback={<ScreenLoadingFallback />}>
+            <InviteFriendsScreen
               player={player}
               onBack={() => setCurrentScreen('home')}
             />
@@ -2389,6 +2400,7 @@ function HomeScreen({
   onOpenPlayerProfile,
   onOpenFindGame,
   onOpenRewards,
+  onOpenInviteFriends,
   onOpenBooking,
   onOpenTournamentDetail,
   onSaveFavoriteClub,
@@ -2418,6 +2430,7 @@ function HomeScreen({
   onOpenPlayerProfile: (userId: string, opts?: { accountId?: string | null; nameHint?: string | null }) => void
   onOpenFindGame: () => void
   onOpenRewards: () => void
+  onOpenInviteFriends: () => void
   onOpenBooking: () => void
   onSaveFavoriteClub: (clubId: string | null) => Promise<void>
   onToggleClub: (clubId: string, add: boolean) => Promise<void>
@@ -2984,7 +2997,7 @@ function HomeScreen({
           )}
           <button
             type="button"
-            onClick={onOpenRewards}
+            onClick={onOpenInviteFriends}
             className="w-full text-[11px] font-semibold text-red-600 underline"
           >
             Ver regras e convites →
@@ -3020,6 +3033,22 @@ function HomeScreen({
           🎁 {t.home.spendPoints}
         </button>
       </div>
+      )}
+
+      {/* Convidar Amigo — sempre visível (não depende do módulo de rewards do clube) */}
+      {player && (
+        <button
+          type="button"
+          onClick={onOpenInviteFriends}
+          className="w-full rounded-xl border border-red-100 bg-gradient-to-br from-red-50 to-white p-4 flex items-center gap-3 text-left shadow-sm hover:shadow-md transition-shadow"
+        >
+          <span className="text-3xl">🤝</span>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-bold text-gray-900">Convidar Amigo</p>
+            <p className="text-xs text-gray-500 mt-0.5">Partilha o teu link no WhatsApp e ganha +75 créditos por amigo</p>
+          </div>
+          <span className="text-xs font-semibold text-white bg-[#25D366] px-3 py-1.5 rounded-lg whitespace-nowrap">Convidar</span>
+        </button>
       )}
 
       {/* Próximos Jogos — cards full-width (mesma card que Jogos Abertos) */}
