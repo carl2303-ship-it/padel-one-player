@@ -8,6 +8,8 @@ const corsHeaders = {
 }
 
 const APP_URL = 'https://padel1.app'
+const LOGO_URL = `${APP_URL}/logo.png`
+const FROM = 'Padel1 <noreply@sportsevents.app>'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000
 const MAX_SENDS_PER_HOUR = 3
@@ -122,17 +124,21 @@ function escapeHtml(s: string) {
 
 function emailHtml(lang: Lang, name: string, link: string) {
   const c = COPY[lang]
-  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
-<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;">
-<table role="presentation" width="100%" style="border-collapse:collapse;"><tr><td style="padding:32px 16px;">
-<table role="presentation" style="max-width:520px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden;">
-<tr><td style="background:#e11d48;padding:28px 24px;text-align:center;"><h1 style="margin:0;color:#fff;font-size:24px;">Padel1</h1></td></tr>
-<tr><td style="padding:32px 24px;">
-<h2 style="margin:0 0 12px;color:#0f172a;font-size:20px;">${escapeHtml(c.title)}${name ? `, ${escapeHtml(name)}` : ''}</h2>
-<p style="margin:0 0 24px;color:#334155;font-size:16px;line-height:1.5;">${escapeHtml(c.body)}</p>
-<p style="margin:0 0 24px;text-align:center;"><a href="${link}" style="display:inline-block;background:#e11d48;color:#fff;text-decoration:none;padding:14px 32px;border-radius:10px;font-weight:700;font-size:16px;">${escapeHtml(c.cta)}</a></p>
-<p style="margin:0;color:#64748b;font-size:14px;line-height:1.5;">${escapeHtml(c.ignore)}</p>
-</td></tr></table></td></tr></table></body></html>`
+  const font = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif"
+  return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light only"></head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:${font};">
+<table role="presentation" width="100%" style="border-collapse:collapse;background:#f3f4f6;"><tr><td style="padding:28px 14px;">
+<table role="presentation" width="100%" style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;overflow:hidden;border-collapse:separate;">
+<tr><td style="height:6px;background:#dc2626;font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td style="padding:28px 24px 8px;text-align:center;background:#ffffff;"><a href="${APP_URL}" style="text-decoration:none;"><img src="${LOGO_URL}" alt="Padel1" width="200" style="display:inline-block;width:200px;max-width:70%;height:auto;border:0;outline:none;"></a></td></tr>
+<tr><td style="padding:16px 28px 32px;background:#ffffff;">
+<h2 style="margin:0 0 12px;color:#111827;font-size:22px;line-height:1.3;">${escapeHtml(c.title)}${name ? `, ${escapeHtml(name)}` : ''}</h2>
+<p style="margin:0 0 26px;color:#374151;font-size:16px;line-height:1.55;">${escapeHtml(c.body)}</p>
+<p style="margin:0 0 26px;text-align:center;"><a href="${link}" style="display:inline-block;background:#dc2626;color:#ffffff;text-decoration:none;padding:15px 34px;border-radius:12px;font-weight:700;font-size:17px;">${escapeHtml(c.cta)}</a></p>
+<p style="margin:0;color:#6b7280;font-size:14px;line-height:1.5;">${escapeHtml(c.ignore)}</p>
+</td></tr>
+<tr><td style="padding:16px 24px;background:#111827;text-align:center;"><a href="${APP_URL}" style="color:#f3f4f6;font-size:13px;text-decoration:none;">padel1.app</a></td></tr>
+</table></td></tr></table></body></html>`
 }
 
 async function isProtectedAuthUser(admin: ReturnType<typeof createClient>, userId: string): Promise<boolean> {
@@ -157,7 +163,12 @@ async function markVerified(
 ) {
   const { error } = await admin
     .from('player_accounts')
-    .update({ email, email_verified: true, updated_at: new Date().toISOString() })
+    .update({
+      email,
+      email_verified: true,
+      email_link_verified_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', playerAccountId)
   if (error) throw new Error(error.message)
 }
@@ -228,12 +239,6 @@ Deno.serve(async (req: Request) => {
     const owner = await emailOwner(admin, email)
     if (owner && owner !== user.id) return json({ error: 'email_in_use' }, 409)
 
-    const authEmail = (user.email || '').toLowerCase()
-    if (authEmail === email && user.email_confirmed_at) {
-      await markVerified(admin, pa.id, email)
-      return json({ success: true, verified: true })
-    }
-
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
     const { count } = await admin
       .from('player_email_verification_log')
@@ -252,7 +257,7 @@ Deno.serve(async (req: Request) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${resendKey}` },
       body: JSON.stringify({
-        from: 'Padel1 <noreply@boostpadel.store>',
+        from: FROM,
         to: [email],
         subject: COPY[lang].subject,
         html: emailHtml(lang, (pa.name || '').split(' ')[0] || '', link),

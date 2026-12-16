@@ -67,3 +67,17 @@ export async function requestEmailVerification(
   if (!row?.success) return { ok: false, error: 'unknown' }
   return { ok: true, verified: !!row.verified }
 }
+
+/** Verdade estrita: só true se o jogador clicou no link enviado (não confundir com `email_verified`). */
+export async function fetchEmailLinkVerified(playerAccountId: string): Promise<boolean> {
+  const { data, error } = await supabase
+    .from('player_accounts')
+    .select('email_link_verified_at')
+    .eq('id', playerAccountId)
+    .maybeSingle()
+  if (error) {
+    console.error('[EmailVerification] fetchEmailLinkVerified', error)
+    return false
+  }
+  return !!(data as { email_link_verified_at?: string | null } | null)?.email_link_verified_at
+}

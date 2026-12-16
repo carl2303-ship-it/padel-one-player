@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useI18n } from '../../lib/i18nContext'
 import { fmt } from '../../lib/translations'
-import { isRealEmail, requestEmailVerification, type EmailVerificationError } from '../../lib/emailVerification'
-import { syncEmailVerified } from '../../lib/welcomeReferral'
+import { fetchEmailLinkVerified, isRealEmail, requestEmailVerification, type EmailVerificationError } from '../../lib/emailVerification'
 
 const ERROR_KEY: Record<EmailVerificationError, 'errInvalid' | 'errInUse' | 'errRate' | 'errSend' | 'errUnavailable' | 'errUnknown'> = {
   email_invalid: 'errInvalid',
@@ -40,11 +39,6 @@ export default function EmailVerifyPanel({
         setMessage({ text: ev[ERROR_KEY[res.error ?? 'unknown']], error: true })
         return
       }
-      if (res.verified) {
-        setMessage({ text: ev.verified, error: false })
-        await onVerified()
-        return
-      }
       setSentTo(email.trim().toLowerCase())
     } finally {
       setBusy(null)
@@ -55,8 +49,7 @@ export default function EmailVerifyPanel({
     setBusy('check')
     setMessage(null)
     try {
-      const res = await syncEmailVerified(playerAccountId)
-      if (res.success && res.emailVerified) {
+      if (await fetchEmailLinkVerified(playerAccountId)) {
         setMessage({ text: ev.verified, error: false })
         await onVerified()
       } else {

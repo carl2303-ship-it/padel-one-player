@@ -1,5 +1,5 @@
 // Service Worker for PADEL ONE PWA
-const CACHE_NAME = 'padel1-v28-20261216-remove-header-store-pill';
+const CACHE_NAME = 'padel1-v30-20261216-invite-cta-top10-email';
 const urlsToCache = [
   '/',
   '/index.html',

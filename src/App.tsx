@@ -3067,7 +3067,7 @@ function HomeScreen({
           onClick={(e) => { e.stopPropagation(); onOpenInviteFriends() }}
           className="mt-2 w-full py-2.5 rounded-lg bg-white/80 hover:bg-white text-sm font-semibold text-gray-900 flex items-center justify-center gap-2 border border-black/5 transition-colors"
         >
-          🤝 {t.invite.title} <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+75</span>
+          🤝 {t.invite.title}
         </button>
       </div>
       )}
@@ -3082,7 +3082,7 @@ function HomeScreen({
           onClick={onOpenInviteFriends}
           className="mt-3 w-full py-2.5 rounded-lg bg-white hover:bg-gray-50 text-sm font-semibold text-gray-900 flex items-center justify-center gap-2 border border-black/5 transition-colors"
         >
-          🤝 {t.invite.title} <span className="text-xs font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">+75</span>
+          🤝 {t.invite.title}
         </button>
       </div>
       )}
