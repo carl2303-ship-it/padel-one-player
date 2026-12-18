@@ -625,9 +625,9 @@ async function fetchPlayerDashboardDataUncached(
     return acc
   }, [])
 
-  // enrolled_count: para club_league conta clubes; resto fica undefined (UI omite).
+  // enrolled_count: para club_league e club_tournament conta clubes; resto fica undefined (UI omite).
   const clubLeagueIds = uniqueTournaments
-    .filter((t: any) => t.format === 'club_league')
+    .filter((t: any) => t.format === 'club_league' || t.format === 'club_tournament')
     .map((t: any) => t.id as string)
   if (clubLeagueIds.length > 0) {
     const { data: clCounts } = await supabase
@@ -640,7 +640,7 @@ async function fetchPlayerDashboardDataUncached(
       countMap.set(id, (countMap.get(id) || 0) + 1)
     }
     for (const t of uniqueTournaments) {
-      if (t.format === 'club_league') t.enrolled_count = countMap.get(t.id) || 0
+      if (t.format === 'club_league' || t.format === 'club_tournament') t.enrolled_count = countMap.get(t.id) || 0
     }
   }
 

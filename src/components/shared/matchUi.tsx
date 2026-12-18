@@ -6,6 +6,7 @@ import { fmt } from '../../lib/translations'
 import { levelColors, getInitials } from '../../lib/communityData'
 import { getCachedPlayerData } from '../../lib/playerDataCache'
 import { resolveFourPlayerNames, isLikelyTeamLabel } from '../../lib/matchPlayerNames'
+import { isClubCompetitionFormat } from '../../lib/clubCompetition'
 import { fetchPlayerPreview, type PlayerPreviewData } from '../../lib/playerPreview'
 import type { EnrolledItem, EnrolledPlayer } from '../../lib/clubAndTournaments'
 import type { PlayerMatch } from '../../lib/playerDashboardData'
@@ -598,7 +599,7 @@ export function TournamentCard({
               {tournament.enrolled_count !== undefined && (
                 <span className="text-xs text-red-600">
                   {tournament.enrolled_count}{' '}
-                  {tournament.format === 'club_league' ? 'clubes' : 'inscritos'}
+                  {isClubCompetitionFormat(tournament.format) ? t.clubLeagueUi.clubsWord : t.clubLeagueUi.enrolledWord}
                 </span>
               )}
             </div>

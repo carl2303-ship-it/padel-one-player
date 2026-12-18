@@ -9,6 +9,7 @@ import {
   type TeamPlayerNames,
 } from './resolveTeamPlayerNames'
 import { isPlayerEligibleForTournament } from './categoryEligibility'
+import { isClubCompetitionFormat } from './clubCompetition'
 import { getTranslations } from './translations'
 
 export interface ClubDetail {
@@ -551,7 +552,7 @@ export async function fetchTournamentFullDetail(
   let t: any = null
   const { data: directData } = await supabase
     .from('tournaments')
-    .select('id, name, description, start_date, end_date, status, format, image_url, number_of_courts, match_duration_minutes, daily_start_time, daily_end_time, club_id, club_ids, round_robin_type')
+    .select('id, name, description, start_date, end_date, status, format, image_url, number_of_courts, match_duration_minutes, daily_start_time, daily_end_time, club_id, club_ids, round_robin_type, club_max_players_per_team')
     .eq('id', tournamentId)
     .maybeSingle()
 
@@ -602,7 +603,7 @@ export async function fetchTournamentFullDetail(
 
   // Contar total de inscritos e verificar se está cheio
   let total_enrolled = 0
-  if (t.format === 'club_league') {
+  if (isClubCompetitionFormat(t.format)) {
     const { data: clTeams } = await supabase
       .from('club_league_teams')
       .select('id, name, category_id, club_league_players!club_league_players_team_id_fkey(id, name)')
@@ -638,7 +639,12 @@ export async function fetchTournamentFullDetail(
     }
   }
   const totalMax = (categories || []).reduce((sum, c) => c.max_teams ? sum + c.max_teams : sum, 0)
-  const is_full = totalMax > 0 && total_enrolled >= totalMax
+  let is_full = totalMax > 0 && total_enrolled >= totalMax
+  if (t.format === 'club_tournament') {
+    const teams = enrolled.flatMap((cat) => cat.items)
+    const maxPerTeam = Number(t.club_max_players_per_team) || 12
+    is_full = teams.length > 0 && teams.every((team) => (team.players?.length || 0) >= maxPerTeam)
+  }
 
   let player_eligible: boolean | undefined
   if (playerEligibility) {
@@ -767,7 +773,7 @@ export async function fetchTournamentEnrolledCounts(tournamentIds: string[]): Pr
   ;(clubLeagueRes.data || []).forEach((c: any) => clubLeagueMap.set(c.tournament_id, (clubLeagueMap.get(c.tournament_id) || 0) + 1))
   ;(formatsRes.data || []).forEach((t: any) => formatById.set(t.id, t.format))
   tournamentIds.forEach(id => {
-    if (formatById.get(id) === 'club_league') {
+    if (isClubCompetitionFormat(formatById.get(id))) {
       const n = clubLeagueMap.get(id) || 0
       if (n > 0) result.set(id, n)
       return

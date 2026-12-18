@@ -37,6 +37,7 @@ import { getCachedPlayerData } from '../../lib/playerDataCache'
 import { isLikelyTeamLabel } from '../../lib/matchPlayerNames'
 import { normalizePhone } from '../../lib/phoneUtils'
 import { isPlayerEligibleForTournament } from '../../lib/categoryEligibility'
+import { isClubCompetitionFormat } from '../../lib/clubCompetition'
 import PlayerLadderTournamentPanel from '../PlayerLadderTournamentPanel'
 import ClubLeagueScreen from './ClubLeagueScreen'
 import {
@@ -688,6 +689,7 @@ export default function CompeteScreen({
       'ladder': t.common.tournamentFormatLadder,
       'super_teams': 'Super Equipas', // TODO: traduzir
       'club_league': 'Liga de Clubes',
+      'club_tournament': t.common.tournamentFormatClubTournament,
     }
     return formatMap[format] || format
   }
@@ -826,7 +828,7 @@ export default function CompeteScreen({
     const enrolledIds = new Set((d?.upcomingTournaments ?? []).map((t) => t.id))
     const isEnrolled = td ? enrolledIds.has(td.id) : false
 
-    if (!selectedTournamentLoading && td?.format === 'club_league') {
+    if (!selectedTournamentLoading && td && isClubCompetitionFormat(td.format)) {
       return (
         <>
           <ClubLeagueScreen
@@ -834,6 +836,8 @@ export default function CompeteScreen({
             tournamentName={td.name}
             categories={td.categories || []}
             playerAccountId={playerAccountId}
+            playerPhone={player?.phone_number || player?.phone || null}
+            format={td.format}
             onBack={() => {
               setSelectedTournamentDetail(null)
               setSelectedTournamentLoading(false)
@@ -1659,6 +1663,7 @@ export default function CompeteScreen({
               status: t.status || 'active',
               image_url: null,
               description: null,
+              format: t.format,
             }))
             const enrolledList = [
               ...enrolledMinimal.sort((a, b) => new Date(a.start_date).getTime() - new Date(b.start_date).getTime()),
@@ -1666,6 +1671,7 @@ export default function CompeteScreen({
             ]
             const openList = othersFromTour
             const TournamentCard = ({ t, isEnrolled }: { t: UpcomingTournamentFromTour; isEnrolled: boolean }) => {
+              const { t: i18n } = useI18n()
               const count = tourEnrolledCounts.get(t.id) ?? 0
               return (
               <div
@@ -1687,7 +1693,7 @@ export default function CompeteScreen({
                       {count > 0 && (
                         <p className="text-sm text-gray-500 flex items-center gap-1">
                           <Users className="w-4 h-4" />
-                          {count} {t.format === 'club_league' ? 'clubes' : 'inscritos'}
+                          {count} {isClubCompetitionFormat(t.format) ? i18n.clubLeagueUi.clubsWord : i18n.clubLeagueUi.enrolledWord}
                         </p>
                       )}
                       {t.host_clubs_label && (
@@ -1728,7 +1734,7 @@ export default function CompeteScreen({
                         {count > 0 && (
                           <p className="text-xs text-white/80 flex items-center gap-1">
                             <Users className="w-3 h-3" />
-                            {count} {t.format === 'club_league' ? 'clubes' : 'inscritos'}
+                            {count} {isClubCompetitionFormat(t.format) ? i18n.clubLeagueUi.clubsWord : i18n.clubLeagueUi.enrolledWord}
                           </p>
                         )}
                       </div>

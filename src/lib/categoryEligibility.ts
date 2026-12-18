@@ -140,7 +140,7 @@ export function categoryHasEligibilityHints(
 
 /**
  * Elegibilidade do jogador para o torneio (UX / notifs).
- * Sem critérios explícitos → aberto. Convite e club_league → sempre elegível.
+ * Sem critérios explícitos → aberto. Convite, club_league e club_tournament → sempre elegível.
  */
 export function isPlayerEligibleForTournament(
   tournament: { name?: string | null; format?: string | null },
@@ -148,7 +148,7 @@ export function isPlayerEligibleForTournament(
   player: PlayerEligibilityFields,
   opts?: { isInvited?: boolean },
 ): boolean {
-  if (opts?.isInvited || tournament.format === 'club_league') return true;
+  if (opts?.isInvited || tournament.format === 'club_league' || tournament.format === 'club_tournament') return true;
 
   if (categories.length > 0) {
     const withHints = categories.filter(categoryHasEligibilityHints);

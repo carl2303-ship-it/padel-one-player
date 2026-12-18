@@ -4,6 +4,8 @@ import {
   getTournamentRegistrationUrl,
   parseClubIds,
 } from './clubAndTournaments'
+import { isClubTournamentFormat } from './clubCompetition'
+import { listClubTournamentTeams, type ClubTournamentTeam } from './clubTournament'
 
 export type PlatformStats = {
   players: number
@@ -50,6 +52,8 @@ export type PublicTournamentDetail = PublicTournamentSummary & {
   categories: PublicTournamentCategory[]
   registration_url: string
   is_full: boolean
+  club_max_players_per_team?: number | null
+  club_teams?: ClubTournamentTeam[]
 }
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -202,7 +206,7 @@ export async function fetchPublicTournamentDetail(tournamentId: string): Promise
   const { data: t, error } = await supabase
     .from('tournaments')
     .select(
-      'id, name, start_date, end_date, status, image_url, description, poster_includes, club_id, club_ids, venue_address, member_price, non_member_price, registration_fee, registration_deadline, gender, format, visibility, allow_public_registration',
+      'id, name, start_date, end_date, status, image_url, description, poster_includes, club_id, club_ids, venue_address, member_price, non_member_price, registration_fee, registration_deadline, gender, format, visibility, allow_public_registration, club_max_players_per_team',
     )
     .eq('id', tournamentId)
     .maybeSingle()
@@ -233,8 +237,15 @@ export async function fetchPublicTournamentDetail(tournamentId: string): Promise
   }
 
   const host = hostFromClubs(t, clubs)
+  const clubTeams = isClubTournamentFormat(t.format)
+    ? await listClubTournamentTeams(tournamentId).catch(() => [] as ClubTournamentTeam[])
+    : []
   const totalEnrolled = enrolledMap.get(tournamentId) || 0
   const totalMax = categories.reduce((sum, c) => sum + (c.max_teams || 0), 0)
+  const clubFull =
+    isClubTournamentFormat(t.format) &&
+    clubTeams.length > 0 &&
+    clubTeams.every((team) => team.spots_left <= 0)
   const mappedCats: PublicTournamentCategory[] = categories.map((c) => ({
     id: c.id,
     name: c.name,
@@ -270,7 +281,9 @@ export async function fetchPublicTournamentDetail(tournamentId: string): Promise
     categories_preview: mappedCats.map((c) => c.name),
     categories: mappedCats,
     registration_url: getTournamentRegistrationUrl(t.id),
-    is_full: totalMax > 0 && totalEnrolled >= totalMax,
+    is_full: isClubTournamentFormat(t.format) ? clubFull : totalMax > 0 && totalEnrolled >= totalMax,
+    club_max_players_per_team: t.club_max_players_per_team ?? null,
+    club_teams: clubTeams,
   }
 }
 

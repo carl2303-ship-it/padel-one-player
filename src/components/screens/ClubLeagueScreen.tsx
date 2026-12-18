@@ -28,6 +28,8 @@ import ClubLeagueLineupModal, {
 import ClubLeagueResultsModal from '../ClubLeagueResultsModal'
 import { useI18n } from '../../lib/i18nContext'
 import { fmt, LOCALE_BY_LANG } from '../../lib/translations'
+import { isClubTournamentFormat } from '../../lib/clubCompetition'
+import ClubTournamentTeamChoice from '../ClubTournamentTeamChoice'
 
 type Tab = 'teams' | 'standings' | 'calendar' | 'history'
 type CalendarMode = 'matchdays' | 'teams'
@@ -37,6 +39,8 @@ type Props = {
   tournamentName: string
   categories?: { id: string; name: string }[]
   playerAccountId?: string | null
+  playerPhone?: string | null
+  format?: string | null
   onBack: () => void
 }
 
@@ -50,10 +54,13 @@ export default function ClubLeagueScreen({
   tournamentName,
   categories = [],
   playerAccountId = null,
+  playerPhone = null,
+  format = 'club_league',
   onBack,
 }: Props) {
   const { t, language } = useI18n()
   const cl = t.clubLeagueUi
+  const isClubTournament = isClubTournamentFormat(format)
   const locale = LOCALE_BY_LANG[language]
   const [tab, setTab] = useState<Tab>('calendar')
   const [calendarMode, setCalendarMode] = useState<CalendarMode>('teams')
@@ -79,14 +86,17 @@ export default function ClubLeagueScreen({
     setLoading(true)
     setError('')
     try {
-      const data = await fetchClubLeagueBundle(tournamentId, selectedCategory)
+      const data = await fetchClubLeagueBundle(
+        tournamentId,
+        isClubTournament ? null : selectedCategory,
+      )
       setBundle(data)
     } catch (err) {
-      setError(err instanceof Error ? err.message : cl.loadError)
+      setError(err instanceof Error ? err.message : (isClubTournament ? cl.loadErrorTournament : cl.loadError))
     } finally {
       setLoading(false)
     }
-  }, [tournamentId, selectedCategory])
+  }, [tournamentId, selectedCategory, isClubTournament, cl.loadError, cl.loadErrorTournament])
 
   useEffect(() => {
     void load()
@@ -501,9 +511,11 @@ export default function ClubLeagueScreen({
       </button>
 
       <div className="bg-gradient-to-br from-red-600 to-red-800 rounded-2xl p-5 text-white">
-        <p className="text-xs uppercase tracking-wide text-red-100 mb-1">{cl.leagueTitle}</p>
+        <p className="text-xs uppercase tracking-wide text-red-100 mb-1">
+          {isClubTournament ? cl.tournamentTitle : cl.leagueTitle}
+        </p>
         <h1 className="text-xl font-bold leading-tight">{tournamentName}</h1>
-        <p className="text-sm text-red-100 mt-2">
+        <p className={`${isClubTournament ? 'text-base' : 'text-sm'} text-red-100 mt-2`}>
           {fmt(cl.clubsRegistered, { n: (bundle?.teams || []).length })}
         </p>
         {myCaptainTeam && (
@@ -547,7 +559,9 @@ export default function ClubLeagueScreen({
             onClick={() =>
               setLineupCtx({ confrontation: nextCaptainMatch.c, team: myCaptainTeam })
             }
-            className={`w-full px-4 py-3 rounded-xl text-sm font-bold ${
+            className={`w-full min-h-[44px] px-4 py-3 rounded-xl font-bold ${
+              isClubTournament ? 'text-base' : 'text-sm'
+            } ${
               nextCaptainMatch.locked
                 ? 'bg-gray-200 text-gray-600'
                 : 'bg-red-600 text-white shadow'
@@ -564,13 +578,25 @@ export default function ClubLeagueScreen({
         </div>
       )}
 
-      {!loading && Boolean(playerAccountId) && !myCaptainTeam && (bundle?.teams || []).length > 0 && (
-        <div className="bg-amber-50 text-amber-900 text-sm px-3 py-2 rounded-xl">
+      {isClubTournament && !loading && myRosterTeamIds.size === 0 && (
+        <ClubTournamentTeamChoice
+          tournamentId={tournamentId}
+          playerAccountId={playerAccountId}
+          phone={playerPhone}
+          onJoined={() => {
+            void load()
+          }}
+        />
+      )}
+
+      {!loading && Boolean(playerAccountId) && !myCaptainTeam && (bundle?.teams || []).length > 0 &&
+        (!isClubTournament || myRosterTeamIds.size > 0) && (
+        <div className="bg-amber-50 text-amber-900 text-base px-3 py-2 rounded-xl">
           {cl.notCaptain}
         </div>
       )}
 
-      {categories.length > 1 && (
+      {!isClubTournament && categories.length > 1 && (
         <div className="flex flex-wrap gap-2">
           {categories.map((c) => (
             <button

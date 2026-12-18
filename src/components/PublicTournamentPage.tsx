@@ -23,6 +23,7 @@ import {
   type PublicTournamentSummary,
 } from '../lib/publicTournaments'
 import type { Language } from '../lib/translations'
+import ClubTournamentTeamChoice from './ClubTournamentTeamChoice'
 
 const CONTACT_EMAIL = 'info@padel1.app'
 
@@ -363,7 +364,7 @@ export default function PublicTournamentPage({
                   </p>
                   <p className="inline-flex items-center gap-2">
                     <Users className="h-4 w-4 text-[#E11D48]" />
-                    {detail.enrolled_count} {copy.enrolledCount}
+                    {detail.enrolled_count} {detail.format === 'club_tournament' ? copy.clubsCount : copy.enrolledCount}
                     {detail.is_full ? ` · ${copy.fullBadge}` : ''}
                   </p>
                   <p className="inline-flex items-center gap-2">
@@ -379,6 +380,29 @@ export default function PublicTournamentPage({
                   <p className="mt-1 rounded-xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900">
                     {copy.enrolledListNeedAccount}
                   </p>
+                  {detail.format === 'club_tournament' && (
+                    <div className="mt-4 rounded-2xl border border-rose-100 bg-white p-4 space-y-3">
+                      <p className="text-base font-extrabold text-[#0F172A]">{copy.clubTournamentTitle}</p>
+                      <p className="text-base leading-relaxed text-slate-700">{copy.clubTournamentLead}</p>
+                      {detail.club_max_players_per_team ? (
+                        <p className="text-base font-semibold text-slate-800">
+                          {copy.clubTournamentMax.replace('{n}', String(detail.club_max_players_per_team))}
+                        </p>
+                      ) : null}
+                      <p className="text-base font-bold text-[#0F172A]">{copy.clubTournamentTeams}</p>
+                      <ul className="space-y-2">
+                        {(detail.club_teams || []).map((team) => (
+                          <li key={team.team_id} className="rounded-xl border border-slate-200 px-3 py-3">
+                            <p className="text-base font-bold text-[#0F172A]">{team.team_name}</p>
+                            <p className="text-base text-slate-600">
+                              {team.player_count} / {team.max_players}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="text-base leading-relaxed text-slate-700">{copy.clubTournamentLoginHint}</p>
+                    </div>
+                  )}
                 </div>
 
                 {detail.image_url && (
@@ -414,6 +438,7 @@ export default function PublicTournamentPage({
               </div>
 
               <aside className="space-y-5">
+                {detail.format !== 'club_tournament' && (
                 <div className="rounded-3xl border border-slate-200 bg-[#F8FAFC] p-6 shadow-sm">
                   <h2 className="text-lg font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
                     {copy.categoriesTitle}
@@ -435,24 +460,33 @@ export default function PublicTournamentPage({
                           <p className="mt-1 text-xs font-semibold text-slate-500">
                             {[levels, price].filter(Boolean).join(' · ') || copy.tournamentPrice}
                           </p>
-                          <p className="mt-2 text-sm text-slate-600">
-                            {cat.enrolled}
-                            {cat.max_teams != null ? ` / ${cat.max_teams}` : ''} {copy.enrolledCount}
-                            {cat.max_teams != null && cat.enrolled >= cat.max_teams ? ` · ${copy.categoryFull}` : ''}
-                          </p>
+                          {detail.format !== 'club_tournament' && (
+                            <p className="mt-2 text-sm text-slate-600">
+                              {cat.enrolled}
+                              {cat.max_teams != null ? ` / ${cat.max_teams}` : ''} {copy.enrolledCount}
+                              {cat.max_teams != null && cat.enrolled >= cat.max_teams ? ` · ${copy.categoryFull}` : ''}
+                            </p>
+                          )}
                         </li>
                       )
                     })}
                   </ul>
                 </div>
+                )}
 
                 <div className="rounded-3xl border border-rose-200 bg-gradient-to-br from-[#E11D48] to-[#DC2626] p-6 text-white shadow-lg shadow-rose-200/50">
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-rose-100">{copy.registerEyebrow}</p>
                   <h3 className="mt-2 text-2xl font-extrabold" style={{ fontFamily: 'var(--font-display)' }}>
                     {detail.is_full ? copy.registerFullTitle : copy.registerOpenTitle}
                   </h3>
-                  <p className="mt-2 text-sm text-rose-50/95">{copy.registerLead}</p>
-                  {!detail.is_full && (
+                  <p className={`mt-2 text-rose-50/95 ${detail.format === 'club_tournament' ? 'text-base' : 'text-sm'}`}>
+                    {detail.format === 'club_tournament' ? copy.clubTournamentLead : copy.registerLead}
+                  </p>
+                  {detail.format === 'club_tournament' ? (
+                    <div className="mt-5">
+                      <ClubTournamentTeamChoice tournamentId={detail.id} tone="public" />
+                    </div>
+                  ) : !detail.is_full && (
                     <div className="mt-5 flex flex-col gap-2">
                       <a
                         href={detail.registration_url}
