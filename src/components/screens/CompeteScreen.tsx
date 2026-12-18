@@ -1690,6 +1690,9 @@ export default function CompeteScreen({
                         <Calendar className="w-4 h-4" />
                         {formatDate(t.start_date)}
                       </p>
+                      {t.format === 'club_tournament' && (
+                        <p className="text-base font-semibold text-gray-700">{i18n.common.tournamentFormatClubTournament}</p>
+                      )}
                       {count > 0 && (
                         <p className="text-sm text-gray-500 flex items-center gap-1">
                           <Users className="w-4 h-4" />
@@ -1726,6 +1729,9 @@ export default function CompeteScreen({
                   {t.image_url && (
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-3 pt-8">
                       <h3 className="font-bold text-white text-sm line-clamp-1 drop-shadow">{t.name}</h3>
+                      {t.format === 'club_tournament' && (
+                        <p className="text-sm font-semibold text-white drop-shadow">{i18n.common.tournamentFormatClubTournament}</p>
+                      )}
                       <div className="flex items-center gap-2 mt-0.5">
                         <p className="text-xs text-white/80 flex items-center gap-1">
                           <Calendar className="w-3 h-3" />

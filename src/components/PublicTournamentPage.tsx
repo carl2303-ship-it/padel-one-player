@@ -83,6 +83,9 @@ function TournamentCard({
         <h3 className="mt-1 text-lg font-extrabold text-[#0F172A]" style={{ fontFamily: 'var(--font-display)' }}>
           {t.name}
         </h3>
+        {t.format === 'club_tournament' && (
+          <p className="mt-1 text-base font-bold text-[#E11D48]">{copy.clubTournamentTitle}</p>
+        )}
         <p className="mt-2 flex items-start gap-1.5 text-sm text-slate-600">
           <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#E11D48]" />
           <span>

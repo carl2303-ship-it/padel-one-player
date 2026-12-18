@@ -30,6 +30,14 @@ import { useI18n } from '../../lib/i18nContext'
 import { fmt, LOCALE_BY_LANG } from '../../lib/translations'
 import { isClubTournamentFormat } from '../../lib/clubCompetition'
 import ClubTournamentTeamChoice from '../ClubTournamentTeamChoice'
+import ClubTournamentDoublesModal from '../ClubTournamentDoublesModal'
+import ClubTournamentJokerModal from '../ClubTournamentJokerModal'
+import {
+  fetchClubTournamentMatchBundle,
+  formatClubTournamentScore,
+  type ClubTournamentDoubleRow,
+  type ClubTournamentMatchBundle,
+} from '../../lib/clubTournament'
 
 type Tab = 'teams' | 'standings' | 'calendar' | 'history'
 type CalendarMode = 'matchdays' | 'teams'
@@ -77,6 +85,16 @@ export default function ClubLeagueScreen({
   } | null>(null)
   const [resultsConfrontation, setResultsConfrontation] =
     useState<ClubLeagueConfrontationRow | null>(null)
+  const [ctMatch, setCtMatch] = useState<ClubTournamentMatchBundle | null>(null)
+  const [doublesCtx, setDoublesCtx] = useState<{
+    matchdayId: string
+    matchdayLabel: string
+    team: ClubLeagueTeamRow
+  } | null>(null)
+  const [jokerCtx, setJokerCtx] = useState<{
+    fromMatchdayId: string
+    team: ClubLeagueTeamRow
+  } | null>(null)
 
   useEffect(() => {
     if (!selectedCategory && categories[0]?.id) setSelectedCategory(categories[0].id)
@@ -91,6 +109,12 @@ export default function ClubLeagueScreen({
         isClubTournament ? null : selectedCategory,
       )
       setBundle(data)
+      if (isClubTournament) {
+        const roster = (data.teams || []).flatMap((team) => team.club_league_players || [])
+        setCtMatch(await fetchClubTournamentMatchBundle(tournamentId, roster))
+      } else {
+        setCtMatch(null)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : (isClubTournament ? cl.loadErrorTournament : cl.loadError))
     } finally {
@@ -137,7 +161,24 @@ export default function ClubLeagueScreen({
     return ids
   }, [bundle, playerAccountId])
 
+  const tournamentStarted = Boolean(
+    ctMatch?.firstStart && Date.now() >= new Date(ctMatch.firstStart).getTime(),
+  )
+
+  const ctDoublesFor = (matchdayId: string | null | undefined, teamId: string | null | undefined) => {
+    if (!matchdayId || !teamId) return [] as ClubTournamentDoubleRow[]
+    return (ctMatch?.doubles || [])
+      .filter((row) => row.matchday_id === matchdayId && row.team_id === teamId)
+      .sort((a, b) => a.duo_order - b.duo_order)
+  }
+
+  const matchdayLabel = (matchdayId: string | null | undefined) => {
+    const md = matchdayId ? matchdayById.get(matchdayId) : undefined
+    return md?.label || (md ? fmt(cl.matchdayN, { n: md.matchday_number }) : cl.matchday)
+  }
+
   const canSubmitResults = (c: ClubLeagueConfrontationRow) => {
+    if (isClubTournament) return false
     if (!c.home_team_id || !c.away_team_id) return false
     return (
       myRosterTeamIds.has(c.home_team_id) || myRosterTeamIds.has(c.away_team_id)
@@ -268,14 +309,19 @@ export default function ClubLeagueScreen({
     if (!next) return null
     const isHome = next.c.home_team_id === myCaptainTeam.id
     const opponentId = isHome ? next.c.away_team_id : next.c.home_team_id
+    const tournamentDoubles = isClubTournament
+      ? ctDoublesFor(next.c.matchday_id, myCaptainTeam.id)
+      : []
     return {
       ...next,
       isHome,
       opponent: opponentId ? teamById.get(opponentId) : null,
-      hasLineup: Boolean(lineupsByConfrontationTeam.get(`${next.c.id}:${myCaptainTeam.id}`)),
-      locked: isLineupLocked(next.c.scheduled_time),
+      hasLineup: isClubTournament
+        ? tournamentDoubles.length > 0 && tournamentDoubles.length === (ctMatch?.doublesNeeded || 0)
+        : Boolean(lineupsByConfrontationTeam.get(`${next.c.id}:${myCaptainTeam.id}`)),
+      locked: isClubTournament ? tournamentStarted : isLineupLocked(next.c.scheduled_time),
     }
-  }, [myCaptainTeam, bundle, matchdayById, teamById, lineupsByConfrontationTeam])
+  }, [myCaptainTeam, bundle, matchdayById, teamById, lineupsByConfrontationTeam, isClubTournament, ctMatch, tournamentStarted])
 
   const completedMatchdays = useMemo(() => {
     return (bundle?.matchdays || []).filter((md) => {
@@ -291,11 +337,56 @@ export default function ClubLeagueScreen({
     { id: 'history', label: cl.tabHistory, icon: History },
   ]
 
+  const renderClubTournamentDoubles = (
+    c: ClubLeagueConfrontationRow,
+    teamId: string | null | undefined,
+    sideLabel: string,
+  ) => {
+    if (!teamId) return null
+    const rows = ctDoublesFor(c.matchday_id, teamId)
+    const publicNow = Boolean(c.scheduled_time && Date.now() >= new Date(c.scheduled_time).getTime())
+    const iAmCaptain = captainTeamIds.has(teamId)
+    const joker = (ctMatch?.jokers || []).find(
+      (item) => item.applied_matchday_id === c.matchday_id && item.winning_team_id === teamId,
+    )
+    if (rows.length > 0 && (publicNow || iAmCaptain)) {
+      return (
+        <div className="text-base text-gray-700 space-y-1">
+          <p className="font-medium text-gray-900">
+            {sideLabel}
+            {!publicNow && iAmCaptain ? (
+              <span className="ml-1 text-amber-700 font-normal">{cl.secretForOpponents}</span>
+            ) : null}
+          </p>
+          {rows.map((row) => (
+            <p key={row.id}>
+              {fmt(cl.duo, { n: row.duo_order })}: {names.get(row.player1_id) || '—'} / {names.get(row.player2_id) || '—'}
+              {' · '}
+              {fmt(cl.ctLevelSum, { n: Number(row.level_sum).toFixed(2) })}
+              {joker?.beneficiary_duo_order === row.duo_order ? ` · ${cl.ctJokerLabel}` : ''}
+            </p>
+          ))}
+        </div>
+      )
+    }
+    if (!publicNow) {
+      return (
+        <p className="text-base text-gray-500 flex items-center gap-1">
+          <Lock className="w-3.5 h-3.5 shrink-0" />
+          {fmt(cl.sideSecret, { side: sideLabel })}
+          {` · ${cl.ctSecretUntilStart}`}
+        </p>
+      )
+    }
+    return <p className="text-base text-gray-500">{cl.ctNotSubmitted}</p>
+  }
+
   const renderLineupStatus = (
     c: ClubLeagueConfrontationRow,
     teamId: string | null | undefined,
     sideLabel: string
   ) => {
+    if (isClubTournament) return renderClubTournamentDoubles(c, teamId, sideLabel)
     if (!teamId) return null
     const lineup = lineupsByConfrontationTeam.get(`${c.id}:${teamId}`)
     const publicNow = isLineupPublic(c.scheduled_time)
@@ -348,6 +439,33 @@ export default function ClubLeagueScreen({
     if (!myTeamId) return null
     const team = teamById.get(myTeamId)
     if (!team) return null
+    if (isClubTournament) {
+      if (!c.matchday_id || c.status === 'completed') return null
+      const rows = ctDoublesFor(c.matchday_id, myTeamId)
+      const hasLineup = rows.length > 0 && rows.length === (ctMatch?.doublesNeeded || 0)
+      return (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation()
+            setDoublesCtx({ matchdayId: c.matchday_id!, matchdayLabel: matchdayLabel(c.matchday_id), team })
+          }}
+          className={`w-full mt-2 px-3 py-2.5 rounded-xl text-base font-semibold ${
+            tournamentStarted
+              ? 'bg-gray-100 text-gray-600 border border-gray-200'
+              : 'bg-red-600 text-white shadow-sm'
+          }`}
+        >
+          {tournamentStarted
+            ? hasLineup
+              ? cl.ctViewDoublesLocked
+              : cl.ctDoublesLocked
+            : hasLineup
+              ? cl.ctEditDoubles
+              : cl.ctBuildDoubles}
+        </button>
+      )
+    }
     const hasLineup = Boolean(lineupsByConfrontationTeam.get(`${c.id}:${myTeamId}`))
     const locked = isLineupLocked(c.scheduled_time)
 
@@ -396,7 +514,76 @@ export default function ClubLeagueScreen({
     )
   }
 
+  const renderAppliedJoker = (c: ClubLeagueConfrontationRow) => {
+    if (!isClubTournament || !c.matchday_id) return null
+    const joker = (ctMatch?.jokers || []).find((item) => item.applied_matchday_id === c.matchday_id)
+    if (!joker) return null
+    const teamName = teamById.get(joker.winning_team_id)?.name || cl.team
+    return (
+      <p className="text-base text-amber-900 bg-amber-50 rounded-xl px-3 py-2 leading-relaxed">
+        {fmt(cl.ctJokerApplied, { team: teamName, n: joker.beneficiary_duo_order })}
+      </p>
+    )
+  }
+
+  const renderJokerAction = (c: ClubLeagueConfrontationRow) => {
+    if (!isClubTournament || !c.matchday_id || c.status !== 'completed') return null
+    if (!c.winner_team_id) {
+      return <p className="text-base text-gray-700 leading-relaxed">{cl.ctTieNoJoker}</p>
+    }
+    if (!captainTeamIds.has(c.winner_team_id)) return null
+    const team = teamById.get(c.winner_team_id)
+    if (!team) return null
+    const md = matchdayById.get(c.matchday_id)
+    const next = (bundle?.matchdays || []).find((item) => item.matchday_number === (md?.matchday_number || 0) + 1)
+    if (!next) return null
+    const assigned = (ctMatch?.jokers || []).find((item) => item.from_matchday_id === c.matchday_id)
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation()
+          setJokerCtx({ fromMatchdayId: c.matchday_id!, team })
+        }}
+        className="w-full mt-2 px-3 py-2.5 rounded-xl text-base font-semibold bg-amber-500 text-white shadow-sm"
+      >
+        {assigned ? fmt(cl.ctJokerSaved, { n: assigned.beneficiary_duo_order }) : cl.ctJokerCta}
+      </button>
+    )
+  }
+
   const renderConfrontationGames = (c: ClubLeagueConfrontationRow) => {
+    if (isClubTournament) {
+      const results = (ctMatch?.results || [])
+        .filter((row) => row.confrontation_id === c.id)
+        .sort((a, b) => a.duo_order - b.duo_order)
+      return (
+        <div className="border-t border-gray-100 bg-gray-50 p-3 space-y-3">
+          <div className="space-y-2">
+            {renderClubTournamentDoubles(c, c.home_team_id, teamById.get(c.home_team_id || '')?.name || cl.team)}
+            {renderClubTournamentDoubles(c, c.away_team_id, teamById.get(c.away_team_id || '')?.name || cl.team)}
+          </div>
+          {renderAppliedJoker(c)}
+          {renderCaptainLineupButton(c)}
+          {results.length === 0 ? (
+            <p className="text-base text-gray-500 text-center py-1">{cl.ctResultsOrganizer}</p>
+          ) : (
+            results.map((row) => (
+              <div key={row.id} className="bg-white rounded-lg p-3 border border-gray-100">
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-base font-semibold text-red-600">{fmt(cl.duo, { n: row.duo_order })}</p>
+                  <p className="text-base font-bold text-gray-900 shrink-0">{formatClubTournamentScore(row)}</p>
+                </div>
+                {row.joker_team_id ? (
+                  <p className="text-base text-amber-800 mt-1">{cl.ctJokerLabel}</p>
+                ) : null}
+              </div>
+            ))
+          )}
+          {renderJokerAction(c)}
+        </div>
+      )
+    }
     const homeLineup = c.home_team_id
       ? lineupsByConfrontationTeam.get(`${c.id}:${c.home_team_id}`)
       : undefined
@@ -487,7 +674,9 @@ export default function ClubLeagueScreen({
                   : 'bg-gray-100 text-gray-600'
               }`}
             >
-              {confrontationScore(c, cl.scheduled)}
+              {isClubTournament && c.status === 'completed' && !c.winner_team_id
+                ? cl.ctTie
+                : confrontationScore(c, cl.scheduled)}
             </span>
             {expanded ? (
               <ChevronDown className="w-4 h-4 text-gray-400" />
@@ -497,10 +686,12 @@ export default function ClubLeagueScreen({
           </div>
         </button>
 
-        {!expanded && (isMyCaptainMatch || isMyRosterMatch) && (
+        {!expanded && (isMyCaptainMatch || isMyRosterMatch || isClubTournament) && (
           <div className="px-3 pb-3 space-y-0">
+            {renderAppliedJoker(c)}
             {isMyCaptainMatch ? renderCaptainLineupButton(c) : null}
             {isMyRosterMatch ? renderResultsButton(c) : null}
+            {renderJokerAction(c)}
           </div>
         )}
         {expanded && renderConfrontationGames(c)}
@@ -524,7 +715,7 @@ export default function ClubLeagueScreen({
         </p>
         <h1 className="text-xl font-bold leading-tight">{tournamentName}</h1>
         <p className={`${isClubTournament ? 'text-base' : 'text-sm'} text-red-100 mt-2`}>
-          {fmt(cl.clubsRegistered, { n: (bundle?.teams || []).length })}
+          {fmt(isClubTournament ? cl.ctTeamsRegistered : cl.clubsRegistered, { n: (bundle?.teams || []).length })}
         </p>
         {isClubTournament && myRosterTeam && (
           <p className="text-base text-red-50 mt-2 bg-white/10 rounded-lg px-3 py-2">
@@ -532,8 +723,8 @@ export default function ClubLeagueScreen({
           </p>
         )}
         {myCaptainTeam && (
-          <p className="text-xs text-red-50 mt-2 bg-white/10 rounded-lg px-3 py-2">
-            {cl.captainPre} <strong>{myCaptainTeam.name}</strong>{cl.captainPost}
+          <p className={`${isClubTournament ? 'text-base' : 'text-xs'} text-red-50 mt-2 bg-white/10 rounded-lg px-3 py-2`}>
+            {cl.captainPre} <strong>{myCaptainTeam.name}</strong>{isClubTournament ? cl.ctCaptainPost : cl.captainPost}
           </p>
         )}
       </div>
@@ -545,8 +736,9 @@ export default function ClubLeagueScreen({
               {fmt(cl.nextGame, { name: myCaptainTeam.name })}
             </p>
             <h2 className="text-base font-bold text-gray-900 mt-1">
-              {nextCaptainMatch.isHome ? cl.home : cl.away} {cl.vs}{' '}
-              {nextCaptainMatch.opponent?.name || '?'}
+              {isClubTournament
+                ? `${cl.vs} ${nextCaptainMatch.opponent?.name || '?'}`
+                : `${nextCaptainMatch.isHome ? cl.home : cl.away} ${cl.vs} ${nextCaptainMatch.opponent?.name || '?'}`}
             </h2>
             <p className="text-xs text-gray-600 mt-1">
               {nextCaptainMatch.md?.label ||
@@ -566,12 +758,21 @@ export default function ClubLeagueScreen({
                 : cl.timeTbd}
               {nextCaptainMatch.c.venue ? ` · ${nextCaptainMatch.c.venue}` : ''}
             </p>
+            {isClubTournament ? renderAppliedJoker(nextCaptainMatch.c) : null}
           </div>
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
+              if (isClubTournament && nextCaptainMatch.c.matchday_id) {
+                setDoublesCtx({
+                  matchdayId: nextCaptainMatch.c.matchday_id,
+                  matchdayLabel: matchdayLabel(nextCaptainMatch.c.matchday_id),
+                  team: myCaptainTeam,
+                })
+                return
+              }
               setLineupCtx({ confrontation: nextCaptainMatch.c, team: myCaptainTeam })
-            }
+            }}
             className={`w-full min-h-[44px] px-4 py-3 rounded-xl font-bold ${
               isClubTournament ? 'text-base' : 'text-sm'
             } ${
@@ -580,13 +781,21 @@ export default function ClubLeagueScreen({
                 : 'bg-red-600 text-white shadow'
             }`}
           >
-            {nextCaptainMatch.locked
-              ? nextCaptainMatch.hasLineup
-                ? cl.viewLineupAlreadyLocked
-                : cl.lineupLocked
-              : nextCaptainMatch.hasLineup
-                ? cl.editMyDuos
-                : cl.buildMyDuos}
+            {isClubTournament
+              ? nextCaptainMatch.locked
+                ? nextCaptainMatch.hasLineup
+                  ? cl.ctViewDoublesLocked
+                  : cl.ctDoublesLocked
+                : nextCaptainMatch.hasLineup
+                  ? cl.ctEditDoubles
+                  : cl.ctBuildDoubles
+              : nextCaptainMatch.locked
+                ? nextCaptainMatch.hasLineup
+                  ? cl.viewLineupAlreadyLocked
+                  : cl.lineupLocked
+                : nextCaptainMatch.hasLineup
+                  ? cl.editMyDuos
+                  : cl.buildMyDuos}
           </button>
         </div>
       )}
@@ -834,7 +1043,16 @@ export default function ClubLeagueScreen({
                           {calendarTeamId ? teamById.get(calendarTeamId)?.name : cl.team}
                         </h3>
                         <p className="text-xs text-gray-500 mt-0.5">
-                          {fmt(teamCalendar.length === 1 ? cl.gamesOne : cl.gamesMany, { n: teamCalendar.length })}
+                          {fmt(
+                            isClubTournament
+                              ? teamCalendar.length === 1
+                                ? cl.ctGamesOne
+                                : cl.ctGamesMany
+                              : teamCalendar.length === 1
+                                ? cl.gamesOne
+                                : cl.gamesMany,
+                            { n: teamCalendar.length },
+                          )}
                         </p>
                       </div>
                       {teamCalendar.length === 0 ? (
@@ -858,6 +1076,7 @@ export default function ClubLeagueScreen({
                                 >
                                   <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2 mb-1">
+                                      {!isClubTournament && (
                                       <span
                                         className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                                           isHome
@@ -867,6 +1086,7 @@ export default function ClubLeagueScreen({
                                       >
                                         {isHome ? cl.home : cl.away}
                                       </span>
+                                      )}
                                       <span className="text-xs text-gray-500">
                                         {md?.label ||
                                           (md ? fmt(cl.matchdayN, { n: md.matchday_number }) : cl.matchday)}
@@ -895,7 +1115,9 @@ export default function ClubLeagueScreen({
                                           : 'bg-gray-100 text-gray-600'
                                       }`}
                                     >
-                                      {confrontationScore(c, cl.scheduled)}
+                                      {isClubTournament && c.status === 'completed' && !c.winner_team_id
+                ? cl.ctTie
+                : confrontationScore(c, cl.scheduled)}
                                     </span>
                                     {expanded ? (
                                       <ChevronDown className="w-4 h-4 text-gray-400" />
@@ -906,12 +1128,15 @@ export default function ClubLeagueScreen({
                                 </button>
                                 {!expanded &&
                                   ((calendarTeamId && captainTeamIds.has(calendarTeamId)) ||
-                                    canSubmitResults(c)) && (
+                                    canSubmitResults(c) ||
+                                    isClubTournament) && (
                                     <div className="px-3 pb-3">
+                                      {renderAppliedJoker(c)}
                                       {calendarTeamId && captainTeamIds.has(calendarTeamId)
                                         ? renderCaptainLineupButton(c)
                                         : null}
                                       {renderResultsButton(c)}
+                                      {renderJokerAction(c)}
                                     </div>
                                   )}
                                 {expanded && renderConfrontationGames(c)}
@@ -941,8 +1166,12 @@ export default function ClubLeagueScreen({
                                     }
                                   )
                                 : cl.dateTbd}
-                              {' · '}
-                              {md.leg === 'away' ? cl.legAway : cl.legHome}
+                              {!isClubTournament && (
+                                <>
+                                  {' · '}
+                                  {md.leg === 'away' ? cl.legAway : cl.legHome}
+                                </>
+                              )}
                             </p>
                           </div>
                           <div className="space-y-2">
@@ -992,7 +1221,57 @@ export default function ClubLeagueScreen({
         </>
       )}
 
-      {lineupCtx && (
+      {doublesCtx && ctMatch && (
+        <ClubTournamentDoublesModal
+          matchdayId={doublesCtx.matchdayId}
+          matchdayLabel={doublesCtx.matchdayLabel}
+          team={doublesCtx.team}
+          needed={ctMatch.doublesNeeded}
+          locked={tournamentStarted}
+          existing={ctDoublesFor(doublesCtx.matchdayId, doublesCtx.team.id)}
+          previousDoubles={(ctMatch.doubles || []).filter(
+            (row) => row.team_id === doublesCtx.team.id && row.matchday_id !== doublesCtx.matchdayId,
+          )}
+          jokerDuoOrder={
+            (ctMatch.jokers || []).find(
+              (item) =>
+                item.applied_matchday_id === doublesCtx.matchdayId &&
+                item.winning_team_id === doublesCtx.team.id,
+            )?.beneficiary_duo_order ?? null
+          }
+          levelByPlayerId={ctMatch.levelByPlayerId}
+          onClose={() => setDoublesCtx(null)}
+          onSuccess={() => {
+            setDoublesCtx(null)
+            void load()
+          }}
+        />
+      )}
+
+      {jokerCtx && ctMatch && (
+        <ClubTournamentJokerModal
+          fromMatchdayId={jokerCtx.fromMatchdayId}
+          team={jokerCtx.team}
+          nextDoubles={(() => {
+            const from = matchdayById.get(jokerCtx.fromMatchdayId)
+            const next = (bundle?.matchdays || []).find(
+              (item) => item.matchday_number === (from?.matchday_number || 0) + 1,
+            )
+            return next ? ctDoublesFor(next.id, jokerCtx.team.id) : []
+          })()}
+          currentDuoOrder={
+            (ctMatch.jokers || []).find((item) => item.from_matchday_id === jokerCtx.fromMatchdayId)
+              ?.beneficiary_duo_order ?? null
+          }
+          onClose={() => setJokerCtx(null)}
+          onSuccess={() => {
+            setJokerCtx(null)
+            void load()
+          }}
+        />
+      )}
+
+      {lineupCtx && !isClubTournament && (
         <ClubLeagueLineupModal
           confrontation={lineupCtx.confrontation}
           team={lineupCtx.team}
@@ -1004,7 +1283,7 @@ export default function ClubLeagueScreen({
         />
       )}
 
-      {resultsConfrontation && (
+      {resultsConfrontation && !isClubTournament && (
         <ClubLeagueResultsModal
           confrontation={resultsConfrontation}
           homeTeam={

@@ -94,10 +94,10 @@ const pt: PublicTournamentsCopy = {
   registerCta: 'Inscrever-me',
   registerCreateAccount: 'Criar conta grátis',
   clubTournamentTitle: 'Torneio Clubes',
-  clubTournamentLead: 'Inscrição pública com conta Padel1, como nos outros torneios. No formulário escolhes a equipa. Qualquer nível. O capitão nomeia as 3 duplas até 30 min antes do jogo.',
+  clubTournamentLead: 'Inscrição pública sem PIN. No formulário escolhes a equipa. Qualquer nível. O capitão nomeia as duplas de cada jornada antes da primeira hora. A app ordena pela soma de nível.',
   clubTournamentMax: 'Máximo {n} jogadores por equipa',
   clubTournamentTeams: 'Equipas',
-  clubTournamentLoginHint: 'Para te inscreveres, usa Inscrever-me. A equipa escolhe-se no formulário do Tour.',
+  clubTournamentLoginHint: 'Inscrever-me abre o Tour. Nessa página não precisas de entrar: escreves o telemóvel e escolhes a equipa.',
   clubsCount: 'clubes',
 }
 
@@ -146,10 +146,10 @@ const en: PublicTournamentsCopy = {
   registerCta: 'Enter now',
   registerCreateAccount: 'Create free account',
   clubTournamentTitle: 'Club Tournament',
-  clubTournamentLead: 'Public registration with a Padel1 account, like other tournaments. You choose the team on the form. Any level. The captain names the 3 pairs until 30 min before the match.',
+  clubTournamentLead: 'Public registration without a PIN. You choose the team on the form. Any level. The captain names the pairs for each matchday before the first start time. The app orders them by level sum.',
   clubTournamentMax: 'Maximum {n} players per team',
   clubTournamentTeams: 'Teams',
-  clubTournamentLoginHint: 'To register, use Enter now. You choose the team on the Tour form.',
+  clubTournamentLoginHint: 'Enter now opens the Tour. That page does not ask you to sign in: you type your phone and choose the team.',
   clubsCount: 'clubs',
 }
 
@@ -198,10 +198,10 @@ const es: PublicTournamentsCopy = {
   registerCta: 'Inscribirme',
   registerCreateAccount: 'Crear cuenta gratis',
   clubTournamentTitle: 'Torneo Clubes',
-  clubTournamentLead: 'Inscripción pública con cuenta Padel1, como en los demás torneos. En el formulario eliges el equipo. Cualquier nivel. El capitán nombra las 3 parejas hasta 30 min antes del partido.',
+  clubTournamentLead: 'Inscripción pública sin PIN. En el formulario eliges el equipo. Cualquier nivel. El capitán nombra las parejas de cada jornada antes de la primera hora. La app las ordena por la suma de nivel.',
   clubTournamentMax: 'Máximo {n} jugadores por equipo',
   clubTournamentTeams: 'Equipos',
-  clubTournamentLoginHint: 'Para inscribirte, usa Inscribirme. El equipo se elige en el formulario del Tour.',
+  clubTournamentLoginHint: 'Inscribirme abre el Tour. En esa página no necesitas entrar: escribes el teléfono y eliges el equipo.',
   clubsCount: 'clubes',
 }
 
@@ -251,10 +251,10 @@ const fr: PublicTournamentsCopy = {
   registerCta: 'M’inscrire',
   registerCreateAccount: 'Créer un compte gratuit',
   clubTournamentTitle: 'Tournoi Clubs',
-  clubTournamentLead: 'Inscription publique avec un compte Padel1, comme pour les autres tournois. Tu choisis l’équipe dans le formulaire. Tout niveau. Le capitaine nomme les 3 paires jusqu’à 30 min avant le match.',
+  clubTournamentLead: 'Inscription publique sans PIN. Tu choisis l’équipe dans le formulaire. Tout niveau. Le capitaine nomme les paires de chaque journée avant la première heure. L’app les classe par la somme des niveaux.',
   clubTournamentMax: 'Maximum {n} joueurs par équipe',
   clubTournamentTeams: 'Équipes',
-  clubTournamentLoginHint: 'Pour t’inscrire, utilise M’inscrire. L’équipe se choisit dans le formulaire du Tour.',
+  clubTournamentLoginHint: 'M’inscrire ouvre le Tour. Cette page ne demande pas de connexion : tu écris le téléphone et tu choisis l’équipe.',
   clubsCount: 'clubs',
 }
 

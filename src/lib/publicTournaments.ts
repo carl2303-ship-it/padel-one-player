@@ -41,6 +41,7 @@ export type PublicTournamentSummary = {
   registration_fee: number | null
   enrolled_count: number
   categories_preview: string[]
+  format?: string | null
 }
 
 export type PublicTournamentDetail = PublicTournamentSummary & {
@@ -151,7 +152,7 @@ export async function fetchPublicUpcomingTournaments(limit = 12): Promise<Public
   const { data, error } = await supabase
     .from('tournaments')
     .select(
-      'id, name, start_date, end_date, status, image_url, description, club_id, club_ids, venue_address, member_price, non_member_price, registration_fee, visibility',
+      'id, name, start_date, end_date, status, image_url, description, club_id, club_ids, venue_address, member_price, non_member_price, registration_fee, visibility, format',
     )
     .eq('allow_public_registration', true)
     .gte('end_date', todayIso())
@@ -198,6 +199,7 @@ export async function fetchPublicUpcomingTournaments(limit = 12): Promise<Public
       registration_fee: num(t.registration_fee),
       enrolled_count: enrolledMap.get(t.id) || 0,
       categories_preview: catsByTournament.get(t.id) || [],
+      format: t.format ?? null,
     }
   })
 }
