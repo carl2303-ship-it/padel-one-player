@@ -625,9 +625,12 @@ async function fetchPlayerDashboardDataUncached(
     return acc
   }, [])
 
-  // enrolled_count: para club_league e club_tournament conta clubes; resto fica undefined (UI omite).
+  // enrolled_count: club_league conta clubes; club_tournament conta jogadores em players.
   const clubLeagueIds = uniqueTournaments
-    .filter((t: any) => t.format === 'club_league' || t.format === 'club_tournament')
+    .filter((t: any) => t.format === 'club_league')
+    .map((t: any) => t.id as string)
+  const clubTournamentIds = uniqueTournaments
+    .filter((t: any) => t.format === 'club_tournament')
     .map((t: any) => t.id as string)
   if (clubLeagueIds.length > 0) {
     const { data: clCounts } = await supabase
@@ -640,7 +643,21 @@ async function fetchPlayerDashboardDataUncached(
       countMap.set(id, (countMap.get(id) || 0) + 1)
     }
     for (const t of uniqueTournaments) {
-      if (t.format === 'club_league' || t.format === 'club_tournament') t.enrolled_count = countMap.get(t.id) || 0
+      if (t.format === 'club_league') t.enrolled_count = countMap.get(t.id) || 0
+    }
+  }
+  if (clubTournamentIds.length > 0) {
+    const { data: playerCounts } = await supabase
+      .from('players')
+      .select('tournament_id')
+      .in('tournament_id', clubTournamentIds)
+    const countMap = new Map<string, number>()
+    for (const row of playerCounts || []) {
+      const id = (row as { tournament_id: string }).tournament_id
+      countMap.set(id, (countMap.get(id) || 0) + 1)
+    }
+    for (const t of uniqueTournaments) {
+      if (t.format === 'club_tournament') t.enrolled_count = countMap.get(t.id) || 0
     }
   }
 

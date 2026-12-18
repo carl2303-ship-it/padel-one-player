@@ -1693,7 +1693,7 @@ export default function CompeteScreen({
                       {count > 0 && (
                         <p className="text-sm text-gray-500 flex items-center gap-1">
                           <Users className="w-4 h-4" />
-                          {count} {isClubCompetitionFormat(t.format) ? i18n.clubLeagueUi.clubsWord : i18n.clubLeagueUi.enrolledWord}
+                          {count} {t.format === 'club_league' ? i18n.clubLeagueUi.clubsWord : i18n.clubLeagueUi.enrolledWord}
                         </p>
                       )}
                       {t.host_clubs_label && (
@@ -1734,7 +1734,7 @@ export default function CompeteScreen({
                         {count > 0 && (
                           <p className="text-xs text-white/80 flex items-center gap-1">
                             <Users className="w-3 h-3" />
-                            {count} {isClubCompetitionFormat(t.format) ? i18n.clubLeagueUi.clubsWord : i18n.clubLeagueUi.enrolledWord}
+                            {count} {t.format === 'club_league' ? i18n.clubLeagueUi.clubsWord : i18n.clubLeagueUi.enrolledWord}
                           </p>
                         )}
                       </div>

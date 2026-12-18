@@ -152,6 +152,14 @@ export default function ClubLeagueScreen({
     return null
   }, [captainTeamIds, teamById])
 
+  const myRosterTeam = useMemo(() => {
+    for (const id of myRosterTeamIds) {
+      const t = teamById.get(id)
+      if (t) return t
+    }
+    return null
+  }, [myRosterTeamIds, teamById])
+
   useEffect(() => {
     if (myCaptainTeam && calendarMode === 'teams') {
       setCalendarTeamId(myCaptainTeam.id)
@@ -518,6 +526,11 @@ export default function ClubLeagueScreen({
         <p className={`${isClubTournament ? 'text-base' : 'text-sm'} text-red-100 mt-2`}>
           {fmt(cl.clubsRegistered, { n: (bundle?.teams || []).length })}
         </p>
+        {isClubTournament && myRosterTeam && (
+          <p className="text-base text-red-50 mt-2 bg-white/10 rounded-lg px-3 py-2">
+            {fmt(cl.ctJoinedTeam, { team: myRosterTeam.name })}
+          </p>
+        )}
         {myCaptainTeam && (
           <p className="text-xs text-red-50 mt-2 bg-white/10 rounded-lg px-3 py-2">
             {cl.captainPre} <strong>{myCaptainTeam.name}</strong>{cl.captainPost}
@@ -583,9 +596,6 @@ export default function ClubLeagueScreen({
           tournamentId={tournamentId}
           playerAccountId={playerAccountId}
           phone={playerPhone}
-          onJoined={() => {
-            void load()
-          }}
         />
       )}
 

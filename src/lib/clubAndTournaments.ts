@@ -269,7 +269,7 @@ async function enrichTournamentsWithHostClubLabels(
 }
 
 /** URL base da app Padel One Tour (para link de inscrição). Configurar VITE_TOUR_APP_URL no .env */
-const TOUR_APP_URL = import.meta.env.VITE_TOUR_APP_URL || 'https://padel-one-tour.netlify.app'
+const TOUR_APP_URL = import.meta.env.VITE_TOUR_APP_URL || 'https://tour.padel1.app'
 
 /** WhatsApp do Carlos Coelho (Sports Events / Padel1) — fallback quando o organizador do torneio não tem phone. */
 export const CARLOS_ORGANIZER_WHATSAPP_DIGITS = '351969365059'
@@ -609,7 +609,15 @@ export async function fetchTournamentFullDetail(
       .select('id, name, category_id, club_league_players!club_league_players_team_id_fkey(id, name)')
       .eq('tournament_id', tournamentId)
       .order('registration_order')
-    total_enrolled = (clTeams || []).length
+    if (t.format === 'club_tournament') {
+      const { count } = await supabase
+        .from('players')
+        .select('id', { count: 'exact', head: true })
+        .eq('tournament_id', tournamentId)
+      total_enrolled = count || 0
+    } else {
+      total_enrolled = (clTeams || []).length
+    }
     const byCat = new Map<string, EnrolledByCategory>()
     for (const cat of categories || []) {
       byCat.set(cat.id, { category_id: cat.id, category_name: cat.name, items: [] })
@@ -773,8 +781,14 @@ export async function fetchTournamentEnrolledCounts(tournamentIds: string[]): Pr
   ;(clubLeagueRes.data || []).forEach((c: any) => clubLeagueMap.set(c.tournament_id, (clubLeagueMap.get(c.tournament_id) || 0) + 1))
   ;(formatsRes.data || []).forEach((t: any) => formatById.set(t.id, t.format))
   tournamentIds.forEach(id => {
-    if (isClubCompetitionFormat(formatById.get(id))) {
+    const format = formatById.get(id)
+    if (format === 'club_league') {
       const n = clubLeagueMap.get(id) || 0
+      if (n > 0) result.set(id, n)
+      return
+    }
+    if (format === 'club_tournament') {
+      const n = playersMap.get(id) || 0
       if (n > 0) result.set(id, n)
       return
     }

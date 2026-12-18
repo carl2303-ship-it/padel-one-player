@@ -364,7 +364,7 @@ export default function PublicTournamentPage({
                   </p>
                   <p className="inline-flex items-center gap-2">
                     <Users className="h-4 w-4 text-[#E11D48]" />
-                    {detail.enrolled_count} {detail.format === 'club_tournament' ? copy.clubsCount : copy.enrolledCount}
+                    {detail.enrolled_count} {copy.enrolledCount}
                     {detail.is_full ? ` · ${copy.fullBadge}` : ''}
                   </p>
                   <p className="inline-flex items-center gap-2">

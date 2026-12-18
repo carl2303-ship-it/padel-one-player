@@ -25,17 +25,6 @@ export async function listClubTournamentTeams(tournamentId: string): Promise<Clu
   }))
 }
 
-export async function registerClubTournamentPlayer(
-  tournamentId: string,
-  teamId: string,
-): Promise<void> {
-  const { error } = await supabase.rpc('register_club_tournament_player', {
-    p_tournament_id: tournamentId,
-    p_team_id: teamId,
-  })
-  if (error) throw error
-}
-
 export type ClubTournamentMembership = {
   loggedIn: boolean
   enrolled: boolean
@@ -116,38 +105,5 @@ export async function fetchClubTournamentMembership(
     teamId,
     teamName,
   }
-}
-
-export function clubTournamentTeamError(
-  raw: string,
-  teams: ClubTournamentTeam[],
-  chosenName: string,
-  copy: {
-    alreadyOnTeam: string
-    teamFullChooseOther: string
-    bothTeamsFull: string
-    registrationClosed: string
-    needAccount: string
-    needLogin: string
-    notEnrolled: string
-    teamNotFound: string
-  },
-): string {
-  if (raw.includes('already_registered')) return copy.alreadyOnTeam
-  if (raw.includes('team_full')) {
-    const other = teams.find((team) => team.team_name !== chosenName && team.spots_left > 0)
-    if (other) {
-      return copy.teamFullChooseOther
-        .replace('{team}', chosenName)
-        .replace('{other}', other.team_name)
-    }
-    return copy.bothTeamsFull
-  }
-  if (raw.includes('registration_closed')) return copy.registrationClosed
-  if (raw.includes('need_account')) return copy.needAccount
-  if (raw.includes('not_authenticated')) return copy.needLogin
-  if (raw.includes('not_enrolled')) return copy.notEnrolled
-  if (raw.includes('team_not_found') || raw.includes('wrong_format')) return copy.teamNotFound
-  return raw
 }
 
