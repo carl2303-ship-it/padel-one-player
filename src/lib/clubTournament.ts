@@ -116,6 +116,36 @@ export type ClubTournamentDoubleRow = {
   player1_id: string
   player2_id: string
   level_sum: number
+  is_locked: boolean
+}
+
+export type ClubTournamentLineupStatus = {
+  matchday_id: string
+  team_id: string
+  locked: boolean
+  has_draft: boolean
+  closed: boolean
+}
+
+export type ClubTournamentDerbyResult = {
+  complete: boolean
+  home_team_id: string | null
+  away_team_id: string | null
+  home_name: string | null
+  away_name: string | null
+  home_games: number
+  away_games: number
+  home_sets: number
+  away_sets: number
+  home_points: number
+  away_points: number
+  winner_team_id: string | null
+  reason: string | null
+}
+
+export type ClubTournamentPair = {
+  player1_id: string
+  player2_id: string
 }
 
 export type ClubTournamentResultRow = {
@@ -143,10 +173,11 @@ export type ClubTournamentJokerRow = {
 
 export type ClubTournamentMatchBundle = {
   doublesNeeded: number
-  firstStart: string | null
   doubles: ClubTournamentDoubleRow[]
   results: ClubTournamentResultRow[]
   jokers: ClubTournamentJokerRow[]
+  lineupStatus: ClubTournamentLineupStatus[]
+  derby: ClubTournamentDerbyResult | null
   levelByPlayerId: Record<string, number>
 }
 
@@ -157,6 +188,9 @@ const CLUB_TOURNAMENT_ERROR_CODES = [
   'wrong_format',
   'not_authorized',
   'tournament_started',
+  'lineup_locked',
+  'matchday_closed',
+  'draft_missing',
   'not_enough_players_or_courts',
   'pairs_required',
   'wrong_double_count',
@@ -188,19 +222,119 @@ export function clubTournamentLevel(
   return Number(player.fpp_points) || 0
 }
 
+export function clubTournamentPairKey(a: string, b: string): string {
+  return [a, b].sort().join(':')
+}
+
+export function clubTournamentUniquePairLimit(playerCount: number): number {
+  if (playerCount < 2) return 0
+  return (playerCount * (playerCount - 1)) / 2
+}
+
+/** Pares ainda livres, do nível mais próximo para o mais afastado, até ao número de duplas da jornada. */
+export function suggestClubTournamentPairs(params: {
+  playerIds: string[]
+  needed: number
+  usedPairKeys: Set<string>
+  levelOf: (playerId: string) => number
+}): ClubTournamentPair[] {
+  const candidates: Array<ClubTournamentPair & { gap: number; sum: number }> = []
+  for (let i = 0; i < params.playerIds.length; i += 1) {
+    for (let j = i + 1; j < params.playerIds.length; j += 1) {
+      const player1_id = params.playerIds[i]
+      const player2_id = params.playerIds[j]
+      if (params.usedPairKeys.has(clubTournamentPairKey(player1_id, player2_id))) continue
+      const level1 = params.levelOf(player1_id)
+      const level2 = params.levelOf(player2_id)
+      candidates.push({
+        player1_id,
+        player2_id,
+        gap: Math.abs(level1 - level2),
+        sum: level1 + level2,
+      })
+    }
+  }
+  candidates.sort((a, b) => a.gap - b.gap || b.sum - a.sum)
+  const used = new Set<string>()
+  const picked: ClubTournamentPair[] = []
+  for (const candidate of candidates) {
+    if (picked.length >= params.needed) break
+    if (used.has(candidate.player1_id) || used.has(candidate.player2_id)) continue
+    used.add(candidate.player1_id)
+    used.add(candidate.player2_id)
+    picked.push({ player1_id: candidate.player1_id, player2_id: candidate.player2_id })
+  }
+  return picked
+}
+
+function parseLineupStatus(data: unknown): ClubTournamentLineupStatus[] {
+  const rows = Array.isArray(data) ? data : []
+  return rows.flatMap((row) => {
+    if (!row || typeof row !== 'object') return []
+    const item = row as Record<string, unknown>
+    if (typeof item.matchday_id !== 'string' || typeof item.team_id !== 'string') return []
+    return [{
+      matchday_id: item.matchday_id,
+      team_id: item.team_id,
+      locked: Boolean(item.locked),
+      has_draft: Boolean(item.has_draft),
+      closed: Boolean(item.closed),
+    }]
+  })
+}
+
+function parseDerby(data: unknown): ClubTournamentDerbyResult | null {
+  if (!data || typeof data !== 'object') return null
+  const item = data as Record<string, unknown>
+  return {
+    complete: Boolean(item.complete),
+    home_team_id: typeof item.home_team_id === 'string' ? item.home_team_id : null,
+    away_team_id: typeof item.away_team_id === 'string' ? item.away_team_id : null,
+    home_name: typeof item.home_name === 'string' ? item.home_name : null,
+    away_name: typeof item.away_name === 'string' ? item.away_name : null,
+    home_games: Number(item.home_games) || 0,
+    away_games: Number(item.away_games) || 0,
+    home_sets: Number(item.home_sets) || 0,
+    away_sets: Number(item.away_sets) || 0,
+    home_points: Number(item.home_points) || 0,
+    away_points: Number(item.away_points) || 0,
+    winner_team_id: typeof item.winner_team_id === 'string' ? item.winner_team_id : null,
+    reason: typeof item.reason === 'string' ? item.reason : null,
+  }
+}
+
+export function clubTournamentLineupFor(
+  status: ClubTournamentLineupStatus[],
+  matchdayId: string | null | undefined,
+  teamId: string | null | undefined,
+): ClubTournamentLineupStatus | null {
+  if (!matchdayId || !teamId) return null
+  return status.find((row) => row.matchday_id === matchdayId && row.team_id === teamId) || null
+}
+
+export function clubTournamentMatchdayClosed(
+  status: ClubTournamentLineupStatus[],
+  matchdayId: string | null | undefined,
+): boolean {
+  if (!matchdayId) return false
+  return status.some((row) => row.matchday_id === matchdayId && row.closed)
+}
+
 export async function fetchClubTournamentMatchBundle(
   tournamentId: string,
   roster: { id: string; player_account_id: string | null; fpp_points: number }[],
 ): Promise<ClubTournamentMatchBundle> {
-  const [neededRes, startRes, doublesRes, resultsRes, jokersRes] = await Promise.all([
+  const [neededRes, statusRes, derbyRes, doublesRes, resultsRes, jokersRes] = await Promise.all([
     supabase.rpc('club_tournament_doubles_needed', { p_tournament_id: tournamentId }),
-    supabase.rpc('club_tournament_first_start', { p_tournament_id: tournamentId }),
+    supabase.rpc('club_tournament_lineup_status', { p_tournament_id: tournamentId }),
+    supabase.rpc('club_tournament_derby_result', { p_tournament_id: tournamentId }),
     supabase.from('club_tournament_doubles').select('*').eq('tournament_id', tournamentId),
     supabase.from('club_tournament_results').select('*').eq('tournament_id', tournamentId),
     supabase.from('club_tournament_jokers').select('*').eq('tournament_id', tournamentId),
   ])
   if (neededRes.error) throw neededRes.error
-  if (startRes.error) throw startRes.error
+  if (statusRes.error) throw statusRes.error
+  if (derbyRes.error) throw derbyRes.error
   if (doublesRes.error) throw doublesRes.error
   if (resultsRes.error) throw resultsRes.error
   if (jokersRes.error) throw jokersRes.error
@@ -222,12 +356,47 @@ export async function fetchClubTournamentMatchBundle(
 
   return {
     doublesNeeded: Number(neededRes.data) || 0,
-    firstStart: (startRes.data as string | null) || null,
-    doubles: (doublesRes.data || []) as ClubTournamentDoubleRow[],
+    doubles: ((doublesRes.data || []) as ClubTournamentDoubleRow[]).map((row) => ({
+      ...row,
+      is_locked: Boolean(row.is_locked),
+    })),
     results: (resultsRes.data || []) as ClubTournamentResultRow[],
     jokers: (jokersRes.data || []) as ClubTournamentJokerRow[],
+    lineupStatus: parseLineupStatus(statusRes.data),
+    derby: parseDerby(derbyRes.data),
     levelByPlayerId,
   }
+}
+
+export async function fetchClubTournamentTeamDoubles(
+  matchdayId: string,
+  teamId: string,
+): Promise<ClubTournamentDoubleRow[]> {
+  const { data, error } = await supabase
+    .from('club_tournament_doubles')
+    .select('*')
+    .eq('matchday_id', matchdayId)
+    .eq('team_id', teamId)
+    .order('duo_order')
+  if (error) throw error
+  return ((data || []) as ClubTournamentDoubleRow[]).map((row) => ({
+    ...row,
+    is_locked: Boolean(row.is_locked),
+  }))
+}
+
+export async function saveClubTournamentDoublesDraft(
+  matchdayId: string,
+  teamId: string,
+  pairs: { player1_id: string; player2_id: string }[],
+): Promise<number> {
+  const { data, error } = await supabase.rpc('save_club_tournament_doubles_draft', {
+    p_matchday_id: matchdayId,
+    p_team_id: teamId,
+    p_pairs: pairs,
+  })
+  if (error) throw error
+  return Number(data) || 0
 }
 
 export async function submitClubTournamentDoubles(
