@@ -24,28 +24,28 @@ const COPY: Record<Lang, { subject: string; title: string; body: string; cta: st
   pt: {
     subject: 'Confirma o teu email · Padel1',
     title: 'Confirma o teu email',
-    body: 'Toca no botão para confirmar este email na tua conta Padel1. O link é válido durante 24 horas.',
+    body: 'Toca no botão para confirmar este email na tua conta Padel1. Não precisas de iniciar sessão. Depois podes voltar à app. O link é válido durante 24 horas.',
     cta: 'Confirmar email',
     ignore: 'Se não pediste esta verificação, ignora este email.',
   },
   en: {
     subject: 'Confirm your email · Padel1',
     title: 'Confirm your email',
-    body: 'Tap the button to confirm this email on your Padel1 account. The link is valid for 24 hours.',
+    body: 'Tap the button to confirm this email on your Padel1 account. You do not need to sign in. Then you can return to the app. The link is valid for 24 hours.',
     cta: 'Confirm email',
     ignore: 'If you did not request this, you can ignore this email.',
   },
   es: {
     subject: 'Confirma tu email · Padel1',
     title: 'Confirma tu email',
-    body: 'Toca el botón para confirmar este email en tu cuenta Padel1. El enlace es válido durante 24 horas.',
+    body: 'Toca el botón para confirmar este email en tu cuenta Padel1. No necesitas iniciar sesión. Luego puedes volver a la app. El enlace es válido durante 24 horas.',
     cta: 'Confirmar email',
     ignore: 'Si no lo has solicitado, ignora este email.',
   },
   fr: {
     subject: 'Confirme ton email · Padel1',
     title: 'Confirme ton email',
-    body: 'Touche le bouton pour confirmer cet email sur ton compte Padel1. Le lien est valable 24 heures.',
+    body: 'Touche le bouton pour confirmer cet email sur ton compte Padel1. Tu n’as pas besoin de te connecter. Ensuite, tu peux revenir dans l’app. Le lien est valable 24 heures.',
     cta: "Confirmer l'email",
     ignore: "Si tu n'es pas à l'origine de cette demande, ignore cet email.",
   },
@@ -58,10 +58,11 @@ function json(body: unknown, status = 200) {
   })
 }
 
-function redirect(status: string, reason?: string) {
-  const url = new URL(APP_URL)
+function redirect(status: string, reason?: string, lang?: string) {
+  const url = new URL(`${APP_URL}/email-confirmed`)
   url.searchParams.set('email_verified', status)
   if (reason) url.searchParams.set('reason', reason)
+  if (lang === 'pt' || lang === 'en' || lang === 'es' || lang === 'fr') url.searchParams.set('lang', lang)
   return new Response(null, { status: 302, headers: { Location: url.toString() } })
 }
 
@@ -98,7 +99,7 @@ async function signToken(payload: Record<string, unknown>, secret: string): Prom
   return `${body}.${b64url(new Uint8Array(sig))}`
 }
 
-async function readToken(token: string, secret: string): Promise<{ pid: string; uid: string; email: string; exp: number } | null> {
+async function readToken(token: string, secret: string): Promise<{ pid: string; uid: string; email: string; exp: number; lang?: Lang } | null> {
   const [body, sig] = token.split('.')
   if (!body || !sig) return null
   try {
@@ -112,7 +113,8 @@ async function readToken(token: string, secret: string): Promise<{ pid: string; 
     const p = JSON.parse(new TextDecoder().decode(b64urlDecode(body)))
     if (!p?.pid || !p?.uid || !p?.email || typeof p.exp !== 'number') return null
     if (Date.now() > p.exp) return null
-    return p
+    const lang: Lang | undefined = (['pt', 'en', 'es', 'fr'] as const).includes(p.lang) ? p.lang : undefined
+    return { pid: p.pid, uid: p.uid, email: p.email, exp: p.exp, lang }
   } catch {
     return null
   }
@@ -185,19 +187,20 @@ Deno.serve(async (req: Request) => {
       const token = new URL(req.url).searchParams.get('token') || ''
       const payload = await readToken(token, serviceKey)
       if (!payload) return redirect('error', 'invalid_or_expired')
+      const lang = payload.lang
 
       const { data: pa } = await admin
         .from('player_accounts')
         .select('id, user_id')
         .eq('id', payload.pid)
         .maybeSingle()
-      if (!pa || pa.user_id !== payload.uid) return redirect('error', 'account_mismatch')
+      if (!pa || pa.user_id !== payload.uid) return redirect('error', 'account_mismatch', lang)
 
       const owner = await emailOwner(admin, payload.email)
-      if (owner && owner !== payload.uid) return redirect('error', 'email_in_use')
+      if (owner && owner !== payload.uid) return redirect('error', 'email_in_use', lang)
 
       const { data: authData, error: authErr } = await admin.auth.admin.getUserById(payload.uid)
-      if (authErr || !authData?.user) return redirect('error', 'auth_user_not_found')
+      if (authErr || !authData?.user) return redirect('error', 'auth_user_not_found', lang)
 
       const currentAuthEmail = (authData.user.email || '').toLowerCase()
       if (currentAuthEmail !== payload.email && !(await isProtectedAuthUser(admin, payload.uid))) {
@@ -207,14 +210,14 @@ Deno.serve(async (req: Request) => {
         })
         if (updErr) {
           console.error('verify-player-email updateUserById', updErr)
-          return redirect('error', 'update_failed')
+          return redirect('error', 'update_failed', lang)
         }
       }
 
       await markVerified(admin, payload.pid, payload.email)
       const { error: evalErr } = await admin.rpc('evaluate_welcome_and_referral', { p_player_account_id: payload.pid })
       if (evalErr) console.error('verify-player-email evaluate', evalErr)
-      return redirect('ok')
+      return redirect('ok', undefined, lang)
     }
 
     if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
@@ -252,7 +255,7 @@ Deno.serve(async (req: Request) => {
     const resendKey = Deno.env.get('RESEND_API_KEY')
     if (!resendKey) return json({ error: 'email_service_unavailable' }, 503)
 
-    const token = await signToken({ pid: pa.id, uid: user.id, email, exp: Date.now() + TOKEN_TTL_MS }, serviceKey)
+    const token = await signToken({ pid: pa.id, uid: user.id, email, lang, exp: Date.now() + TOKEN_TTL_MS }, serviceKey)
     const link = `${supabaseUrl}/functions/v1/verify-player-email?token=${encodeURIComponent(token)}`
 
     const sendRes = await fetch('https://api.resend.com/emails', {

@@ -14,6 +14,7 @@ import ClubLandingPage from './components/ClubLandingPage'
 import OrganizersLandingPage from './components/OrganizersLandingPage'
 import BlogPage from './components/BlogPage'
 import EmailVerifyPanel from './components/shared/EmailVerifyPanel'
+import EmailConfirmLanding, { readEmailConfirmLanding } from './components/EmailConfirmLanding'
 import PublicTournamentPage, { PublicTournamentsListPage } from './components/PublicTournamentPage'
 import { blogPath, clubsPath, organizersPath, parseBlogPath, parseClubsPath, parseOrganizersPath } from './lib/store'
 import { parseTournamentPath } from './lib/publicTournaments'
@@ -239,6 +240,7 @@ function App() {
     return 'landing'
   })
   const [languageDropdownOpen, setLanguageDropdownOpen] = useState(false)
+  const [emailConfirmView, setEmailConfirmView] = useState(() => readEmailConfirmLanding())
   const [clientModules, setClientModules] = useState<ClientModulesResult>(EMPTY_MODULES)
   /** Bolinha Reservar: ≥1 clube com pack manager/total — não só o favorito. */
   const [canBook, setCanBook] = useState(false)
@@ -425,6 +427,19 @@ function App() {
   useEffect(() => {
     checkAuth()
   }, [])
+
+  useEffect(() => {
+    const sync = () => setEmailConfirmView(readEmailConfirmLanding())
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
+  }, [])
+
+  useEffect(() => {
+    const lang = emailConfirmView.lang
+    if (lang === 'pt' || lang === 'en' || lang === 'es' || lang === 'fr') {
+      if (lang !== language) setLanguage(lang)
+    }
+  }, [emailConfirmView.lang, language, setLanguage])
 
   // Capturar ?ref= para convite (signup / apply após login)
   useEffect(() => {
@@ -992,6 +1007,21 @@ function App() {
           <p className="text-gray-500">{t.common.loading}</p>
         </div>
       </div>
+    )
+  }
+
+  if (emailConfirmView.active) {
+    return (
+      <EmailConfirmLanding
+        status={emailConfirmView.status}
+        reason={emailConfirmView.reason}
+        hasSession={isAuthenticated}
+        onContinue={() => {
+          window.history.replaceState({}, '', '/')
+          setEmailConfirmView({ active: false, status: 'ok', reason: null, lang: null })
+          setPublicPage('landing')
+        }}
+      />
     )
   }
 
@@ -2604,6 +2634,7 @@ function HomeScreen({
     const reason = params.get('reason')
     params.delete('email_verified')
     params.delete('reason')
+    params.delete('lang')
     const qs = params.toString()
     window.history.replaceState({}, '', `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`)
     if (status === 'ok') {
@@ -2614,6 +2645,19 @@ function HomeScreen({
         text: reason === 'email_in_use' ? t.emailVerify.landingInUse : t.emailVerify.landingError,
         error: true,
       })
+    }
+  }, [player?.id])
+
+  useEffect(() => {
+    if (!player?.id) return
+    const refreshIfVisible = () => {
+      if (document.visibilityState === 'visible') void refreshWelcomeStatus()
+    }
+    document.addEventListener('visibilitychange', refreshIfVisible)
+    window.addEventListener('focus', refreshIfVisible)
+    return () => {
+      document.removeEventListener('visibilitychange', refreshIfVisible)
+      window.removeEventListener('focus', refreshIfVisible)
     }
   }, [player?.id])
 
