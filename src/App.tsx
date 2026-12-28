@@ -1479,8 +1479,6 @@ function App() {
           <Suspense fallback={<ScreenLoadingFallback />}>
             <CompeteScreen
               dashboardData={effectiveDashboard}
-              favoriteClubId={player?.favorite_club_id ?? null}
-              clubIds={player?.club_ids ?? []}
               userId={authUserId || player?.user_id || null}
               playerAccountId={player?.id ?? null}
               player={player}
@@ -1504,8 +1502,6 @@ function App() {
           <Suspense fallback={<ScreenLoadingFallback />}>
             <CompeteScreen
               dashboardData={effectiveDashboard}
-              favoriteClubId={player?.favorite_club_id ?? null}
-              clubIds={player?.club_ids ?? []}
               userId={authUserId || player?.user_id || null}
               playerAccountId={player?.id ?? null}
               player={player}

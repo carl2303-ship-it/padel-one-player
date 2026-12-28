@@ -714,26 +714,18 @@ export async function fetchTournamentFullDetail(
   }
 }
 
-/** Próximos torneios (Tour) – por club_ids + contactos + geo. Sem filtro por categoria/nível. */
+/** Próximos torneios (Tour) – visibilidade pública para todos. Sem filtro por clubes activos, clube favorito, categoria ou nível. */
 export async function fetchUpcomingTournaments(
-  clubIds?: string[] | string | null,
   opts?: { playerPhone?: string | null; playerLat?: number | null; playerLng?: number | null }
 ): Promise<UpcomingTournamentFromTour[]> {
   const today = new Date().toISOString().split('T')[0]
-  let query = supabase
+  const query = supabase
     .from('tournaments')
     .select('id, name, start_date, end_date, status, image_url, club_id, club_ids, description, allow_public_registration, visibility, format, round_robin_type, gender')
     .gte('end_date', today)
     .in('status', ['draft', 'active', 'in_progress'])
     .order('start_date', { ascending: true })
     .limit(30)
-
-  const ids = Array.isArray(clubIds) ? clubIds : clubIds ? [clubIds] : []
-  if (ids.length > 0) {
-    const orParts = ids.flatMap((id) => [`club_id.eq.${id}`, `club_ids.cs.{${id}}`])
-    orParts.push('club_id.is.null')
-    query = query.or(orParts.join(','))
-  }
 
   const { data } = await query
 

@@ -53,8 +53,6 @@ import StoreGearCallout from '../shared/StoreGearCallout'
 
 export default function CompeteScreen({
   dashboardData,
-  favoriteClubId,
-  clubIds,
   userId,
   playerAccountId,
   player,
@@ -67,8 +65,6 @@ export default function CompeteScreen({
   initialResultsTab,
 }: {
   dashboardData: PlayerDashboardData | null
-  favoriteClubId: string | null
-  clubIds: string[]
   userId: string | null
   playerAccountId: string | null
   player: PlayerAccount | null
@@ -162,11 +158,9 @@ export default function CompeteScreen({
 
   useEffect(() => {
     let active = true
-    const effectiveClubIds = clubIds.length > 0 ? clubIds : (favoriteClubId ? [favoriteClubId] : [])
     ;(async () => {
       try {
         const list = await fetchUpcomingTournaments(
-          effectiveClubIds.length > 0 ? effectiveClubIds : undefined,
           {
             playerPhone: player?.phone_number || null,
             playerLat: (player as any)?.lat || null,
@@ -231,20 +225,18 @@ export default function CompeteScreen({
       }
     })()
     return () => { active = false }
-  }, [clubIds, favoriteClubId, player?.id, player?.phone_number, (player as any)?.lat, (player as any)?.lng, d?.upcomingTournaments])
+  }, [player?.id, player?.phone_number, (player as any)?.lat, (player as any)?.lng, d?.upcomingTournaments])
 
 
   // Torneios disponíveis: todos (sem filtro por categoria). Elegibilidade só para UX.
   useEffect(() => {
     if (activeTab !== 'upcoming') return
     let active = true
-    const effIds = clubIds.length > 0 ? clubIds : (favoriteClubId ? [favoriteClubId] : [])
     setLoadingAvailable(true)
 
     ;(async () => {
       try {
         const list = await fetchUpcomingTournaments(
-          effIds.length > 0 ? effIds : undefined,
           {
             playerPhone: player?.phone_number || null,
             playerLat: (player as any)?.lat || null,
@@ -361,7 +353,7 @@ export default function CompeteScreen({
     })()
 
     return () => { active = false }
-  }, [activeTab, favoriteClubId, clubIds, d?.upcomingTournaments, player?.level, player?.gender, player?.player_category])
+  }, [activeTab, d?.upcomingTournaments, player?.level, player?.gender, player?.player_category])
 
   // Buscar ligas quando abre o tab Ligas (via Edge Function - bypass RLS)
   useEffect(() => {
