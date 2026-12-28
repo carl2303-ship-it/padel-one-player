@@ -52,6 +52,8 @@ type Props = {
   playerPhone?: string | null
   format?: string | null
   onBack: () => void
+  clubs?: { id: string; name: string }[]
+  onOpenClub?: (clubId: string) => void
 }
 
 function confrontationScore(c: ClubLeagueConfrontationRow, scheduledLabel: string): string {
@@ -67,6 +69,8 @@ export default function ClubLeagueScreen({
   playerPhone = null,
   format = 'club_league',
   onBack,
+  clubs = [],
+  onOpenClub,
 }: Props) {
   const { t, language } = useI18n()
   const cl = t.clubLeagueUi
@@ -764,6 +768,26 @@ export default function ClubLeagueScreen({
           {isClubTournament ? cl.tournamentTitle : cl.leagueTitle}
         </p>
         <h1 className="text-xl font-bold leading-tight">{tournamentName}</h1>
+        {clubs.length > 0 && (
+          <p className="text-base text-white mt-2">
+            {clubs.map((club, i) => (
+              <span key={club.id}>
+                {i > 0 ? ' · ' : null}
+                {onOpenClub ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpenClub(club.id)}
+                    className="font-semibold underline underline-offset-2"
+                  >
+                    {club.name}
+                  </button>
+                ) : (
+                  club.name
+                )}
+              </span>
+            ))}
+          </p>
+        )}
         <p className={`${isClubTournament ? 'text-base' : 'text-sm'} text-red-100 mt-2`}>
           {fmt(isClubTournament ? cl.ctTeamsRegistered : cl.clubsRegistered, { n: (bundle?.teams || []).length })}
         </p>

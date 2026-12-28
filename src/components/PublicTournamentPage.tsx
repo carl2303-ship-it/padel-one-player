@@ -11,7 +11,7 @@ import {
 } from 'lucide-react'
 import { useI18n } from '../lib/i18nContext'
 import { getPublicTournamentsCopy } from '../lib/publicTournamentsI18n'
-import { clubsPath, organizersPath, PADEL1_STORE_URL } from '../lib/store'
+import { clubDetailPath, clubsPath, organizersPath, PADEL1_STORE_URL } from '../lib/store'
 import {
   dateLocaleForLanguage,
   fetchPublicTournamentDetail,
@@ -358,11 +358,30 @@ export default function PublicTournamentPage({
                     <CalendarDays className="h-4 w-4 text-[#E11D48]" />
                     {formatTournamentDateRange(detail.start_date, detail.end_date, dateLocaleForLanguage(language))}
                   </p>
-                  <p className="inline-flex items-start gap-2">
+                  <p className="inline-flex items-start gap-2 text-base">
                     <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-[#E11D48]" />
                     <span>
-                      {[detail.club_name, detail.club_city, detail.venue_address].filter(Boolean).join(' · ') ||
-                        copy.venueTbd}
+                      {detail.clubs?.length ? (
+                        <>
+                          {detail.clubs.map((club, i) => (
+                            <span key={club.id}>
+                              {i > 0 ? ' · ' : null}
+                              <a
+                                href={`${clubDetailPath(club.id, language)}?from=${encodeURIComponent(tournamentPath(detail.id))}`}
+                                className="font-semibold text-[#E11D48] underline underline-offset-2"
+                              >
+                                {club.name}
+                              </a>
+                            </span>
+                          ))}
+                          {detail.club_city ? ` · ${detail.club_city}` : ''}
+                          {detail.venue_address ? ` · ${detail.venue_address}` : ''}
+                          <span className="mt-1 block text-sm font-medium text-slate-500">{copy.viewClub}</span>
+                        </>
+                      ) : (
+                        [detail.club_name, detail.club_city, detail.venue_address].filter(Boolean).join(' · ') ||
+                        copy.venueTbd
+                      )}
                     </span>
                   </p>
                   <p className="inline-flex items-center gap-2">

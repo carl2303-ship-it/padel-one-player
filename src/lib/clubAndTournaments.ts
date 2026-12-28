@@ -525,6 +525,8 @@ export interface TournamentFullDetail {
   daily_end_time: string | null
   club_name: string | null
   club_logo: string | null
+  club_ids: string[]
+  clubs: { id: string; name: string; logo_url: string | null }[]
   categories: {
     id: string
     name: string
@@ -577,6 +579,7 @@ export async function fetchTournamentFullDetail(
   // 2) Clube(s) — torneio escada pode ter vários em club_ids
   let club_name: string | null = null
   let club_logo: string | null = null
+  let clubsListed: { id: string; name: string; logo_url: string | null }[] = []
   const venueIds = parseClubIds(t.club_ids, t.club_id)
   if (venueIds.length > 0) {
     const { data: clubsRows } = await supabase
@@ -584,10 +587,14 @@ export async function fetchTournamentFullDetail(
       .select('id, name, logo_url')
       .in('id', venueIds)
     const byId = new Map((clubsRows || []).map((c: { id: string; name: string; logo_url?: string | null }) => [c.id, c]))
-    const names = venueIds.map((id) => byId.get(id)?.name).filter(Boolean) as string[]
+    clubsListed = venueIds
+      .map((id) => byId.get(id))
+      .filter((c): c is { id: string; name: string; logo_url?: string | null } => Boolean(c?.name))
+      .map((c) => ({ id: c.id, name: c.name, logo_url: c.logo_url ?? null }))
+    const names = clubsListed.map((c) => c.name)
     if (names.length > 0) {
       club_name = names.join(' · ')
-      club_logo = byId.get(venueIds[0])?.logo_url ?? null
+      club_logo = clubsListed[0]?.logo_url ?? null
     }
   }
 
@@ -696,6 +703,8 @@ export async function fetchTournamentFullDetail(
     daily_end_time: t.daily_end_time,
     club_name,
     club_logo,
+    club_ids: clubsListed.map((c) => c.id),
+    clubs: clubsListed,
     categories: (categories || []),
     enrolled,
     total_enrolled,

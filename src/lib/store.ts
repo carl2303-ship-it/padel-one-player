@@ -48,6 +48,29 @@ export function parseClubsPath(
   return null
 }
 
+const CLUB_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/** Ficha pública do clube: `/clubes/{id}`, `/clubs/{id}` ou `/{locale}/clubs/{id}`. */
+export function clubDetailPath(clubId: string, lang?: string): string {
+  const locale = lang && CLUBS_LOCALES.has(lang) ? lang : 'pt'
+  if (locale === 'pt') return `/clubes/${clubId}`
+  if (locale === 'en') return `/clubs/${clubId}`
+  return `/${locale}/clubs/${clubId}`
+}
+
+export function parseClubDetailPath(
+  pathname: string
+): { locale: string; id: string } | null {
+  const p = (pathname || '/').replace(/\/+$/, '') || '/'
+  let m = p.match(/^\/clubes\/([^/]+)$/)
+  if (m && CLUB_ID_RE.test(m[1])) return { locale: 'pt', id: m[1] }
+  m = p.match(/^\/clubs\/([^/]+)$/)
+  if (m && CLUB_ID_RE.test(m[1])) return { locale: 'en', id: m[1] }
+  m = p.match(/^\/(pt|en|es|fr)\/(clubs|clubes)\/([^/]+)$/)
+  if (m && CLUB_ID_RE.test(m[3])) return { locale: m[1], id: m[3] }
+  return null
+}
+
 const BLOG_LOCALES = ORGANIZERS_LOCALES
 
 /**

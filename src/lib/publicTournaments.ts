@@ -35,6 +35,8 @@ export type PublicTournamentSummary = {
   description_plain: string | null
   club_name: string | null
   club_city: string | null
+  club_ids: string[]
+  clubs: { id: string; name: string }[]
   venue_address: string | null
   member_price: number | null
   non_member_price: number | null
@@ -122,28 +124,34 @@ async function loadClubLabels(rows: Array<{ club_id?: string | null; club_ids?: 
   for (const row of rows) {
     for (const id of parseClubIds(row.club_ids, row.club_id)) ids.add(id)
   }
-  if (ids.size === 0) return new Map<string, { name: string; city: string | null; address: string | null }>()
+  if (ids.size === 0) return new Map<string, { id: string; name: string; city: string | null; address: string | null }>()
   const { data } = await supabase
     .from('clubs')
     .select('id, name, city, address')
     .in('id', Array.from(ids))
-  const map = new Map<string, { name: string; city: string | null; address: string | null }>()
+  const map = new Map<string, { id: string; name: string; city: string | null; address: string | null }>()
   for (const c of data || []) {
-    map.set(c.id, { name: c.name, city: c.city ?? null, address: c.address ?? null })
+    map.set(c.id, { id: c.id, name: c.name, city: c.city ?? null, address: c.address ?? null })
   }
   return map
 }
 
 function hostFromClubs(
   row: { club_id?: string | null; club_ids?: unknown; venue_address?: string | null },
-  clubs: Map<string, { name: string; city: string | null; address: string | null }>,
+  clubs: Map<string, { id: string; name: string; city: string | null; address: string | null }>,
 ) {
   const ids = parseClubIds(row.club_ids, row.club_id)
-  const names = ids.map((id) => clubs.get(id)?.name).filter(Boolean) as string[]
+  const listed = ids
+    .map((id) => clubs.get(id))
+    .filter((c): c is { id: string; name: string; city: string | null; address: string | null } => Boolean(c?.name))
+    .map((c) => ({ id: c.id, name: c.name }))
+  const names = listed.map((c) => c.name)
   const first = ids[0] ? clubs.get(ids[0]) : null
   return {
     club_name: names.length ? names.join(' · ') : null,
     club_city: first?.city ?? null,
+    club_ids: listed.map((c) => c.id),
+    clubs: listed,
     venue_address: row.venue_address || first?.address || null,
   }
 }
@@ -193,6 +201,8 @@ export async function fetchPublicUpcomingTournaments(limit = 12): Promise<Public
       description_plain: stripHtml(t.description),
       club_name: host.club_name,
       club_city: host.club_city,
+      club_ids: host.club_ids,
+      clubs: host.clubs,
       venue_address: host.venue_address,
       member_price: num(t.member_price),
       non_member_price: num(t.non_member_price),
@@ -272,6 +282,8 @@ export async function fetchPublicTournamentDetail(tournamentId: string): Promise
     poster_includes: t.poster_includes ?? null,
     club_name: host.club_name,
     club_city: host.club_city,
+    club_ids: host.club_ids,
+    clubs: host.clubs,
     venue_address: host.venue_address,
     member_price: num(t.member_price),
     non_member_price: num(t.non_member_price),

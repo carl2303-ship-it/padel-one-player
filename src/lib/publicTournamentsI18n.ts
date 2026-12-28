@@ -47,6 +47,7 @@ export type PublicTournamentsCopy = {
   clubTournamentTeams: string
   clubTournamentLoginHint: string
   clubsCount: string
+  viewClub: string
 }
 
 const pt: PublicTournamentsCopy = {
@@ -99,6 +100,7 @@ const pt: PublicTournamentsCopy = {
   clubTournamentTeams: 'Equipas',
   clubTournamentLoginHint: 'Inscrever-me abre o Tour. Nessa página não precisas de entrar: escreves o telemóvel e escolhes a equipa.',
   clubsCount: 'clubes',
+  viewClub: 'Ver ficha do clube',
 }
 
 const en: PublicTournamentsCopy = {
@@ -151,6 +153,7 @@ const en: PublicTournamentsCopy = {
   clubTournamentTeams: 'Teams',
   clubTournamentLoginHint: 'Enter now opens the Tour. That page does not ask you to sign in: you type your phone and choose the team.',
   clubsCount: 'clubs',
+  viewClub: 'View club page',
 }
 
 const es: PublicTournamentsCopy = {
@@ -203,6 +206,7 @@ const es: PublicTournamentsCopy = {
   clubTournamentTeams: 'Equipos',
   clubTournamentLoginHint: 'Inscribirme abre el Tour. En esa página no necesitas entrar: escribes el teléfono y eliges el equipo.',
   clubsCount: 'clubes',
+  viewClub: 'Ver ficha del club',
 }
 
 const fr: PublicTournamentsCopy = {
@@ -256,6 +260,7 @@ const fr: PublicTournamentsCopy = {
   clubTournamentTeams: 'Équipes',
   clubTournamentLoginHint: 'M’inscrire ouvre le Tour. Cette page ne demande pas de connexion : tu écris le téléphone et tu choisis l’équipe.',
   clubsCount: 'clubs',
+  viewClub: 'Voir la fiche du club',
 }
 
 const BY_LANG: Record<Language, PublicTournamentsCopy> = { pt, en, es, fr }

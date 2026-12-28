@@ -40,6 +40,7 @@ import { isPlayerEligibleForTournament } from '../../lib/categoryEligibility'
 import { isClubCompetitionFormat } from '../../lib/clubCompetition'
 import PlayerLadderTournamentPanel from '../PlayerLadderTournamentPanel'
 import ClubLeagueScreen from './ClubLeagueScreen'
+import ClubDetailScreen from './ClubDetailScreen'
 import {
   formatDate,
   formatDateTime,
@@ -114,6 +115,7 @@ export default function CompeteScreen({
   const [openGameHistoryFetched, setOpenGameHistoryFetched] = useState(false)
   const [selectedTournamentDetail, setSelectedTournamentDetail] = useState<TournamentFullDetail | null>(null)
   const [selectedTournamentLoading, setSelectedTournamentLoading] = useState(false)
+  const [viewingClubId, setViewingClubId] = useState<string | null>(null)
   const [pendingInviteForTournament, setPendingInviteForTournament] = useState<string | null>(null)
   const [inviteActionLoading, setInviteActionLoading] = useState(false)
   const [categoryDetails, setCategoryDetails] = useState<import('../../lib/clubAndTournaments').TournamentCategoryDetail[]>([])
@@ -823,6 +825,15 @@ export default function CompeteScreen({
     <PlayerPreviewPopup player={previewPlayer} onClose={() => setPreviewPlayer(null)} />
   )
 
+  if (viewingClubId) {
+    return (
+      <ClubDetailScreen
+        clubId={viewingClubId}
+        onBack={() => setViewingClubId(null)}
+      />
+    )
+  }
+
   if (selectedTournamentDetail || selectedTournamentLoading) {
     const td = selectedTournamentDetail
     const enrolledIds = new Set((d?.upcomingTournaments ?? []).map((t) => t.id))
@@ -838,6 +849,8 @@ export default function CompeteScreen({
             playerAccountId={playerAccountId}
             playerPhone={player?.phone_number || player?.phone || null}
             format={td.format}
+            clubs={td.clubs || []}
+            onOpenClub={(clubId) => setViewingClubId(clubId)}
             onBack={() => {
               setSelectedTournamentDetail(null)
               setSelectedTournamentLoading(false)
@@ -942,18 +955,42 @@ export default function CompeteScreen({
 
             {/* Clube */}
             {td.club_name && (
-              <div className="card p-4 flex items-center gap-3">
-                {td.club_logo ? (
-                  <img src={td.club_logo} alt={td.club_name} className="w-10 h-10 rounded-xl object-cover" />
-                ) : (
-                  <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
-                    <MapPin className="w-5 h-5 text-gray-400" />
-                  </div>
-                )}
-                <div>
-                  <p className="text-xs text-gray-500">{td.club_name!.includes(' · ') ? t.clubsUi.clubs : t.common.club}</p>
-                  <p className="text-sm font-semibold text-gray-900">{td.club_name}</p>
-                </div>
+              <div className="card p-4 space-y-3">
+                <p className="text-sm text-gray-500">{(td.clubs?.length || 0) > 1 ? t.clubsUi.clubs : t.common.club}</p>
+                {(td.clubs?.length ? td.clubs : [{ id: '', name: td.club_name, logo_url: td.club_logo }]).map((club) => (
+                  club.id ? (
+                    <button
+                      key={club.id}
+                      type="button"
+                      onClick={() => setViewingClubId(club.id)}
+                      className="w-full flex items-center gap-3 text-left rounded-xl hover:bg-gray-50 active:scale-[0.99] transition-colors"
+                    >
+                      {club.logo_url ? (
+                        <img src={club.logo_url} alt="" className="w-10 h-10 rounded-xl object-cover" />
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
+                          <MapPin className="w-5 h-5 text-gray-400" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-base font-semibold text-[#E11D48] underline underline-offset-2">{club.name}</p>
+                        <p className="text-sm text-gray-500">{t.clubsUi.viewClubFromTournament}</p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0" />
+                    </button>
+                  ) : (
+                    <div key={club.name} className="flex items-center gap-3">
+                      {club.logo_url ? (
+                        <img src={club.logo_url} alt="" className="w-10 h-10 rounded-xl object-cover" />
+                      ) : (
+                        <div className="w-10 h-10 rounded-xl bg-gray-100 flex items-center justify-center">
+                          <MapPin className="w-5 h-5 text-gray-400" />
+                        </div>
+                      )}
+                      <p className="text-base font-semibold text-gray-900">{club.name}</p>
+                    </div>
+                  )
+                ))}
               </div>
             )}
 
