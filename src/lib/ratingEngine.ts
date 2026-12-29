@@ -505,6 +505,7 @@ export async function processMatchRating(
   if (result.team1 && result.team2) {
     const allUpdatedPlayers = [result.team1.p1, result.team1.p2, result.team2.p3, result.team2.p4]
     const matchType = isTournament ? 'tournament' : 'open_game'
+    let updateErrors = 0
 
     for (const rp of allUpdatedPlayers) {
       const formulaReliability = calculateReliability(rp.matches)
@@ -524,6 +525,7 @@ export async function processMatchRating(
 
       if (error) {
         console.error('[RatingEngine] Error updating player:', rp.id, error)
+        updateErrors++
       } else if (cache) {
         cache.set(rp.id, {
           id: rp.id,
@@ -534,6 +536,13 @@ export async function processMatchRating(
           currentReliability: protectedReliability,
         })
       }
+    }
+
+    // Só marca processed se os 4 updates passaram. A RPC ignora uma segunda
+    // aplicação do mesmo jogo ao mesmo jogador, por isso o retry é seguro.
+    if (updateErrors > 0) {
+      console.error(`[RatingEngine] Match ${matchId}: ${updateErrors}/4 player updates FAILED — match NOT marked as processed`)
+      return result
     }
 
     const { error: markError } = await supabase.rpc('mark_match_rating_processed', {

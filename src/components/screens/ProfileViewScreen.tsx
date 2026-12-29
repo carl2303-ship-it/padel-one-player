@@ -8,6 +8,7 @@ import {
   getFollowersCount,
   levelColors,
   getInitials,
+  ageCategoryLabel,
 } from '../../lib/communityData'
 import { getCachedPlayerData } from '../../lib/playerDataCache'
 import { fetchClubById } from '../../lib/clubAndTournaments'
@@ -162,20 +163,8 @@ export default function ProfileViewScreen({
     return () => { active = false }
   }, [player?.favorite_club_id, d?.recentMatches, d?.pastTournaments, d?.upcomingTournaments])
 
-  // Categoria de idade (de 5 em 5 anos: +55, +60, etc.)
-  const getAgeCategory = (): string | null => {
-    const bd = player?.birth_date
-    if (!bd) return null
-    const birth = new Date(bd)
-    const today = new Date()
-    let age = today.getFullYear() - birth.getFullYear()
-    const m = today.getMonth() - birth.getMonth()
-    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--
-    if (age < 18) return null
-    const cat = Math.floor(age / 5) * 5
-    return `+${cat}`
-  }
-  const ageCategory = getAgeCategory()
+  // Mesma categoria de idade que a home: +55, +60, …
+  const ageCategory = ageCategoryLabel(player?.birth_date)
 
   // --- Level Evolution Chart ---
   const [levelHistory, setLevelHistory] = useState<LevelHistoryEntry[]>([])
@@ -350,21 +339,21 @@ export default function ProfileViewScreen({
             className={`rounded-xl shadow-sm overflow-hidden p-6 ${!hasGradient ? 'bg-gradient-to-br from-red-50 to-red-100' : ''}`}
             style={bgStyle}
           >
-            <div className="flex items-center justify-between">
-              <div className="flex-1">
-                <p className={`text-5xl font-bold ${hasGradient ? 'text-white' : 'text-red-600'}`}>
-                  {pu.level} {player?.level?.toFixed(2) || '3.00'}
-                </p>
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className={`text-4xl sm:text-5xl font-bold leading-none ${hasGradient ? 'text-white' : 'text-red-600'}`}>
+                    {pu.level} {player?.level?.toFixed(2) || '3.00'}
+                  </p>
+                  {ageCategory && (
+                    <span className="inline-flex items-center px-2.5 py-1 bg-amber-500 rounded-lg shadow-sm text-base font-bold text-white leading-none">
+                      {ageCategory}
+                    </span>
+                  )}
+                </div>
                 <p className={`text-sm mt-2 flex items-center gap-1.5 ${hasGradient ? 'text-white/90' : 'text-gray-600'}`}>
                   <span>📊</span> {pu.reliability} {player?.level_reliability_percent?.toFixed(0) ?? '85'}%
                 </p>
-              </div>
-              <div className="flex flex-col gap-2 self-start">
-                {ageCategory && (
-                  <div className="px-4 py-2 bg-amber-500 rounded-lg shadow-sm">
-                    <span className="text-sm font-bold text-white">{ageCategory}</span>
-                  </div>
-                )}
               </div>
             </div>
           </div>

@@ -2551,13 +2551,13 @@ async function processOpenGameRating(gameId: string): Promise<void> {
   ]
 
   
+  let updateErrors = 0
   for (const rp of allPlayers) {
     const formulaReliability = calculateReliability(rp.matches)
     const currentAccount = accountMap.get(rp.id)
     const currentReliability = currentAccount?.level_reliability_percent ?? 0
     const protectedReliability = calculateProtectedReliability(formulaReliability, currentReliability)
-    
-    
+
     const { error: rpcError } = await supabase.rpc('update_player_rating', {
       p_player_account_id: rp.id,
       p_new_level: rp.rating,
@@ -2566,11 +2566,18 @@ async function processOpenGameRating(gameId: string): Promise<void> {
       p_source_id: gameId,
       p_match_type: 'open_game',
     })
-    
+
     if (rpcError) {
+      updateErrors++
       console.error('[OpenGames] processOpenGameRating: Error updating rating for', rp.id, rp.name, ':', rpcError)
-    } else {
     }
+  }
+
+  // Não marcar processed se algum jogador falhou. A RPC é idempotente por
+  // jogo+jogador: o retry não reaplica quem já ficou gravado.
+  if (updateErrors > 0) {
+    console.error(`[OpenGames] processOpenGameRating: ${updateErrors}/4 updates failed for game`, gameId)
+    return
   }
 
   // 6. Mark result as processed

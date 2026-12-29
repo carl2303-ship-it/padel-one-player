@@ -113,6 +113,7 @@ import {
   getFollowersCount,
   levelColors,
   levelToPlayerCategory,
+  ageCategoryLabel,
 } from './lib/communityData'
 import { fetchClubById,
   fetchMyTournamentInvites,
@@ -2405,9 +2406,16 @@ function LevelAndRankingCards({
         style={bgStyle}
       >
         <p className={`text-xs font-medium mb-1 ${hasGradient ? 'text-white/80' : 'text-gray-500'}`}>{levelLabel}</p>
-        <p className={`text-3xl font-bold leading-none ${hasGradient ? 'text-white' : 'text-red-600'}`}>
-          {player?.level?.toFixed(2) || '3.00'}
-        </p>
+        <div className="flex items-center gap-2 flex-wrap">
+          <p className={`text-3xl font-bold leading-none ${hasGradient ? 'text-white' : 'text-red-600'}`}>
+            {player?.level?.toFixed(2) || '3.00'}
+          </p>
+          {ageCategoryLabel(player?.birth_date) && (
+            <span className="inline-flex items-center px-2 py-1 bg-amber-500 rounded-lg shadow-sm text-sm font-bold text-white leading-none">
+              {ageCategoryLabel(player?.birth_date)}
+            </span>
+          )}
+        </div>
         <p className={`text-[11px] mt-2 flex items-center gap-1 ${hasGradient ? 'text-white/90' : 'text-gray-600'}`}>
           <span>📊</span> {reliabilityLabel} {player?.level_reliability_percent?.toFixed(0) ?? '85'}%
         </p>

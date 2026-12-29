@@ -70,6 +70,23 @@ export function levelToPlayerCategory(
   return `${prefix}${band}`
 }
 
+/**
+ * Categoria de idade já usada no perfil: de 5 em 5 anos (+55, +60, …).
+ * Abaixo de 18 anos, ou sem data de nascimento, não há pastilha.
+ */
+export function ageCategoryLabel(birthDate?: string | null): string | null {
+  if (!birthDate) return null
+  const birth = new Date(birthDate)
+  if (Number.isNaN(birth.getTime())) return null
+  const today = new Date()
+  let age = today.getFullYear() - birth.getFullYear()
+  const m = today.getMonth() - birth.getMonth()
+  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--
+  if (age < 18) return null
+  const cat = Math.floor(age / 5) * 5
+  return `+${cat}`
+}
+
 /** Cores por nível numérico */
 export function levelColors(level?: number | null): { bg: string; text: string; border: string; hex: string; hexTo: string } {
   const lvl = level ?? 0
