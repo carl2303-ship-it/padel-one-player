@@ -1,5 +1,5 @@
 // Service Worker for PADEL ONE PWA
-const CACHE_NAME = 'padel1-v43-20261229-codigo-desconto-inscricao';
+const CACHE_NAME = 'padel1-v44-20261229-torneio-clubes-um-set';
 const urlsToCache = [
   '/',
   '/index.html',

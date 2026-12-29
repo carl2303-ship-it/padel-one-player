@@ -451,12 +451,6 @@ export function formatClubTournamentScore(result: ClubTournamentResultRow): stri
   if (result.home_set1 != null && result.away_set1 != null) {
     parts.push(`${result.home_set1}-${result.away_set1}`)
   }
-  if (result.home_set2 != null && result.away_set2 != null) {
-    parts.push(`${result.home_set2}-${result.away_set2}`)
-  }
-  if (result.home_stb != null && result.away_stb != null) {
-    parts.push(`STB ${result.home_stb}-${result.away_stb}`)
-  }
   return parts.join(' · ') || '—'
 }
 
