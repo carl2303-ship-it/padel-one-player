@@ -1,5 +1,5 @@
 // Service Worker for PADEL ONE PWA
-const CACHE_NAME = 'padel1-v42-20261229-clubes-alterar-duplas';
+const CACHE_NAME = 'padel1-v43-20261229-codigo-desconto-inscricao';
 const urlsToCache = [
   '/',
   '/index.html',
