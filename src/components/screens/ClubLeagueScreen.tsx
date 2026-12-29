@@ -1078,7 +1078,7 @@ export default function ClubLeagueScreen({
                   {cl.standingsTitle}
                 </h3>
                 <p className="text-xs text-gray-500 mt-1">
-                  {cl.standingsRules}
+                  {isClubTournament ? cl.tournamentStandingsRules : cl.standingsRules}
                 </p>
               </div>
               <div className="overflow-x-auto">
@@ -1089,6 +1089,9 @@ export default function ClubLeagueScreen({
                       <th className="px-3 py-2">{cl.colClub}</th>
                       <th className="px-3 py-2 text-center">{cl.colPlayed}</th>
                       <th className="px-3 py-2 text-center">{cl.colWins}</th>
+                      {isClubTournament && (
+                        <th className="px-3 py-2 text-center">{cl.colDraws}</th>
+                      )}
                       <th className="px-3 py-2 text-center">{cl.colLosses}</th>
                       <th className="px-3 py-2 text-center">{cl.colSets}</th>
                       <th className="px-3 py-2 text-center">{cl.colPts}</th>
@@ -1105,6 +1108,9 @@ export default function ClubLeagueScreen({
                         </td>
                         <td className="px-3 py-2.5 text-center">{row.played}</td>
                         <td className="px-3 py-2.5 text-center">{row.won}</td>
+                        {isClubTournament && (
+                          <td className="px-3 py-2.5 text-center">{row.drawn ?? 0}</td>
+                        )}
                         <td className="px-3 py-2.5 text-center">{row.lost}</td>
                         <td className="px-3 py-2.5 text-center">
                           {row.sets_won}-{row.sets_lost}
@@ -1116,7 +1122,7 @@ export default function ClubLeagueScreen({
                     ))}
                     {rankedStandings.length === 0 && (
                       <tr>
-                        <td colSpan={7} className="px-3 py-8 text-center text-gray-500">
+                        <td colSpan={isClubTournament ? 8 : 7} className="px-3 py-8 text-center text-gray-500">
                           {cl.noStandings}
                         </td>
                       </tr>

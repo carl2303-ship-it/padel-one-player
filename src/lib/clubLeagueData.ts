@@ -55,6 +55,7 @@ export type ClubLeagueStandingRow = {
   team_id: string
   played: number
   won: number
+  drawn: number
   lost: number
   points: number
   sets_won: number
