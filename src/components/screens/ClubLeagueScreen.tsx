@@ -34,7 +34,9 @@ import ClubTournamentDoublesModal from '../ClubTournamentDoublesModal'
 import ClubTournamentJokerModal from '../ClubTournamentJokerModal'
 import {
   clubTournamentLineupFor,
+  clubTournamentDoublesFrozen,
   clubTournamentMatchdayClosed,
+  clubTournamentMatchdayStarted,
   fetchClubTournamentMatchBundle,
   formatClubTournamentScore,
   type ClubTournamentDoubleRow,
@@ -195,11 +197,20 @@ export default function ClubLeagueScreen({
   const ctClosed = (matchdayId: string | null | undefined) =>
     clubTournamentMatchdayClosed(ctMatch?.lineupStatus || [], matchdayId)
 
-  const ctTeamLocked = (matchdayId: string | null | undefined, teamId: string | null | undefined) => {
-    if (ctClosed(matchdayId)) return true
-    const status = clubTournamentLineupFor(ctMatch?.lineupStatus || [], matchdayId, teamId)
-    if (status?.locked) return true
-    return ctDoublesFor(matchdayId, teamId).some((row) => row.is_locked)
+  const ctTeamLocked = (
+    matchdayId: string | null | undefined,
+    _teamId: string | null | undefined,
+    confrontation?: ClubLeagueConfrontationRow | null,
+  ) => {
+    const conf = confrontation
+      || (bundle?.confrontations || []).find((row) => row.matchday_id === matchdayId)
+      || null
+    return clubTournamentDoublesFrozen({
+      scheduledTime: conf?.scheduled_time,
+      confrontationStatus: conf?.status,
+      started: clubTournamentMatchdayStarted(ctMatch?.lineupStatus || [], matchdayId),
+      nowMs: nowTick,
+    })
   }
 
   const ctCountdown = (scheduledTime: string | null | undefined) => {
@@ -365,7 +376,7 @@ export default function ClubLeagueScreen({
         ? tournamentDoubles.length > 0 && tournamentDoubles.length === (ctMatch?.doublesNeeded || 0)
         : Boolean(lineupsByConfrontationTeam.get(`${next.c.id}:${myCaptainTeam.id}`)),
       locked: isClubTournament
-        ? ctTeamLocked(next.c.matchday_id, myCaptainTeam.id)
+        ? ctTeamLocked(next.c.matchday_id, myCaptainTeam.id, next.c)
         : isLineupLocked(next.c.scheduled_time),
       hasDraft: isClubTournament
         ? Boolean(clubTournamentLineupFor(ctMatch?.lineupStatus || [], next.c.matchday_id, myCaptainTeam.id)?.has_draft)
@@ -496,7 +507,7 @@ export default function ClubLeagueScreen({
       if (!c.matchday_id || c.status === 'completed') return null
       const rows = ctDoublesFor(c.matchday_id, myTeamId)
       const hasLineup = rows.length > 0 && rows.length === (ctMatch?.doublesNeeded || 0)
-      const locked = ctTeamLocked(c.matchday_id, myTeamId)
+      const locked = ctTeamLocked(c.matchday_id, myTeamId, c)
       return (
         <button
           type="button"
@@ -515,7 +526,7 @@ export default function ClubLeagueScreen({
               ? cl.ctViewDoublesLocked
               : cl.ctDoublesLocked
             : hasLineup
-              ? cl.ctEditDoubles
+              ? (rows.some((row) => row.is_locked) ? cl.ctChangeDoubles : cl.ctEditDoubles)
               : cl.ctBuildDoubles}
         </button>
       )
@@ -919,7 +930,9 @@ export default function ClubLeagueScreen({
                   ? cl.ctViewDoublesLocked
                   : cl.ctDoublesLocked
                 : nextCaptainMatch.hasLineup || nextCaptainMatch.hasDraft
-                  ? cl.ctEditDoubles
+                  ? (clubTournamentLineupFor(ctMatch?.lineupStatus || [], nextCaptainMatch.c.matchday_id, myCaptainTeam.id)?.locked
+                    ? cl.ctChangeDoubles
+                    : cl.ctEditDoubles)
                   : cl.ctBuildDoubles
               : nextCaptainMatch.locked
                 ? nextCaptainMatch.hasLineup
@@ -1361,6 +1374,7 @@ export default function ClubLeagueScreen({
           needed={ctMatch.doublesNeeded}
           matchdayCount={(bundle?.matchdays || []).length}
           locked={ctTeamLocked(doublesCtx.matchdayId, doublesCtx.team.id)}
+          submitted={ctDoublesFor(doublesCtx.matchdayId, doublesCtx.team.id).some((row) => row.is_locked)}
           closed={ctClosed(doublesCtx.matchdayId)}
           existing={ctDoublesFor(doublesCtx.matchdayId, doublesCtx.team.id)}
           previousDoubles={(ctMatch.doubles || []).filter(

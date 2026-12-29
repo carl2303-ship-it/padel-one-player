@@ -1,5 +1,5 @@
 // Service Worker for PADEL ONE PWA
-const CACHE_NAME = 'padel1-v41-20261229-categoria-idade';
+const CACHE_NAME = 'padel1-v42-20261229-clubes-alterar-duplas';
 const urlsToCache = [
   '/',
   '/index.html',

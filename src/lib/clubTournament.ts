@@ -125,6 +125,7 @@ export type ClubTournamentLineupStatus = {
   locked: boolean
   has_draft: boolean
   closed: boolean
+  started: boolean
 }
 
 export type ClubTournamentDerbyResult = {
@@ -279,6 +280,7 @@ function parseLineupStatus(data: unknown): ClubTournamentLineupStatus[] {
       locked: Boolean(item.locked),
       has_draft: Boolean(item.has_draft),
       closed: Boolean(item.closed),
+      started: Boolean(item.started),
     }]
   })
 }
@@ -318,6 +320,29 @@ export function clubTournamentMatchdayClosed(
 ): boolean {
   if (!matchdayId) return false
   return status.some((row) => row.matchday_id === matchdayId && row.closed)
+}
+
+export function clubTournamentMatchdayStarted(
+  status: ClubTournamentLineupStatus[],
+  matchdayId: string | null | undefined,
+): boolean {
+  if (!matchdayId) return false
+  return status.some((row) => row.matchday_id === matchdayId && row.started)
+}
+
+/** A hora da jornada já passou, ou o resultado já foi lançado. */
+export function clubTournamentDoublesFrozen(params: {
+  scheduledTime?: string | null
+  confrontationStatus?: string | null
+  started?: boolean
+  nowMs?: number
+}): boolean {
+  if (params.started) return true
+  if (params.confrontationStatus === 'completed') return true
+  if (!params.scheduledTime) return false
+  const start = new Date(params.scheduledTime).getTime()
+  if (Number.isNaN(start)) return false
+  return (params.nowMs ?? Date.now()) >= start
 }
 
 export async function fetchClubTournamentMatchBundle(

@@ -24,6 +24,7 @@ type Props = {
   needed: number
   locked: boolean
   closed: boolean
+  submitted: boolean
   existing: ClubTournamentDoubleRow[]
   previousDoubles: ClubTournamentDoubleRow[]
   jokerDuoOrder: number | null
@@ -43,6 +44,7 @@ function errorText(
     case 'not_authenticated':
       return cl.ctErrAuth
     case 'tournament_started':
+      return cl.ctErrStarted
     case 'matchday_closed':
       return cl.ctErrClosed
     case 'lineup_locked':
@@ -77,6 +79,7 @@ export default function ClubTournamentDoublesModal({
   needed,
   locked,
   closed,
+  submitted,
   existing,
   previousDoubles,
   jokerDuoOrder,
@@ -141,7 +144,8 @@ export default function ClubTournamentDoublesModal({
   const pairLimit = clubTournamentUniquePairLimit(players.length)
   const remainingPairs = Math.max(0, pairLimit - usedPartners.size)
   const nearLimit = remainingPairs <= needed * Math.max(1, matchdayCount)
-  const canEdit = !locked && !closed && needed > 0 && players.length >= needed * 2
+  const canEdit = !locked && needed > 0 && players.length >= needed * 2
+  const canDraft = canEdit && !closed
 
   const validate = (): string => {
     if (pairs.length !== needed || pairs.some((pair) => !pair[0] || !pair[1] || pair[0] === pair[1])) {
@@ -224,7 +228,7 @@ export default function ClubTournamentDoublesModal({
               {fmt(cl.ctDoublesTitle, { matchday: matchdayLabel, team: team.name })}
             </h2>
             <p className="text-base text-gray-600 mt-1 leading-relaxed">
-              {locked || closed ? cl.ctDoublesLocked : fmt(cl.ctDoublesLead, { n: needed })}
+              {locked ? cl.ctDoublesLocked : fmt(cl.ctDoublesLead, { n: needed })}
             </p>
           </div>
           <button type="button" onClick={onClose} className="p-2 hover:bg-gray-100 rounded-xl shrink-0">
@@ -244,9 +248,19 @@ export default function ClubTournamentDoublesModal({
               {fmt(cl.ctJokerApplied, { team: team.name, n: jokerDuoOrder })}
             </p>
           ) : null}
-          {(locked || closed) && (
+          {locked && (
             <p className="text-base text-amber-950 bg-amber-50 rounded-xl px-3 py-2 leading-relaxed">
-              {closed ? cl.ctClosedOrdered : cl.ctSubmittedWait}
+              {cl.ctDoublesLocked}
+            </p>
+          )}
+          {!locked && closed && (
+            <p className="text-base text-amber-950 bg-amber-50 rounded-xl px-3 py-2 leading-relaxed">
+              {cl.ctClosedCanEdit}
+            </p>
+          )}
+          {!locked && !closed && submitted && (
+            <p className="text-base text-amber-950 bg-amber-50 rounded-xl px-3 py-2 leading-relaxed">
+              {cl.ctSubmittedWait}
             </p>
           )}
           {needed < 1 && (
@@ -256,7 +270,7 @@ export default function ClubTournamentDoublesModal({
             <div className="bg-amber-50 text-amber-900 text-base px-3 py-2 rounded-xl leading-relaxed">{cl.ctNeedPlayers}</div>
           )}
 
-          {(locked || closed) && savedOrder.length > 0 ? (
+          {locked && savedOrder.length > 0 ? (
             <div className="space-y-2">
               {savedOrder
                 .slice()
@@ -350,14 +364,16 @@ export default function ClubTournamentDoublesModal({
           </button>
           {canEdit && (
             <>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void persist(false)}
-                className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border text-base font-medium disabled:opacity-50"
-              >
-                {cl.ctSaveDraft}
-              </button>
+              {canDraft && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() => void persist(false)}
+                  className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl border text-base font-medium disabled:opacity-50"
+                >
+                  {cl.ctSaveDraft}
+                </button>
+              )}
               <button
                 type="button"
                 disabled={saving}
@@ -365,7 +381,7 @@ export default function ClubTournamentDoublesModal({
                 className="flex-1 min-h-[44px] px-4 py-2.5 rounded-xl bg-red-600 text-white text-base font-bold flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                {cl.ctSubmitDoubles}
+                {submitted || closed ? cl.ctSaveChanges : cl.ctSubmitDoubles}
               </button>
             </>
           )}
