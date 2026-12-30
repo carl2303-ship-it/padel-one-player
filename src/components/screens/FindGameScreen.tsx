@@ -7,6 +7,7 @@ import { supabase, type PlayerAccount } from '../../lib/supabase'
 import { levelColors, searchPlayers, type CommunityPlayer } from '../../lib/communityData'
 import { createPlayerSuggestedClub, fetchAllClubs } from '../../lib/clubAndTournaments'
 import { OpenGameResultScores } from '../shared/matchUi'
+import { HonorBetPanel } from '../shared/HonorBetPanel'
 import StoreGearCallout from '../shared/StoreGearCallout'
 
 export default function FindGameScreen({
@@ -62,7 +63,6 @@ export default function FindGameScreen({
   const [qrClubs, setQrClubs] = useState<{ id: string; name: string; logo_url: string | null }[]>([])
   const [qrClubsLoading, setQrClubsLoading] = useState(false)
   const [playerBadgeIcons, setPlayerBadgeIcons] = useState<Record<string, string>>({})
-  const [honorBetBusy, setHonorBetBusy] = useState<string | null>(null)
 
   const loadPastGames = async () => {
     if (!userId) return
@@ -1021,59 +1021,16 @@ export default function FindGameScreen({
             </div>
           </div>
 
-          {/* Aposta de honra (opcional, 15 créditos) — só antes do início */}
-          {(() => {
-            const canBet =
-              isInGame &&
-              player?.id &&
-              (game.status === 'open' || game.status === 'full') &&
-              new Date(game.scheduled_at).getTime() > Date.now()
-            if (!canBet) return null
-            const locked = myPlayer?.honor_bet_status === 'locked'
-            const busy = honorBetBusy === game.id
-            return (
-              <div className="mt-2 mb-1 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2.5 flex items-center gap-3">
-                <span className="text-lg">⚖️</span>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs font-semibold text-violet-900">{fg.honorTitle}</p>
-                  <p className="text-[10px] text-violet-700 leading-snug">
-                    {locked
-                      ? fg.honorLocked
-                      : fg.honorOptional}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={async (e) => {
-                    e.stopPropagation()
-                    if (!player?.id) return
-                    setHonorBetBusy(game.id)
-                    try {
-                      const { placeHonorBet } = await import('../../lib/gamification')
-                      const res = await placeHonorBet(game.id, player.id, !locked)
-                      if (!res.success) {
-                        alert(res.error || fg.honorError)
-                      } else {
-                        const { fetchOpenGames } = await import('../../lib/openGames')
-                        const data = await fetchOpenGames({})
-                        setGames(data)
-                      }
-                    } finally {
-                      setHonorBetBusy(null)
-                    }
-                  }}
-                  className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${
-                    locked
-                      ? 'bg-white text-violet-700 border border-violet-300'
-                      : 'bg-violet-600 text-white hover:bg-violet-700'
-                  }`}
-                >
-                  {busy ? '…' : locked ? t.common.cancel : fg.honorBet}
-                </button>
-              </div>
-            )
-          })()}
+          <HonorBetPanel
+            game={game}
+            userId={userId}
+            playerAccountId={player?.id}
+            onChanged={async () => {
+              const { fetchOpenGames } = await import('../../lib/openGames')
+              const data = await fetchOpenGames({})
+              setGames(data)
+            }}
+          />
         </div>
 
         {/* Pending requests section (visible to confirmed players) */}
@@ -2057,6 +2014,13 @@ export default function FindGameScreen({
                         <span className="text-xs text-gray-600">{game.club_name}</span>
                         {game.court_name && <span className="text-xs text-gray-400">· {game.court_name}</span>}
                       </div>
+
+                      <HonorBetPanel
+                        game={game}
+                        userId={userId}
+                        playerAccountId={player?.id}
+                        compact
+                      />
 
                       {/* Actions */}
                       {!hasResult && (

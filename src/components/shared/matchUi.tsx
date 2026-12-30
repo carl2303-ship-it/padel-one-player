@@ -9,6 +9,7 @@ import { resolveFourPlayerNames, isLikelyTeamLabel } from '../../lib/matchPlayer
 import { fetchPlayerPreview, type PlayerPreviewData } from '../../lib/playerPreview'
 import type { EnrolledItem, EnrolledPlayer } from '../../lib/clubAndTournaments'
 import type { PlayerMatch } from '../../lib/playerDashboardData'
+import { HonorBetFromGameId, HonorBetPanel } from './HonorBetPanel'
 
 export type PlayerMatchForCard = PlayerMatch
 
@@ -572,6 +573,11 @@ export function GameCardPlaytomic({
           )}
         </div>
       </div>
+      {match.is_open_game && match.open_game_id && (
+        <div className="px-4 pb-4">
+          <HonorBetFromGameId gameId={match.open_game_id} />
+        </div>
+      )}
     </div>
   )
 }
@@ -1084,6 +1090,16 @@ export function OpenGameCard({
             {[3, 4].map(renderSlot)}
           </div>
         </div>
+
+        <HonorBetPanel
+          game={game}
+          userId={userId}
+          playerAccountId={playerAccountId}
+          onChanged={async () => {
+            await refetchGame()
+            await onRefresh()
+          }}
+        />
       </div>
 
       {/* Add Player Search Panel */}

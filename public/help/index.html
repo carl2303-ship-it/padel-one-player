@@ -155,8 +155,10 @@
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Entrar na app</h3>
             <p>O login é feito com o teu <strong>número de telemóvel</strong> (com indicativo, ex.: +351 912 345 678) e o teu <strong>PIN de acesso de 4 dígitos</strong>. O telemóvel é a tua identidade na Padel1; o email serve só de contacto e recuperação.</p>
             <ul>
-              <li>Contas antigas com password longa continuam a poder entrar com essa password.</li>
-              <li>Contas criadas por um organizador de torneio podem entrar apenas com o telemóvel até definirem PIN. Quando a conta tem PIN, ele passa a ser obrigatório.</li>
+              <li>Muitas contas antigas ainda entram com a <strong>password da plataforma</strong>: <code>Player</code> + os <strong>4 últimos dígitos do telemóvel</strong> + <code>!</code>. Exemplo: se o telemóvel acaba em 3213, a password é <code>Player3213!</code>. Escreve essa password no mesmo campo do PIN.</li>
+              <li>Contas criadas por um organizador de torneio, se ainda não tiverem PIN próprio, podem entrar só com o telemóvel. A password antiga <code>Player</code> + 4 dígitos + <code>!</code> também funciona nessas contas.</li>
+              <li>Se o clube ou o organizador fizer <strong>reset do PIN</strong>, o PIN passa a ser <strong>1234</strong>. Entra com o telemóvel e 1234, e depois altera o PIN.</li>
+              <li>O PIN <strong>pode ser alterado</strong> depois de entrares: menu ☰ → <strong>Alterar PIN de acesso</strong>.</li>
               <li>Se falhares muitas vezes, a app pede-te para esperar alguns minutos antes de tentar de novo.</li>
               <li>Se o telemóvel não existir, a app propõe-te criar conta.</li>
             </ul>
@@ -176,7 +178,7 @@
             </ol>
             <p>Se o email já estiver ligado a outra conta, a app pede-te outro. Se não tens acesso a nenhum email ou o link não chega, contacta <strong>info@padel1.app</strong>.</p>
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Alterar o PIN</h3>
-            <p>Com a sessão iniciada: menu ☰ → <strong>Alterar PIN de acesso</strong>.</p>
+            <p>Sim, o PIN pode ser alterado. Com a sessão iniciada: menu ☰ → <strong>Alterar PIN de acesso</strong>. Escolhe 4 dígitos novos e confirma. Se o teu PIN actual for o 1234 de um reset, altera-o aqui.</p>
           </div>
         </section>
         <section id="niveis" class="scroll-mt-20">
@@ -289,7 +291,15 @@
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Trocar duplas</h3>
             <p>Antes de o jogo começar, toca num jogador e depois noutro da outra equipa para trocarem de lado.</p>
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Aposta de honra</h3>
-            <p>Antes da hora de início podes activar a <strong>aposta de honra</strong> (15 créditos). Os créditos ficam bloqueados até o resultado ser confirmado; os vencedores recebem a aposta de volta mais a quota dos perdedores. Em caso de empate as apostas são devolvidas.</p>
+            <p>A <strong>aposta de honra</strong> é uma aposta opcional de <strong>créditos</strong> da app, não de dinheiro. Serve para tornar o jogo aberto um pouco mais a sério, se os jogadores quiserem.</p>
+            <ul>
+              <li>Só podes apostar se estiveres <strong>confirmado no jogo</strong> e <strong>antes da hora de início</strong>.</li>
+              <li>O valor é <strong>15 créditos do clube do jogo</strong>. Precisas de ter esse saldo ainda válido nesse clube.</li>
+              <li>No cartão do jogo, em Início, Jogos ou Encontrar jogo, vês se há aposta, <strong>quem apostou</strong>, o valor e o estado (reservada, ganha, perdida ou devolvida).</li>
+              <li>Podes <strong>cancelar</strong> a tua aposta até o jogo começar; os 15 créditos voltam.</li>
+              <li>Quando o resultado é confirmado: se as duas equipas tiverem quem apostou, quem ganhou e apostou recebe os 15 de volta mais uma parte das apostas dos perdedores. Quem perdeu e apostou perde esses 15.</li>
+              <li>Se o jogo <strong>empatar</strong>, as apostas reservadas voltam. Se <strong>só a equipa vencedora</strong> apostou, esses créditos voltam. Se <strong>só a equipa que perdeu</strong> apostou, esses créditos não voltam.</li>
+            </ul>
           </div>
         </section>
         <section id="jogos" class="scroll-mt-20">
@@ -455,7 +465,7 @@
             <ul>
               <li><strong>Welcome Pack — +100 créditos (1 vez)</strong>: verifica um email real e activa as notificações push. O banner na Home mostra o checklist até receberes. O link do email confirma o endereço sozinho, sem novo login; se a app já estiver aberta, volta a ela.</li>
               <li><strong>Convidar Amigo — +75 créditos por amigo</strong>: partilha o teu link no card Pontos Reward. O bónus só é creditado quando o amigo <strong>verifica email real, activa push e joga o 1º jogo validado</strong>. Criar conta não chega. Vês o estado em Recompensas → Convidar.</li>
-              <li><strong>Aposta de honra</strong> — 15 créditos num jogo aberto, devolvidos com a quota dos perdedores se ganhares.</li>
+              <li><strong>Aposta de honra</strong> — aposta opcional de 15 créditos do clube, num jogo aberto, só antes do início. Não é dinheiro. No cartão do jogo vês quem apostou. Em empate, ou se só a equipa vencedora apostou, os créditos voltam. Se as duas equipas apostaram e ganhaste, recuperas os 15 e uma parte das apostas dos perdedores. Se só a equipa que perdeu apostou, esses créditos não voltam.</li>
               <li><strong>Regras do clube</strong> — cada clube define no Manager o que dá pontos (criar/entrar num jogo, submeter/confirmar resultado, jogar torneios, consumo no bar, primeiro jogo, séries). Em Recompensas → «Como ganhar pontos?» vês só o que está activo; sem regras activas não é mostrada nenhuma lista.</li>
             </ul>
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Badges</h3>
@@ -575,7 +585,7 @@
               Como entro na app?
               <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
-            <div class="px-5 pb-4 text-sm text-gray-600">Com o número de telemóvel e o PIN de 4 dígitos. Se esqueceste o PIN, usa «Esqueci o PIN» e recebes um link por email.</div>
+            <div class="px-5 pb-4 text-sm text-gray-600">Com o número de telemóvel e o PIN de 4 dígitos. Contas antigas ainda podem usar a password Player + os 4 últimos dígitos do telemóvel + ! (exemplo: Player3213!). Se o clube fez reset, o PIN é 1234 até o alterares no menu ☰. Se esqueceste o PIN, usa «Esqueci o PIN» e recebes um link por email.</div>
           </details>
           <details class="group bg-gray-50 rounded-xl">
             <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">

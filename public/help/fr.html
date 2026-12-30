@@ -155,8 +155,10 @@
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Se connecter</h3>
             <p>Tu te connectes avec ton <strong>numéro de téléphone</strong> (avec indicatif, ex. +351 912 345 678) et ton <strong>PIN d'accès à 4 chiffres</strong>. Le téléphone est ton identité sur Padel1 ; l'email sert seulement de contact et de récupération.</p>
             <ul>
-              <li>Les anciens comptes avec un long mot de passe peuvent toujours se connecter avec ce mot de passe.</li>
-              <li>Les comptes créés par un organisateur de tournoi peuvent se connecter avec le téléphone seul jusqu'à la définition d'un PIN. Dès que le compte a un PIN, il devient obligatoire.</li>
+              <li>Beaucoup d’anciens comptes se connectent encore avec le <strong>mot de passe de la plateforme</strong> : <code>Player</code> + les <strong>4 derniers chiffres du téléphone</strong> + <code>!</code>. Exemple : si le téléphone se termine par 3213, le mot de passe est <code>Player3213!</code>. Tape-le dans le même champ que le PIN.</li>
+              <li>Les comptes créés par un organisateur de tournoi, s’ils n’ont pas encore de PIN personnel, peuvent se connecter avec le téléphone seul. L’ancien mot de passe <code>Player</code> + 4 chiffres + <code>!</code> fonctionne aussi sur ces comptes.</li>
+              <li>Si le club ou l’organisateur fait un <strong>reset du PIN</strong>, le PIN devient <strong>1234</strong>. Connecte-toi avec le téléphone et 1234, puis change le PIN.</li>
+              <li>Le PIN <strong>peut être modifié</strong> après connexion : menu ☰ → <strong>Modifier le PIN d’accès</strong>.</li>
               <li>Après trop d'échecs, l'app te demande d'attendre quelques minutes avant de réessayer.</li>
               <li>Si le téléphone n'existe pas, l'app te propose de créer un compte.</li>
             </ul>
@@ -176,7 +178,7 @@
             </ol>
             <p>Si l'email est déjà lié à un autre compte, l'app t'en demande un autre. Si tu n'as accès à aucun email ou si le lien n'arrive pas, contacte <strong>info@padel1.app</strong>.</p>
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Changer le PIN</h3>
-            <p>Une fois connecté : menu ☰ → <strong>Modifier le PIN d’accès</strong>.</p>
+            <p>Oui, le PIN peut être modifié. Une fois connecté : menu ☰ → <strong>Modifier le PIN d’accès</strong>. Choisis 4 nouveaux chiffres et confirme. Si ton PIN actuel est le 1234 d’un reset, change-le ici.</p>
           </div>
         </section>
         <section id="niveis" class="scroll-mt-20">
@@ -289,7 +291,15 @@
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Changer les équipes</h3>
             <p>Avant le début du match, touche un joueur puis un autre de l'autre équipe pour échanger les côtés.</p>
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Pari d'honneur</h3>
-            <p>Avant l'heure de début tu peux activer le <strong>pari d'honneur</strong> (15 crédits). Les crédits restent bloqués jusqu'à la confirmation du résultat ; les gagnants récupèrent leur mise plus la part des perdants. En cas d'égalité, les mises sont remboursées.</p>
+            <p>Le <strong>pari d'honneur</strong> est une mise facultative de <strong>crédits</strong> de l'app, pas d'argent. Les joueurs peuvent l'utiliser s'ils veulent que le match ouvert soit un peu plus sérieux.</p>
+            <ul>
+              <li>Tu ne peux parier que si tu es <strong>confirmé dans le match</strong> et <strong>avant l'heure de début</strong>.</li>
+              <li>Le montant est de <strong>15 crédits du club du match</strong>. Il te faut ce solde encore valable dans ce club.</li>
+              <li>Sur la carte du match, dans Accueil, Matchs ou Trouver un match, tu vois s'il y a un pari, <strong>qui a parié</strong>, le montant et l'état (retenu, gagné, perdu ou remboursé).</li>
+              <li>Tu peux <strong>annuler</strong> ton pari jusqu'au début du match ; les 15 crédits reviennent.</li>
+              <li>Quand le résultat est confirmé : si les deux équipes ont des parieurs, les gagnants qui ont parié récupèrent leurs 15 plus une part des mises des perdants. Les perdants qui ont parié perdent ces 15.</li>
+              <li>Si le match est <strong>nul</strong>, les mises retenues reviennent. Si <strong>seule l'équipe gagnante</strong> a parié, ces crédits reviennent. Si <strong>seule l'équipe perdante</strong> a parié, ces crédits ne reviennent pas.</li>
+            </ul>
           </div>
         </section>
         <section id="jogos" class="scroll-mt-20">
@@ -455,7 +465,7 @@
             <ul>
               <li><strong>Welcome Pack — +100 crédits (1 fois)</strong> : vérifie un email réel et active les notifications push. La bannière de l'Accueil affiche la checklist jusqu'à réception. Le lien de l’email confirme l’adresse tout seul, sans nouvelle connexion ; si l’app est déjà ouverte, reviens-y.</li>
               <li><strong>Inviter un Ami — +75 crédits par ami</strong> : partage ton lien depuis la carte Points Reward. Le bonus n'est crédité que lorsque ton ami <strong>vérifie un email réel, active le push et joue son 1er match validé</strong>. Créer le compte ne suffit pas. Suis le statut dans Récompenses → Inviter.</li>
-              <li><strong>Pari d'honneur</strong> — 15 crédits dans un match ouvert, restitués avec la part des perdants si tu gagnes.</li>
+              <li><strong>Pari d'honneur</strong> — mise facultative de 15 crédits du club, dans un match ouvert, seulement avant le début. Ce n'est pas de l'argent. La carte du match montre qui a parié. En cas de match nul, ou si seule l'équipe gagnante a parié, les crédits reviennent. Si les deux équipes ont parié et que tu as gagné, tu récupères les 15 et une part des mises des perdants. Si seule l'équipe perdante a parié, ces crédits ne reviennent pas.</li>
               <li><strong>Règles du club</strong> — chaque club définit dans Manager ce qui rapporte des points (créer/rejoindre un match, saisir/confirmer un résultat, jouer des tournois, dépenses au bar, premier match, séries). Dans Récompenses → « Comment gagner des points ? » tu vois seulement ce qui est actif ; sans règle active, aucune liste n'est affichée.</li>
             </ul>
             <h3 class="text-lg font-semibold text-gray-800 mt-6">Badges</h3>
@@ -575,7 +585,7 @@
               Comment me connecter ?
               <svg class="w-4 h-4 text-gray-400 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
             </summary>
-            <div class="px-5 pb-4 text-sm text-gray-600">Avec ton numéro de téléphone et ton PIN à 4 chiffres. Si tu as oublié le PIN, utilise « PIN oublié » et tu recevras un lien par email.</div>
+            <div class="px-5 pb-4 text-sm text-gray-600">Avec ton numéro de téléphone et ton PIN à 4 chiffres. Les anciens comptes peuvent encore utiliser le mot de passe Player + les 4 derniers chiffres du téléphone + ! (exemple : Player3213!). Si le club a fait un reset, le PIN est 1234 jusqu'à ce que tu le changes dans le menu ☰. Si tu as oublié le PIN, utilise « PIN oublié » et tu recevras un lien par email.</div>
           </details>
           <details class="group bg-gray-50 rounded-xl">
             <summary class="flex items-center justify-between cursor-pointer px-5 py-4 text-sm font-medium text-gray-800">

@@ -130,9 +130,9 @@ const EARN_RULES: Record<string, LangMap> = {
         'Num jogo aberto, antes da hora de início, podes activar a aposta de honra (15 créditos).',
         'Os créditos ficam bloqueados até ao resultado confirmado.',
         'Os vencedores que apostaram recebem a própria aposta de volta + a quota das apostas dos perdedores.',
-        'Em empate (ou sem adversários a apostar), as apostas são reembolsadas.',
+        'Em empate, as apostas reservadas voltam. Se só a equipa vencedora apostou, esses créditos voltam. Se só a equipa que perdeu apostou, esses créditos não voltam.',
       ],
-      notes: ['Só disponível enquanto o jogo ainda não começou.', 'Precisas de saldo suficiente (créditos não expirados).'],
+      notes: ['Só disponível enquanto o jogo ainda não começou.', 'Precisas de 15 créditos ainda válidos no clube do jogo.'],
     },
     en: {
       icon: '⚖️',
@@ -142,9 +142,9 @@ const EARN_RULES: Record<string, LangMap> = {
         'In an open game, before kickoff, you can place an honor bet (15 credits).',
         'Credits stay locked until the result is confirmed.',
         'Winning bettors get their stake back plus a share of the losers’ bets.',
-        'On a draw (or no opposing bets), stakes are refunded.',
+        'On a draw, locked stakes come back. If only the winning team bet, those credits come back. If only the losing team bet, those credits do not come back.',
       ],
-      notes: ['Only before the game starts.', 'Needs enough non-expired credit balance.'],
+      notes: ['Only before the game starts.', 'You need 15 credits that are still valid at the game club.'],
     },
     es: {
       icon: '⚖️',
@@ -152,9 +152,11 @@ const EARN_RULES: Record<string, LangMap> = {
       pointsLabel: '15 créditos (variable)',
       howTo: [
         'En un partido abierto, antes del inicio, puedes apostar 15 créditos.',
-        'Quedan bloqueados hasta el resultado.',
-        'Los ganadores reciben su apuesta + la cuota de los perdedores.',
+        'Quedan bloqueados hasta el resultado confirmado.',
+        'Los ganadores que apostaron reciben su apuesta + la cuota de las apuestas de los perdedores.',
+        'Si hay empate, las apuestas reservadas vuelven. Si solo apostó el equipo ganador, esos créditos vuelven. Si solo apostó el equipo que perdió, esos créditos no vuelven.',
       ],
+      notes: ['Solo antes de que empiece el partido.', 'Necesitas 15 créditos aún válidos en el club del partido.'],
     },
     fr: {
       icon: '⚖️',
@@ -162,9 +164,11 @@ const EARN_RULES: Record<string, LangMap> = {
       pointsLabel: '15 crédits (variable)',
       howTo: [
         'Sur un match ouvert, avant le début, tu peux parier 15 crédits.',
-        'Ils restent bloqués jusqu’au résultat.',
-        'Les gagnants récupèrent leur mise + une part des paris des perdants.',
+        'Ils restent bloqués jusqu’au résultat confirmé.',
+        'Les gagnants qui ont parié récupèrent leur mise + une part des mises des perdants.',
+        'En cas de match nul, les mises retenues reviennent. Si seule l’équipe gagnante a parié, ces crédits reviennent. Si seule l’équipe perdante a parié, ces crédits ne reviennent pas.',
       ],
+      notes: ['Uniquement avant le début du match.', 'Il faut 15 crédits encore valables au club du match.'],
     },
   },
   welcome_pack: {

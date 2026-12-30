@@ -309,6 +309,9 @@ export async function fetchOpenGames(filters?: {
           level: account?.level || null,
           player_category: account?.player_category || null,
           payment_status: p.payment_status || 'pending',
+          honor_bet_credits: p.honor_bet_credits ?? null,
+          honor_bet_status: p.honor_bet_status ?? null,
+          honor_bet_locked_at: p.honor_bet_locked_at ?? null,
         }
       })
 
@@ -3632,6 +3635,10 @@ export async function fetchGamesAwaitingResult(userId: string, playerAccountId?:
           status: p.status, position: p.position,
           name: account?.name || (typeof window !== 'undefined' ? getTranslations().common.player : 'Jogador'), avatar_url: account?.avatar_url || null,
           level: account?.level || null, player_category: account?.player_category || null,
+          payment_status: p.payment_status || 'pending',
+          honor_bet_credits: p.honor_bet_credits ?? null,
+          honor_bet_status: p.honor_bet_status ?? null,
+          honor_bet_locked_at: p.honor_bet_locked_at ?? null,
         }
       })
 
