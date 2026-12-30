@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useI18n } from '../../lib/i18nContext'
 import { fmt } from '../../lib/translations'
 import type { OpenGame, OpenGamePlayer } from '../../lib/openGames'
@@ -11,6 +11,11 @@ function firstName(name?: string | null): string {
   const clean = (name || '').trim()
   if (!clean) return ''
   return clean.split(/\s+/)[0]
+}
+
+function joinNames(names: string[], andWord: string): string {
+  if (names.length <= 1) return names[0] || ''
+  return `${names.slice(0, -1).join(', ')} ${andWord} ${names[names.length - 1]}`
 }
 
 function statusLabel(
@@ -48,6 +53,8 @@ export function HonorBetPanel({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  if (game.status !== 'open' && game.status !== 'full') return null
+
   const confirmed = (game.players || []).filter((p) => p.status === 'confirmed')
   const bettors = confirmed.filter((p) => ACTIVE_STATUSES.has(String(p.honor_bet_status || '')))
   const myPlayer = confirmed.find(
@@ -59,6 +66,15 @@ export function HonorBetPanel({
     Boolean(myPlayer && playerAccountId) &&
     (game.status === 'open' || game.status === 'full') &&
     !started
+  const otherBettorNames = bettors
+    .filter((p) => p.id !== myPlayer?.id && p.honor_bet_status === 'locked')
+    .map((p) => firstName(p.name) || t.common.player)
+  const inviteText =
+    canAct && !myLocked && otherBettorNames.length === 1
+      ? fmt(fg.honorInviteOne, { name: otherBettorNames[0] })
+      : canAct && !myLocked && otherBettorNames.length > 1
+        ? fmt(fg.honorInviteMany, { names: joinNames(otherBettorNames, fg.honorInviteAnd) })
+        : null
 
   const handleToggle = async () => {
     if (!playerAccountId || !canAct) return
@@ -109,6 +125,10 @@ export function HonorBetPanel({
         )}
       </div>
 
+      {inviteText && (
+        <p className="mt-2.5 text-sm font-semibold text-violet-950 leading-snug">{inviteText}</p>
+      )}
+
       {canAct && (
         <button
           type="button"
@@ -134,60 +154,4 @@ export function HonorBetPanel({
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
     </div>
   )
-}
-
-export function HonorBetFromGameId({
-  gameId,
-  userId,
-  playerAccountId,
-}: {
-  gameId: string
-  userId?: string | null
-  playerAccountId?: string | null
-}) {
-  const [game, setGame] = useState<Pick<OpenGame, 'id' | 'status' | 'scheduled_at' | 'players'> | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    const load = async () => {
-      const { supabase } = await import('../../lib/supabase')
-      const { data } = await supabase
-        .from('open_games')
-        .select('id, status, scheduled_at')
-        .eq('id', gameId)
-        .maybeSingle()
-      if (!data || cancelled) return
-      const { data: playersData } = await supabase
-        .from('open_game_players')
-        .select('id, user_id, player_account_id, status, position, honor_bet_credits, honor_bet_status, honor_bet_locked_at')
-        .eq('game_id', gameId)
-        .eq('status', 'confirmed')
-      const accountIds = [...new Set((playersData || []).map((p: { player_account_id?: string | null }) => p.player_account_id).filter(Boolean))]
-      const names: Record<string, string> = {}
-      if (accountIds.length > 0) {
-        const { data: accounts } = await supabase
-          .from('player_accounts')
-          .select('id, name')
-          .in('id', accountIds)
-        for (const a of accounts || []) names[a.id] = a.name
-      }
-      if (cancelled) return
-      setGame({
-        id: data.id,
-        status: data.status,
-        scheduled_at: data.scheduled_at,
-        players: (playersData || []).map((p: any) => ({
-          ...p,
-          name: (p.player_account_id && names[p.player_account_id]) || p.name,
-        })),
-      })
-    }
-    void load()
-    return () => {
-      cancelled = true
-    }
-  }, [gameId])
-
-  if (!game) return null
-  return <HonorBetPanel game={game} userId={userId} playerAccountId={playerAccountId} compact />
 }

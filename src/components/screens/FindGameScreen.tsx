@@ -2015,13 +2015,6 @@ export default function FindGameScreen({
                         {game.court_name && <span className="text-xs text-gray-400">· {game.court_name}</span>}
                       </div>
 
-                      <HonorBetPanel
-                        game={game}
-                        userId={userId}
-                        playerAccountId={player?.id}
-                        compact
-                      />
-
                       {/* Actions */}
                       {!hasResult && (
                         <button
