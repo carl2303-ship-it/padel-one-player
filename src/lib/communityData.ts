@@ -71,20 +71,12 @@ export function levelToPlayerCategory(
 }
 
 /**
- * Categoria de idade já usada no perfil: de 5 em 5 anos (+55, +60, …).
- * Abaixo de 18 anos, ou sem data de nascimento, não há pastilha.
+ * Categoria de jogo gravada em player_accounts.player_category (M3, M4, F5, …).
+ * Sem valor gravado, não há pastilha — não se deriva do nível nem da idade.
  */
-export function ageCategoryLabel(birthDate?: string | null): string | null {
-  if (!birthDate) return null
-  const birth = new Date(birthDate)
-  if (Number.isNaN(birth.getTime())) return null
-  const today = new Date()
-  let age = today.getFullYear() - birth.getFullYear()
-  const m = today.getMonth() - birth.getMonth()
-  if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--
-  if (age < 18) return null
-  const cat = Math.floor(age / 5) * 5
-  return `+${cat}`
+export function playerGameCategoryLabel(playerCategory?: string | null): string | null {
+  const value = String(playerCategory || '').trim()
+  return value ? value : null
 }
 
 /** Cores por nível numérico */

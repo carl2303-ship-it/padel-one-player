@@ -113,7 +113,7 @@ import {
   getFollowersCount,
   levelColors,
   levelToPlayerCategory,
-  ageCategoryLabel,
+  playerGameCategoryLabel,
 } from './lib/communityData'
 import { fetchClubById,
   fetchMyTournamentInvites,
@@ -2393,6 +2393,7 @@ function LevelAndRankingCards({
   const bgStyle = hasGradient
     ? { background: `linear-gradient(135deg, ${colors.hex} 0%, ${colors.hexTo} 100%)` }
     : {}
+  const gameCategory = playerGameCategoryLabel(player?.player_category)
 
   const positionLabel =
     rank12m && rank12m.position > 0
@@ -2410,9 +2411,9 @@ function LevelAndRankingCards({
           <p className={`text-3xl font-bold leading-none ${hasGradient ? 'text-white' : 'text-red-600'}`}>
             {player?.level?.toFixed(2) || '3.00'}
           </p>
-          {ageCategoryLabel(player?.birth_date) && (
-            <span className="inline-flex items-center px-2 py-1 bg-amber-500 rounded-lg shadow-sm text-sm font-bold text-white leading-none">
-              {ageCategoryLabel(player?.birth_date)}
+          {gameCategory && (
+            <span className="inline-flex items-center px-2.5 py-1 bg-amber-500 rounded-lg shadow-sm text-base font-bold text-white leading-none">
+              {gameCategory}
             </span>
           )}
         </div>

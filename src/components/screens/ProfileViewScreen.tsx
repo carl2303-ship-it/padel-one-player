@@ -8,7 +8,7 @@ import {
   getFollowersCount,
   levelColors,
   getInitials,
-  ageCategoryLabel,
+  playerGameCategoryLabel,
 } from '../../lib/communityData'
 import { getCachedPlayerData } from '../../lib/playerDataCache'
 import { fetchClubById } from '../../lib/clubAndTournaments'
@@ -163,8 +163,8 @@ export default function ProfileViewScreen({
     return () => { active = false }
   }, [player?.favorite_club_id, d?.recentMatches, d?.pastTournaments, d?.upcomingTournaments])
 
-  // Mesma categoria de idade que a home: +55, +60, …
-  const ageCategory = ageCategoryLabel(player?.birth_date)
+  // Mesma categoria de jogo que a home: M3, M4, M5, …
+  const gameCategory = playerGameCategoryLabel(player?.player_category)
 
   // --- Level Evolution Chart ---
   const [levelHistory, setLevelHistory] = useState<LevelHistoryEntry[]>([])
@@ -326,7 +326,7 @@ export default function ProfileViewScreen({
         </div>
       </div>
 
-      {/* Nível + Fiabilidade + Categoria + Idade */}
+      {/* Nível + Fiabilidade + Categoria de jogo */}
       {(() => {
         const colors = levelColors(player?.level)
         const hasGradient = colors && colors.hex !== '#e5e7eb'
@@ -345,9 +345,9 @@ export default function ProfileViewScreen({
                   <p className={`text-4xl sm:text-5xl font-bold leading-none ${hasGradient ? 'text-white' : 'text-red-600'}`}>
                     {pu.level} {player?.level?.toFixed(2) || '3.00'}
                   </p>
-                  {ageCategory && (
+                  {gameCategory && (
                     <span className="inline-flex items-center px-2.5 py-1 bg-amber-500 rounded-lg shadow-sm text-base font-bold text-white leading-none">
-                      {ageCategory}
+                      {gameCategory}
                     </span>
                   )}
                 </div>
